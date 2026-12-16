@@ -8,13 +8,14 @@ type LandingViewProps = {
 };
 
 /**
- * Renders the Skørd-faithful editorial homepage with full Career Path UX & GSAP scroll choreography.
+ * Renders the Skørd-faithful editorial homepage with embedded interactive Roadmap + freeCodeCamp Video Studio.
  */
-export async function LandingView({ itJobs }: LandingViewProps) {
+export async function LandingView({ locale, itJobs }: LandingViewProps) {
   const { navbarCopy, homeCopy } = await getSkordHomeData();
 
   return (
     <SkordHomeView
+      locale={locale}
       navbarCopy={navbarCopy}
       copy={homeCopy}
       itJobs={itJobs}

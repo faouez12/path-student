@@ -2,28 +2,77 @@
 
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { ArrowUpRight } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { ArrowUpRight, Play } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import {
   SkordNavbar,
   type SkordNavbarCopy,
 } from "@/components/layout/SkordNavbar";
 import { Link } from "@/i18n/navigation";
+import { cn } from "@/lib/utils";
 import type { ItJobCardItem } from "../data";
+import {
+  buildStreamingEmbedUrl,
+  IT_ROADMAP_CATALOG,
+} from "../it-roadmaps-data";
 import type { SkordHomeCopy } from "../skord-copy";
 
 gsap.registerPlugin(ScrollTrigger);
 
 export function SkordHomeView({
+  locale,
   navbarCopy,
   copy,
   itJobs,
 }: {
+  locale: "fr" | "ar" | "en";
   navbarCopy: SkordNavbarCopy;
   copy: SkordHomeCopy;
   itJobs: ItJobCardItem[];
 }) {
   const rootRef = useRef<HTMLDivElement>(null);
+
+  const previewRoadmaps = IT_ROADMAP_CATALOG.filter((r) => r.kind === "role").slice(
+    0,
+    5
+  );
+  const [activeMapSlug, setActiveMapSlug] = useState(
+    previewRoadmaps[0]?.slug ?? "frontend-developer"
+  );
+  const activeRoadmap =
+    previewRoadmaps.find((r) => r.slug === activeMapSlug) ?? previewRoadmaps[0];
+  const [selectedVideoId, setSelectedVideoId] = useState<string | null>(null);
+
+  const roadmapNodes = activeRoadmap
+    ? activeRoadmap.stages.slice(0, 4).flatMap((st) => [
+        {
+          id: st.id,
+          title: st.coreTitle[locale] ?? st.coreTitle.en,
+          summary: st.coreSummary[locale] ?? st.coreSummary.en,
+          youtubeId: st.coreYoutubeId,
+          duration: st.coreDurationLabel,
+        },
+        ...st.branches.flatMap((b) =>
+          b.topics.slice(0, 1).map((t) => ({
+            id: t.id,
+            title: t.title[locale] ?? t.title.en,
+            summary: t.summary[locale] ?? t.summary.en,
+            youtubeId: t.youtubeId,
+            duration: t.durationLabel,
+          }))
+        ),
+      ])
+    : [];
+
+  const activeVideoNode =
+    roadmapNodes.find((n) => n.id === selectedVideoId) ??
+    roadmapNodes[0] ?? {
+      id: "default",
+      title: activeRoadmap?.title[locale] ?? "Frontend Developer",
+      summary: activeRoadmap?.subtitle[locale] ?? "",
+      youtubeId: activeRoadmap?.featuredYoutubeId ?? "zJSY8tbf_ys",
+      duration: "freeCodeCamp",
+    };
 
   useEffect(() => {
     const prefersReduced = window.matchMedia(
@@ -277,6 +326,112 @@ export function SkordHomeView({
               <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
+
+          {/* 4.5 INTERACTIVE ROADMAP & IN-PAGE FREECODECAMP VIDEO STUDIO */}
+          {activeRoadmap && (
+            <div
+              data-skord-reveal
+              className="mt-20 border border-[#141210]/20 bg-[#FCF9F0] p-6 sm:p-8"
+            >
+              <div className="flex flex-col justify-between gap-4 border-b border-[#141210]/15 pb-5 lg:flex-row lg:items-end">
+                <div>
+                  <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#957D83]">
+                    {copy.trackItSub} · freeCodeCamp
+                  </p>
+                  <h3 className="mt-1 font-[family-name:var(--font-display)] text-3xl font-bold uppercase leading-[0.98] tracking-[-0.02em] text-[#141210] sm:text-5xl">
+                    {activeRoadmap.title[locale] ?? activeRoadmap.title.en}
+                  </h3>
+                </div>
+
+                <div className="flex flex-wrap gap-1.5">
+                  {previewRoadmaps.map((map) => {
+                    const active = map.slug === activeRoadmap.slug;
+                    return (
+                      <button
+                        key={map.slug}
+                        type="button"
+                        onClick={() => {
+                          setActiveMapSlug(map.slug);
+                          setSelectedVideoId(null);
+                        }}
+                        className={cn(
+                          "cursor-pointer border px-3 py-1.5 text-xs font-bold uppercase tracking-wider transition-colors",
+                          active
+                            ? "border-[#141210] bg-[#141210] text-[#F6F2E5]"
+                            : "border-[#141210]/20 bg-[#F6F2E5] text-[#141210] hover:border-[#141210]"
+                        )}
+                      >
+                        {map.title[locale] ?? map.title.en}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="mt-6 grid gap-6 lg:grid-cols-12">
+                <div className="space-y-2 lg:col-span-5">
+                  {roadmapNodes.slice(0, 6).map((node, idx) => {
+                    const isPlaying = activeVideoNode.id === node.id;
+                    return (
+                      <button
+                        key={node.id}
+                        type="button"
+                        onClick={() => setSelectedVideoId(node.id)}
+                        className={cn(
+                          "flex w-full cursor-pointer items-center justify-between gap-3 border px-4 py-3 text-start text-xs font-semibold transition-colors",
+                          isPlaying
+                            ? "border-[#141210] bg-[#957D83] text-[#F6F2E5]"
+                            : "border-[#141210]/15 bg-[#F6F2E5] text-[#141210] hover:border-[#141210]"
+                        )}
+                      >
+                        <span className="flex items-center gap-2.5 min-w-0">
+                          <Play className="h-3.5 w-3.5 shrink-0 fill-current" />
+                          <span className="truncate">
+                            0{idx + 1} · {node.title}
+                          </span>
+                        </span>
+                        <span className="shrink-0 font-mono text-[10px] opacity-75">
+                          {node.duration}
+                        </span>
+                      </button>
+                    );
+                  })}
+
+                  <Link
+                    href={`/roadmaps/${activeRoadmap.slug}`}
+                    className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 bg-[#141210] px-4 text-xs font-bold uppercase tracking-[0.08em] text-[#F6F2E5] transition-colors hover:bg-[#957D83]"
+                  >
+                    <span>{copy.heroAltCta}</span>
+                    <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                  </Link>
+                </div>
+
+                <div className="lg:col-span-7">
+                  <div className="aspect-video w-full overflow-hidden border border-[#141210] bg-[#141210]">
+                    <iframe
+                      key={activeVideoNode.youtubeId}
+                      src={buildStreamingEmbedUrl(activeVideoNode.youtubeId)}
+                      title={activeVideoNode.title}
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                      allowFullScreen
+                      className="h-full w-full"
+                    />
+                  </div>
+                  <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <span className="font-bold uppercase text-[#141210]">
+                      {activeVideoNode.title}
+                    </span>
+                    <span className="font-mono text-[#957D83]">
+                      {activeVideoNode.duration}
+                    </span>
+                  </div>
+                  <p className="mt-1 text-xs leading-relaxed text-[#141210]/70">
+                    {activeVideoNode.summary}
+                  </p>
+                </div>
+              </div>
+            </div>
+          )}
 
           {/* 5. SELECTED ROLES IN SKØRD 3-COLUMN KEY/VALUE FORMAT */}
           {featuredRoles.length > 0 && (

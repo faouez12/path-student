@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, Bookmark, Search, Sparkles } from "lucide-react";
+import { ArrowRight, Bookmark, PlayCircle, Search, Sparkles } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
@@ -31,8 +31,8 @@ export type DirectoryCopy = {
 };
 
 /**
- * Exact roadmap.sh/roadmaps white rounded directory sheet:
- * Left category filter column with counts + Search + 3-col white pill cards + yellow AI CTA bar.
+ * Skørd-styled IT Roadmaps Directory on Warm Bone Cream (#F6F2E5):
+ * Zero left sidebar, condensed uppercase headers, category pills, and freeCodeCamp roadmap cards.
  */
 export function RoadmapsDirectoryView({
   locale,
@@ -94,17 +94,21 @@ export function RoadmapsDirectoryView({
 
   const filtered = useMemo(() => {
     return IT_ROADMAP_CATALOG.filter((entry) => {
-      if (selectedCategory !== "all" && entry.category !== selectedCategory) {
-        return false;
-      }
+      const catOk =
+        selectedCategory === "all" || entry.category === selectedCategory;
+      if (!catOk) return false;
       if (!normalizedQuery) return true;
-      const title = (entry.title[locale] ?? entry.title.en).toLowerCase();
-      const subtitle = (
-        entry.subtitle[locale] ?? entry.subtitle.en
-      ).toLowerCase();
-      return title.includes(normalizedQuery) || subtitle.includes(normalizedQuery);
+      const tFr = entry.title.fr.toLowerCase();
+      const tEn = entry.title.en.toLowerCase();
+      const tAr = entry.title.ar.toLowerCase();
+      return (
+        tFr.includes(normalizedQuery) ||
+        tEn.includes(normalizedQuery) ||
+        tAr.includes(normalizedQuery) ||
+        entry.slug.includes(normalizedQuery)
+      );
     });
-  }, [locale, normalizedQuery, selectedCategory]);
+  }, [normalizedQuery, selectedCategory]);
 
   const featuredItems = filtered.filter((e) => e.isFeatured);
   const roleItems = filtered.filter((e) => e.kind === "role");
@@ -118,34 +122,47 @@ export function RoadmapsDirectoryView({
     );
   }
 
+  function countVideos(slug: string): number {
+    const entry = IT_ROADMAP_CATALOG.find((e) => e.slug === slug);
+    if (!entry) return 0;
+    return entry.stages.reduce(
+      (sum, s) =>
+        sum + 1 + s.branches.reduce((bSum, b) => bSum + b.topics.length, 0),
+      0
+    );
+  }
+
   function renderCard(slug: string, titleText: string, subtitleHint?: string) {
     const isSaved = bookmarked.includes(slug);
+    const videosCount = countVideos(slug);
     return (
       <Link
         key={slug}
         href={`/roadmaps/${slug}`}
-        className="group flex min-h-12 items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-start transition-colors hover:border-slate-400 hover:bg-slate-50/70"
+        className="group flex items-center justify-between gap-3 border border-[#141210]/15 bg-[#FCF9F0] px-4 py-4 transition-colors hover:border-[#141210] hover:bg-white"
       >
         <div className="min-w-0">
-          <p className="truncate text-[13px] font-semibold text-slate-800 group-hover:text-slate-950">
-            {titleText}
-          </p>
-          {subtitleHint ? (
-            <p className="truncate font-mono text-[10px] text-slate-400">
-              {subtitleHint}
+          <div className="flex items-center gap-2">
+            <PlayCircle className="h-4 w-4 shrink-0 text-[#957D83]" aria-hidden="true" />
+            <p className="truncate font-[family-name:var(--font-display)] text-xl font-bold uppercase tracking-[-0.01em] text-[#141210]">
+              {titleText}
             </p>
-          ) : null}
+          </div>
+          <p className="mt-1 font-mono text-[11px] text-[#141210]/60">
+            {videosCount} freeCodeCamp lessons{subtitleHint ? ` · ${subtitleHint}` : ""}
+          </p>
         </div>
+
         <button
           type="button"
           onClick={(e) => toggleBookmark(e, slug)}
           aria-label={`Bookmark ${titleText}`}
-          className="cursor-pointer rounded p-1 text-slate-300 transition-colors hover:text-slate-700"
+          className="cursor-pointer p-1 text-[#141210]/35 transition-colors hover:text-[#141210]"
         >
           <Bookmark
             className={cn(
-              "h-3.5 w-3.5",
-              isSaved ? "fill-slate-800 text-slate-800" : ""
+              "h-4 w-4",
+              isSaved ? "fill-[#141210] text-[#141210]" : ""
             )}
           />
         </button>
@@ -154,168 +171,156 @@ export function RoadmapsDirectoryView({
   }
 
   return (
-    <div className="p-3 sm:p-5 lg:p-6">
-      <div className="overflow-hidden rounded-2xl border border-[#141210]/15 bg-[#FCF9F0] text-[#141210] shadow-xl lg:grid lg:grid-cols-[210px_1fr]">
-        {/* Left Category Sub-Rail inside White Sheet */}
-        <aside className="border-b border-slate-100 p-3.5 lg:border-b-0 lg:border-e lg:p-4">
-          <ul className="flex gap-1.5 overflow-x-auto pb-1 lg:flex-col lg:gap-1 lg:overflow-visible lg:pb-0">
-            {categories.map((cat) => {
-              const isActive = cat.id === selectedCategory;
-              return (
-                <li key={cat.id} className="shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => setSelectedCategory(cat.id)}
-                    className={cn(
-                      "flex w-full cursor-pointer items-center justify-between gap-3 rounded-md px-3 py-1.5 text-xs transition-colors",
-                      isActive
-                        ? "bg-slate-100 font-semibold text-slate-900"
-                        : "font-medium text-slate-500 hover:bg-slate-50 hover:text-slate-900"
-                    )}
-                  >
-                    <span>{cat.label}</span>
-                    <span className="font-mono text-[11px] text-slate-400">
-                      {cat.count}
-                    </span>
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        </aside>
+    <div className="space-y-8">
+      {/* Editorial Header */}
+      <header className="flex flex-col justify-between gap-5 border-b border-[#141210]/15 pb-6 lg:flex-row lg:items-end">
+        <div>
+          <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#957D83]">
+            IT Roadmaps · freeCodeCamp In-Page Streams
+          </p>
+          <h1 className="mt-2 font-[family-name:var(--font-display)] text-4xl font-bold uppercase leading-[0.95] tracking-[-0.025em] text-[#141210] sm:text-6xl">
+            {copy.title}
+          </h1>
+          <p className="mt-2 max-w-2xl text-sm text-[#141210]/70 sm:text-base">
+            {copy.subtitle}
+          </p>
+        </div>
 
-        {/* Right White Directory Area */}
-        <div className="p-5 sm:p-8 lg:p-10">
-          {/* Top Heading + Search Input */}
-          <div className="flex flex-col justify-between gap-4 border-b border-slate-100 pb-6 sm:flex-row sm:items-center">
-            <div>
-              <h1 className="text-2xl font-extrabold tracking-tight text-slate-950 sm:text-3xl">
-                {copy.title}
-              </h1>
-              <p className="mt-1 text-xs text-slate-500 sm:text-sm">
-                {copy.subtitle}
-              </p>
-            </div>
+        <div className="relative w-full lg:w-72">
+          <Search
+            className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#141210]/45"
+            aria-hidden="true"
+          />
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder={copy.searchPlaceholder}
+            className="h-11 w-full border border-[#141210]/20 bg-[#FCF9F0] pe-3 ps-9 text-xs font-medium text-[#141210] placeholder:text-[#141210]/45 focus:border-[#141210] focus:outline-none"
+          />
+        </div>
+      </header>
 
-            <div className="relative w-full sm:w-64">
-              <Search
-                className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
-                aria-hidden="true"
-              />
-              <input
-                type="search"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder={copy.searchPlaceholder}
-                className="h-10 w-full rounded-lg border border-slate-200 bg-white ps-9 pe-3 text-xs font-medium text-slate-900 placeholder:text-slate-400 focus:border-slate-400 focus:outline-none"
-              />
-            </div>
-          </div>
-
-          {filtered.length === 0 ? (
-            <div className="py-16 text-center text-sm text-slate-500">
-              {copy.emptySearch}
-            </div>
-          ) : (
-            <div className="mt-6 space-y-8">
-              {/* Featured / Beginner-Friendly Row */}
-              {featuredItems.length > 0 && (
-                <section>
-                  <h2 className="mb-3 text-xs font-semibold text-slate-500">
-                    {copy.groupFeatured}
-                  </h2>
-                  <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
-                    {featuredItems.map((item) => {
-                      const jobMeta = itJobs.find((j) => j.slug === item.slug);
-                      return renderCard(
-                        item.slug,
-                        item.title[locale] ?? item.title.en,
-                        jobMeta
-                          ? `${jobMeta.salaryMinTnd}–${jobMeta.salaryMaxTnd} ${copy.salaryUnit}`
-                          : undefined
-                      );
-                    })}
-                  </div>
-                </section>
+      {/* Top Filter Strip (Zero Left Sidebar) */}
+      <div className="flex flex-wrap gap-2">
+        {categories.map((cat) => {
+          const isActive = cat.id === selectedCategory;
+          return (
+            <button
+              key={cat.id}
+              type="button"
+              onClick={() => setSelectedCategory(cat.id)}
+              className={cn(
+                "inline-flex min-h-9 cursor-pointer items-center gap-2 border px-3.5 text-xs font-bold uppercase tracking-wider transition-colors",
+                isActive
+                  ? "border-[#141210] bg-[#141210] text-[#F6F2E5]"
+                  : "border-[#141210]/20 bg-[#FCF9F0] text-[#141210] hover:border-[#141210]"
               )}
+            >
+              <span>{cat.label}</span>
+              <span className="font-mono text-[11px] opacity-65">{cat.count}</span>
+            </button>
+          );
+        })}
+      </div>
 
-              {/* Role Based Roadmaps + Full-Width Yellow AI Banner */}
-              {roleItems.length > 0 && (
-                <section>
-                  <h2 className="mb-3 text-xs font-semibold text-slate-500">
-                    {copy.groupRoles}
-                  </h2>
-                  <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
-                    {roleItems.slice(0, 3).map((item) => {
-                      const jobMeta = itJobs.find((j) => j.slug === item.slug);
-                      return renderCard(
-                        item.slug,
-                        item.title[locale] ?? item.title.en,
-                        jobMeta
-                          ? `${jobMeta.salaryMinTnd}–${jobMeta.salaryMaxTnd} ${copy.salaryUnit}`
-                          : undefined
-                      );
-                    })}
-                  </div>
+      {filtered.length === 0 ? (
+        <div className="border border-dashed border-[#141210]/25 bg-[#FCF9F0] py-16 text-center text-sm text-[#141210]/65">
+          {copy.emptySearch}
+        </div>
+      ) : (
+        <div className="space-y-10">
+          {featuredItems.length > 0 && (
+            <section>
+              <h2 className="mb-3 text-xs font-bold uppercase tracking-[0.12em] text-[#957D83]">
+                {copy.groupFeatured}
+              </h2>
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {featuredItems.map((item) => {
+                  const jobMeta = itJobs.find((j) => j.slug === item.slug);
+                  return renderCard(
+                    item.slug,
+                    item.title[locale] ?? item.title.en,
+                    jobMeta
+                      ? `${jobMeta.salaryMinTnd}–${jobMeta.salaryMaxTnd} ${copy.salaryUnit}`
+                      : undefined
+                  );
+                })}
+              </div>
+            </section>
+          )}
 
-                  {/* Full-Width Mauve Banner styled with Skørd Palette */}
-                  <Link
-                    href="/demo"
-                    className="my-3 flex items-center justify-between gap-3 rounded-lg border border-[#957D83] bg-[#957D83]/15 px-4 py-3 text-xs font-semibold text-[#141210] transition-colors hover:bg-[#957D83]/25"
-                  >
-                    <span className="flex items-center gap-2">
-                      <Sparkles className="h-4 w-4 text-[#957D83]" aria-hidden="true" />
-                      <span>
-                        <strong>{copy.aiBannerPrefix}</strong>{" "}
-                        <span className="font-normal text-[#141210]/75">
-                          {copy.aiBannerCta}
-                        </span>
-                      </span>
-                    </span>
-                    <ArrowRight
-                      className="h-4 w-4 shrink-0 text-[#141210] rtl:rotate-180"
-                      aria-hidden="true"
-                    />
-                  </Link>
+          {roleItems.length > 0 && (
+            <section>
+              <h2 className="mb-3 text-xs font-bold uppercase tracking-[0.12em] text-[#957D83]">
+                {copy.groupRoles}
+              </h2>
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {roleItems.slice(0, 3).map((item) => {
+                  const jobMeta = itJobs.find((j) => j.slug === item.slug);
+                  return renderCard(
+                    item.slug,
+                    item.title[locale] ?? item.title.en,
+                    jobMeta
+                      ? `${jobMeta.salaryMinTnd}–${jobMeta.salaryMaxTnd} ${copy.salaryUnit}`
+                      : undefined
+                  );
+                })}
+              </div>
 
-                  {roleItems.length > 3 && (
-                    <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
-                      {roleItems.slice(3).map((item) => {
-                        const jobMeta = itJobs.find((j) => j.slug === item.slug);
-                        return renderCard(
-                          item.slug,
-                          item.title[locale] ?? item.title.en,
-                          jobMeta
-                            ? `${jobMeta.salaryMinTnd}–${jobMeta.salaryMaxTnd} ${copy.salaryUnit}`
-                            : undefined
-                        );
-                      })}
-                    </div>
-                  )}
-                </section>
+              {/* Skørd Mauve Accent Bar */}
+              <Link
+                href="/demo"
+                className="my-5 flex items-center justify-between gap-3 bg-[#957D83] px-5 py-4 text-xs font-semibold text-[#F6F2E5] transition-opacity hover:opacity-95"
+              >
+                <span className="flex items-center gap-2.5">
+                  <Sparkles className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>
+                    <strong className="uppercase">{copy.aiBannerPrefix}</strong>{" "}
+                    <span className="text-[#F6F2E5]/85">{copy.aiBannerCta}</span>
+                  </span>
+                </span>
+                <ArrowRight
+                  className="h-4 w-4 shrink-0 rtl:rotate-180"
+                  aria-hidden="true"
+                />
+              </Link>
+
+              {roleItems.length > 3 && (
+                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                  {roleItems.slice(3).map((item) => {
+                    const jobMeta = itJobs.find((j) => j.slug === item.slug);
+                    return renderCard(
+                      item.slug,
+                      item.title[locale] ?? item.title.en,
+                      jobMeta
+                        ? `${jobMeta.salaryMinTnd}–${jobMeta.salaryMaxTnd} ${copy.salaryUnit}`
+                        : undefined
+                    );
+                  })}
+                </div>
               )}
+            </section>
+          )}
 
-              {/* Skill Based Roadmaps */}
-              {skillItems.length > 0 && (
-                <section>
-                  <h2 className="mb-3 text-xs font-semibold text-slate-500">
-                    {copy.groupSkills}
-                  </h2>
-                  <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
-                    {skillItems.map((item) =>
-                      renderCard(
-                        item.slug,
-                        item.title[locale] ?? item.title.en,
-                        "freeCodeCamp"
-                      )
-                    )}
-                  </div>
-                </section>
-              )}
-            </div>
+          {skillItems.length > 0 && (
+            <section>
+              <h2 className="mb-3 text-xs font-bold uppercase tracking-[0.12em] text-[#957D83]">
+                {copy.groupSkills}
+              </h2>
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {skillItems.map((item) =>
+                  renderCard(
+                    item.slug,
+                    item.title[locale] ?? item.title.en,
+                    "freeCodeCamp"
+                  )
+                )}
+              </div>
+            </section>
           )}
         </div>
-      </div>
+      )}
     </div>
   );
 }
