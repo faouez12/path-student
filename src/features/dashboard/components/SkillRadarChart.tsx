@@ -42,30 +42,30 @@ export function SkillRadarChart({
     <div className="h-64 w-full" dir="ltr">
       <ResponsiveContainer width="100%" height="100%">
         <RadarChart cx="50%" cy="50%" outerRadius="72%" data={chartData}>
-          <PolarGrid stroke="#E2E8F0" />
+          <PolarGrid stroke="rgba(20, 18, 16, 0.14)" />
           <PolarAngleAxis
             dataKey="subject"
-            tick={{ fill: "#475569", fontSize: 11, fontWeight: 600 }}
+            tick={{ fill: "#141210", fontSize: 11, fontWeight: 600 }}
           />
           <PolarRadiusAxis
             angle={30}
             domain={[0, 5]}
             tickCount={6}
-            tick={{ fill: "#94A3B8", fontSize: 10 }}
+            tick={{ fill: "#5C5552", fontSize: 10 }}
           />
           <Radar
             name={requiredLabel}
             dataKey="required"
-            stroke="#94A3B8"
-            fill="#CBD5E1"
-            fillOpacity={0.25}
+            stroke="#957D83"
+            fill="#957D83"
+            fillOpacity={0.22}
           />
           <Radar
             name={achievedLabel}
             dataKey="achieved"
-            stroke="#4F46E5"
-            fill="#4F46E5"
-            fillOpacity={0.45}
+            stroke="#141210"
+            fill="#141210"
+            fillOpacity={0.42}
           />
           <Tooltip />
           <Legend wrapperStyle={{ fontSize: 11 }} />

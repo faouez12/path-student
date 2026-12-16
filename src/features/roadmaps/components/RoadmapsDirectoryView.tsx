@@ -155,7 +155,7 @@ export function RoadmapsDirectoryView({
 
   return (
     <div className="p-3 sm:p-5 lg:p-6">
-      <div className="overflow-hidden rounded-2xl bg-white text-slate-900 shadow-2xl lg:grid lg:grid-cols-[210px_1fr]">
+      <div className="overflow-hidden rounded-2xl border border-[#141210]/15 bg-[#FCF9F0] text-[#141210] shadow-xl lg:grid lg:grid-cols-[210px_1fr]">
         {/* Left Category Sub-Rail inside White Sheet */}
         <aside className="border-b border-slate-100 p-3.5 lg:border-b-0 lg:border-e lg:p-4">
           <ul className="flex gap-1.5 overflow-x-auto pb-1 lg:flex-col lg:gap-1 lg:overflow-visible lg:pb-0">
@@ -258,22 +258,22 @@ export function RoadmapsDirectoryView({
                     })}
                   </div>
 
-                  {/* Full-Width Yellow Banner matching roadmap.sh/roadmaps */}
+                  {/* Full-Width Mauve Banner styled with Skørd Palette */}
                   <Link
                     href="/demo"
-                    className="my-3 flex items-center justify-between gap-3 rounded-lg border border-[#FACC15] bg-[#FEF9C3] px-4 py-3 text-xs font-semibold text-slate-900 transition-colors hover:bg-[#FEF08A]"
+                    className="my-3 flex items-center justify-between gap-3 rounded-lg border border-[#957D83] bg-[#957D83]/15 px-4 py-3 text-xs font-semibold text-[#141210] transition-colors hover:bg-[#957D83]/25"
                   >
                     <span className="flex items-center gap-2">
-                      <Sparkles className="h-4 w-4 text-amber-600" aria-hidden="true" />
+                      <Sparkles className="h-4 w-4 text-[#957D83]" aria-hidden="true" />
                       <span>
                         <strong>{copy.aiBannerPrefix}</strong>{" "}
-                        <span className="font-normal text-slate-700">
+                        <span className="font-normal text-[#141210]/75">
                           {copy.aiBannerCta}
                         </span>
                       </span>
                     </span>
                     <ArrowRight
-                      className="h-4 w-4 shrink-0 text-slate-700 rtl:rotate-180"
+                      className="h-4 w-4 shrink-0 text-[#141210] rtl:rotate-180"
                       aria-hidden="true"
                     />
                   </Link>

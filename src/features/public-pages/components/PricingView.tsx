@@ -63,13 +63,13 @@ export function PricingView({ copy }: { copy: PricingCopy }) {
             className={cn(
               "relative flex flex-col justify-between rounded-2xl border p-6",
               tier.highlighted
-                ? "border-slate-900 bg-slate-900 text-white shadow-lg"
-                : "border-slate-200 bg-white text-slate-900"
+                ? "border-[#141210] bg-[#141210] text-[#F6F2E5] shadow-lg"
+                : "border-[#141210]/15 bg-[#FCF9F0] text-[#141210]"
             )}
           >
             <div>
               {tier.highlighted && (
-                <span className="mb-3 inline-block rounded-full bg-[#FACC15] px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-wide text-[#0F172A]">
+                <span className="mb-3 inline-block rounded-full bg-[#957D83] px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-wide text-[#F6F2E5]">
                   {copy.recommendedBadge}
                 </span>
               )}
@@ -115,8 +115,8 @@ export function PricingView({ copy }: { copy: PricingCopy }) {
               className={cn(
                 "mt-6 flex min-h-11 items-center justify-center rounded-xl px-4 text-sm font-bold transition-colors",
                 tier.highlighted
-                  ? "bg-[#FACC15] text-[#0F172A] hover:bg-yellow-300"
-                  : "bg-[#0F172A] text-white hover:bg-slate-800"
+                  ? "bg-[#957D83] text-[#F6F2E5] hover:opacity-90"
+                  : "bg-[#141210] text-[#F6F2E5] hover:bg-[#2C2724]"
               )}
             >
               {tier.cta}

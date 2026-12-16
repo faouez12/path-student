@@ -248,7 +248,7 @@ export function SkordNavbar({ copy }: { copy: SkordNavbarCopy }) {
                 <ul className="space-y-1 font-[family-name:var(--font-display)] text-2xl font-bold uppercase leading-[1.08] tracking-[-0.02em]">
                   <li>
                     <Link
-                      href="/demo"
+                      href="/roadmaps"
                       onClick={() => setOpen(false)}
                       className="block transition-opacity hover:opacity-65"
                     >

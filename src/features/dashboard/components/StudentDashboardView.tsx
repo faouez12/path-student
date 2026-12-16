@@ -160,10 +160,10 @@ export function StudentDashboardView({
   return (
     <div className="space-y-6">
       {/* Top Progress Banner matching blueprint wireframe */}
-      <section className="rounded-2xl border border-slate-200 bg-slate-900 p-5 text-white sm:p-6">
+      <section className="rounded-2xl border border-[#141210]/15 bg-[#141210] p-5 text-[#F6F2E5] sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-[#F6F2E5]/65">
               {copy.eyebrow}
             </p>
             <h1 className="mt-1 text-xl font-extrabold tracking-tight sm:text-2xl">
@@ -176,25 +176,25 @@ export function StudentDashboardView({
               className={cn(
                 "rounded-full px-3 py-1 text-xs font-bold",
                 readiness.unlocksInternshipApply
-                  ? "bg-emerald-500/20 text-emerald-300"
-                  : "bg-indigo-500/20 text-indigo-200"
+                  ? "bg-[#957D83] text-[#F6F2E5]"
+                  : "bg-white/10 text-[#F6F2E5]/85"
               )}
             >
               {readiness.unlocksInternshipApply
                 ? copy.unlockedBadge
                 : copy.lockedBadgeTemplate.replace("{gap}", String(gapTo70))}
             </span>
-            <span className="font-mono text-2xl font-extrabold text-[#FACC15]">
+            <span className="font-mono text-2xl font-extrabold text-[#957D83]">
               {readiness.readinessPct}%
             </span>
           </div>
         </div>
 
-        <div className="mt-4 h-3 w-full overflow-hidden rounded-full bg-slate-800">
+        <div className="mt-4 h-3 w-full overflow-hidden rounded-full bg-white/10">
           <div
             className={cn(
               "h-full rounded-full transition-all duration-500",
-              readiness.readinessPct >= 70 ? "bg-emerald-500" : "bg-indigo-500"
+              readiness.readinessPct >= 70 ? "bg-[#F6F2E5]" : "bg-[#957D83]"
             )}
             style={{ width: `${Math.min(100, readiness.readinessPct)}%` }}
           />
