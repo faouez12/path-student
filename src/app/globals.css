@@ -1,26 +1,125 @@
 @import "tailwindcss";
+@import "lenis/dist/lenis.css";
+
+/* ==========================================================================
+   3-LAYER DESIGN SYSTEM TOKENS (Stripe x Linear x Emerald Hybrid)
+   Primitives -> Semantic -> Component aliases
+   ========================================================================== */
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+  /* Layer 1: Brand & Surface Primitives (Light Mode Default) */
+  --color-primary: #4f46e5;
+  --color-primary-hover: #4338ca;
+  --color-on-primary: #ffffff;
+  --color-primary-soft: #eef2ff;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-secondary: #0a2540;
+  --color-on-secondary: #ffffff;
+
+  --color-accent: #10b981;
+  --color-on-accent: #ffffff;
+  --color-xp: #f59e0b;
+  --color-xp-soft: #fffbeb;
+
+  --color-background: #ffffff;
+  --color-foreground: #0a2540;
+  --color-card: #ffffff;
+  --color-card-foreground: #0a2540;
+  --color-muted: #f6f8fc;
+  --color-muted-foreground: #475569;
+  --color-border: #cbd5e1;
+  --color-border-subtle: #e2e8f0;
+  --color-destructive: #dc2626;
+  --color-on-destructive: #ffffff;
+  --color-ring: #4f46e5;
+
+  /* Linear-inspired Obsidian stage for 3D & dark spotlight */
+  --color-spotlight: #090a0f;
+  --color-spotlight-card: #11131a;
+  --color-spotlight-border: #1f2430;
+
+  /* Layer 2: Backend Specialty Tokens (fields.slug) */
+  --color-field-it: #2563eb;
+  --color-field-management: #4f46e5;
+  --color-field-economics: #10b981;
+  --color-field-accounting: #f59e0b;
+
+  /* Readiness & Trust Tier Tokens */
+  --color-readiness-ready: #10b981;
+  --color-readiness-building: #f59e0b;
+  --color-readiness-start: #0ea5e9;
+  --color-badge-ai: #4f46e5;
+  --color-badge-mentor: #059669;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --color-primary: #6366f1;
+    --color-primary-hover: #4f46e5;
+    --color-on-primary: #ffffff;
+    --color-primary-soft: #1e1b4b;
+
+    --color-background: #090a0f;
+    --color-foreground: #f8fafc;
+    --color-card: #11131a;
+    --color-card-foreground: #f8fafc;
+    --color-muted: #161923;
+    --color-muted-foreground: #94a3b8;
+    --color-border: #262b38;
+    --color-border-subtle: #1c202b;
+    --color-ring: #6366f1;
   }
 }
 
+@theme inline {
+  --color-background: var(--color-background);
+  --color-foreground: var(--color-foreground);
+  --color-primary: var(--color-primary);
+  --color-primary-hover: var(--color-primary-hover);
+  --color-on-primary: var(--color-on-primary);
+  --color-primary-soft: var(--color-primary-soft);
+  --color-secondary: var(--color-secondary);
+  --color-on-secondary: var(--color-on-secondary);
+  --color-accent: var(--color-accent);
+  --color-on-accent: var(--color-on-accent);
+  --color-xp: var(--color-xp);
+  --color-card: var(--color-card);
+  --color-card-foreground: var(--color-card-foreground);
+  --color-muted: var(--color-muted);
+  --color-muted-foreground: var(--color-muted-foreground);
+  --color-border: var(--color-border);
+  --color-border-subtle: var(--color-border-subtle);
+  --color-destructive: var(--color-destructive);
+  --color-ring: var(--color-ring);
+
+  --font-sans: var(--font-plus-jakarta), var(--font-noto-arabic), system-ui, sans-serif;
+  --font-display: var(--font-barlow-condensed), var(--font-plus-jakarta), var(--font-noto-arabic), sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--color-background);
+  color: var(--color-foreground);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+}
+
+:where([dir="rtl"]) body {
+  line-height: 1.65;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-ring);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
