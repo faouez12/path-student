@@ -123,7 +123,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </Link>
         </div>
 
-        <div className="mb-4 grid grid-cols-3 gap-1 rounded-lg border border-slate-800 bg-[#090E1A] p-1">
+        <div className="mb-4 grid grid-cols-3 gap-1 rounded-lg border border-white/10 bg-[#1B1815] p-1">
           {routing.locales.map((locale) => (
             <button
               key={locale}
@@ -132,8 +132,8 @@ export function AppShell({ children }: { children: ReactNode }) {
               className={cn(
                 "cursor-pointer rounded-md py-1 text-[11px] font-semibold transition-colors",
                 locale === activeLocale
-                  ? "bg-slate-800 text-white"
-                  : "text-slate-400 hover:text-white"
+                  ? "bg-[#957D83] text-[#F6F2E5]"
+                  : "text-[#F6F2E5]/60 hover:text-[#F6F2E5]"
               )}
             >
               {LOCALE_LABELS[locale]}
@@ -143,29 +143,22 @@ export function AppShell({ children }: { children: ReactNode }) {
 
         {/* Live Student Readiness % Pill always visible */}
         {role === "student" && readiness && (
-          <div className="mb-4 rounded-xl border border-slate-800 bg-[#0F172A] p-3">
+          <div className="mb-4 rounded-xl border border-white/10 bg-[#1B1815] p-3">
             <div className="flex items-center justify-between text-xs">
-              <span className="truncate font-medium text-slate-300">
+              <span className="truncate font-medium text-[#F6F2E5]/85">
                 {readiness.dreamJob?.title ?? "Set Dream Job"}
               </span>
-              <span
-                className={cn(
-                  "font-mono font-bold",
-                  readiness.readinessPct >= 70
-                    ? "text-emerald-400"
-                    : "text-indigo-400"
-                )}
-              >
+              <span className="font-mono font-bold text-[#F6F2E5]">
                 {readiness.readinessPct}%
               </span>
             </div>
-            <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
+            <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-white/10">
               <div
                 className={cn(
                   "h-full rounded-full transition-all",
                   readiness.readinessPct >= 70
-                    ? "bg-emerald-500"
-                    : "bg-indigo-500"
+                    ? "bg-[#F6F2E5]"
+                    : "bg-[#957D83]"
                 )}
                 style={{ width: `${readiness.readinessPct}%` }}
               />
@@ -220,7 +213,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         ) : (
           <Link
             href="/login"
-            className="flex h-9 w-full items-center justify-center rounded-lg bg-indigo-600 text-xs font-semibold text-white hover:bg-indigo-700"
+            className="flex h-9 w-full items-center justify-center rounded-lg bg-[#957D83] text-xs font-semibold text-[#F6F2E5] hover:opacity-90"
           >
             Sign in
           </Link>
@@ -230,30 +223,30 @@ export function AppShell({ children }: { children: ReactNode }) {
   );
 
   return (
-    <div className="min-h-screen bg-[#0D1322] pb-16 text-slate-100 lg:flex lg:pb-0">
-      <aside className="hidden w-[236px] shrink-0 border-e border-slate-800/80 bg-[#0B101D] lg:sticky lg:top-0 lg:block lg:h-screen">
+    <div className="min-h-screen bg-[#141210] pb-16 text-[#F6F2E5] lg:flex lg:pb-0">
+      <aside className="hidden w-[236px] shrink-0 border-e border-white/10 bg-[#141210] lg:sticky lg:top-0 lg:block lg:h-screen">
         {sidebarContent}
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Compact Top Bar with Notifications & Readiness */}
-        <header className="sticky top-0 z-40 flex h-14 items-center justify-between border-b border-slate-800/80 bg-[#0B101D]/95 px-4 backdrop-blur-md">
+        <header className="sticky top-0 z-40 flex h-14 items-center justify-between border-b border-white/10 bg-[#141210]/95 px-4 backdrop-blur-md">
           <div className="flex items-center gap-2 lg:hidden">
             <button
               type="button"
               aria-label="Menu"
               onClick={() => setMobileOpen((o) => !o)}
-              className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-slate-300 hover:bg-slate-800"
+              className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-[#F6F2E5] hover:bg-white/10"
             >
               {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
-            <span className="text-sm font-bold text-white">PathStudent</span>
+            <span className="text-sm font-bold text-[#F6F2E5]">PathStudent</span>
           </div>
 
-          <div className="hidden items-center gap-2 text-xs text-slate-400 lg:flex">
+          <div className="hidden items-center gap-2 text-xs text-[#F6F2E5]/70 lg:flex">
             {role === "student" && readiness && (
               <span className="font-mono">
-                Readiness: <strong className="text-white">{readiness.readinessPct}%</strong>
+                Readiness: <strong className="text-[#F6F2E5]">{readiness.readinessPct}%</strong>
               </span>
             )}
           </div>
@@ -267,13 +260,13 @@ export function AppShell({ children }: { children: ReactNode }) {
         </header>
 
         {mobileOpen && (
-          <div className="fixed inset-0 top-14 z-40 overflow-y-auto bg-[#0B101D] lg:hidden">
+          <div className="fixed inset-0 top-14 z-40 overflow-y-auto bg-[#141210] lg:hidden">
             {sidebarContent}
           </div>
         )}
 
         <main className="min-w-0 flex-1 p-3 sm:p-5 lg:p-6">
-          <div className="min-h-[calc(100vh-7rem)] rounded-2xl bg-white p-5 text-slate-900 shadow-2xl sm:p-8">
+          <div className="min-h-[calc(100vh-7rem)] rounded-2xl bg-[#F6F2E5] p-5 text-[#141210] shadow-2xl sm:p-8">
             {children}
           </div>
         </main>
@@ -283,7 +276,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       {role === "student" && (
         <nav
           aria-label="Mobile Bottom Navigation"
-          className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-slate-800 bg-[#0B101D]/95 py-1.5 backdrop-blur-md lg:hidden"
+          className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-white/10 bg-[#141210]/95 py-1.5 backdrop-blur-md lg:hidden"
         >
           {[
             { label: "Home", href: "/dashboard", icon: LayoutDashboard },

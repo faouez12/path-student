@@ -160,19 +160,19 @@ export function RoadmapSidebarShell({
         </nav>
       </div>
 
-      {/* Bottom Yellow Highlight Card (matching roadmap.sh's bottom-left gold card) */}
+      {/* Bottom Mauve Highlight Card (Skørd Mauve #957D83 accent) */}
       <div className="space-y-2.5 pt-4">
-        <div className="rounded-xl bg-[#FACC15] p-3.5 text-[#0F172A]">
+        <div className="rounded-xl bg-[#957D83] p-3.5 text-[#F6F2E5]">
           <p className="text-xs font-extrabold uppercase tracking-wide">
             ⚡ {copy.promoTitle}
           </p>
-          <p className="mt-1 text-xs leading-relaxed text-[#1E293B]">
+          <p className="mt-1 text-xs leading-relaxed text-[#F6F2E5]/90">
             {copy.promoDesc}
           </p>
           <Link
             href="/demo"
             onClick={() => setMobileMenuOpen(false)}
-            className="mt-3 flex h-9 w-full items-center justify-center rounded-lg bg-[#0F172A] text-xs font-semibold text-white transition-opacity hover:opacity-90"
+            className="mt-3 flex h-9 w-full items-center justify-center rounded-lg bg-[#141210] text-xs font-semibold text-[#F6F2E5] transition-opacity hover:opacity-90"
           >
             {copy.promoCta}
           </Link>
@@ -181,7 +181,7 @@ export function RoadmapSidebarShell({
         <Link
           href="/login"
           onClick={() => setMobileMenuOpen(false)}
-          className="flex h-9 w-full items-center justify-center rounded-lg border border-slate-800 bg-slate-900/60 text-xs font-semibold text-slate-200 transition-colors hover:border-slate-700 hover:text-white"
+          className="flex h-9 w-full items-center justify-center rounded-lg border border-white/10 bg-[#1B1815] text-xs font-semibold text-[#F6F2E5]/85 transition-colors hover:border-white/25 hover:text-[#F6F2E5]"
         >
           {copy.login}
         </Link>
@@ -190,23 +190,23 @@ export function RoadmapSidebarShell({
   );
 
   return (
-    <div className="min-h-screen bg-[#0D1322] text-slate-100 lg:flex">
+    <div className="min-h-screen bg-[#141210] text-[#F6F2E5] lg:flex">
       {/* Desktop Left Sidebar Rail */}
-      <aside className="hidden w-[236px] shrink-0 border-e border-slate-800/80 bg-[#0B101D] lg:sticky lg:top-0 lg:block lg:h-screen">
+      <aside className="hidden w-[236px] shrink-0 border-e border-white/10 bg-[#141210] lg:sticky lg:top-0 lg:block lg:h-screen">
         {sidebarBody}
       </aside>
 
       {/* Mobile Compact Header Bar */}
-      <header className="sticky top-0 z-40 flex h-14 items-center justify-between border-b border-slate-800 bg-[#0B101D]/95 px-4 backdrop-blur-md lg:hidden">
-        <Link href="/" className="flex items-center gap-2 text-white">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-white text-[#0F172A]">
+      <header className="sticky top-0 z-40 flex h-14 items-center justify-between border-b border-white/10 bg-[#141210]/95 px-4 backdrop-blur-md lg:hidden">
+        <Link href="/" className="flex items-center gap-2 text-[#F6F2E5]">
+          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#F6F2E5] text-[#141210]">
             <Compass className="h-4 w-4" aria-hidden="true" />
           </span>
           <span className="text-sm font-bold">{copy.brandName}</span>
         </Link>
 
         <div className="flex items-center gap-2">
-          <div className="inline-flex rounded-lg border border-slate-800 bg-[#090E1A] p-0.5">
+          <div className="inline-flex rounded-lg border border-white/15 bg-[#1B1815] p-0.5">
             {routing.locales.map((locale) => (
               <button
                 key={locale}
@@ -214,7 +214,7 @@ export function RoadmapSidebarShell({
                 onClick={() => handleLocaleChange(locale)}
                 className={cn(
                   "cursor-pointer rounded-md px-2 py-1 text-[11px] font-semibold",
-                  locale === activeLocale ? "bg-slate-800 text-white" : "text-slate-400"
+                  locale === activeLocale ? "bg-[#957D83] text-[#F6F2E5]" : "text-[#F6F2E5]/60"
                 )}
               >
                 {LOCALE_LABELS[locale]}
@@ -227,7 +227,7 @@ export function RoadmapSidebarShell({
             aria-label="Menu"
             aria-expanded={mobileMenuOpen}
             onClick={() => setMobileMenuOpen((prev) => !prev)}
-            className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg text-slate-200 hover:bg-slate-800"
+            className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg text-[#F6F2E5] hover:bg-white/10"
           >
             {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -236,13 +236,13 @@ export function RoadmapSidebarShell({
 
       {/* Mobile Slide-Over Sidebar */}
       {mobileMenuOpen && (
-        <div className="fixed inset-0 top-14 z-40 overflow-y-auto bg-[#0B101D] lg:hidden">
+        <div className="fixed inset-0 top-14 z-40 overflow-y-auto bg-[#141210] lg:hidden">
           {sidebarBody}
         </div>
       )}
 
-      {/* Main Content Stage */}
-      <main className="min-w-0 flex-1">{children}</main>
+      {/* Main Content Stage (Skørd Warm Bone Cream #F6F2E5) */}
+      <main className="min-w-0 flex-1 bg-[#F6F2E5] text-[#141210]">{children}</main>
     </div>
   );
 }

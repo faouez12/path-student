@@ -4,7 +4,7 @@
 
 **Reference Blueprints:** [frontend-pages-tree.md](./frontend-pages-tree.md) · [design-system.md](./design-system.md) · [frontend-architecture.md](./frontend-architecture.md)
 
-**Progress:** `9 / 25` Tickets Complete · `Status Legend:` `[x]` Done · `[~]` In Progress · `[ ]` Todo
+**Progress:** `13 / 25` Tickets Complete · `Status Legend:` `[x]` Done · `[~]` In Progress · `[ ]` Todo
 
 ---
 
@@ -46,10 +46,10 @@
 
 | Ticket | Status | Task | Deliverables / Wired Backend APIs | Definition of Done |
 | :--- | :---: | :--- | :--- | :--- |
-| **FE-301** | `[ ]` | Student Dashboard Cockpit | `/[locale]/dashboard` (`GET /api/student/readiness`, `/goal`, `/quests`, `/roadmap`, `/internships`) | Goal & Readiness % header, Next Quest `+XP`, Recharts Skill Radar, Term Roadmap, Top Internships |
-| **FE-302** | `[ ]` | Quest World Map & Timed Practical Quest Runner | `/[locale]/quests`, `/[locale]/quests/[id]` (`GET /api/quests`, `POST /api/quests/start`, `/submit`) | Skill islands map + timed MCQ/debugging/short-answer runner with tab/paste telemetry |
-| **FE-303** | `[ ]` | Coursera-Style 3-Turn Adaptive AI Examiner & Mock Interview UI | `/[locale]/examiner` (`POST /api/examiner/start`, `/turn`, `/finish`) | Conversational 3-turn exam & paid Mock Interview room with live follow-up probing |
-| **FE-304** | `[ ]` | Attempt Result Screen & Ranked Gap Report ("Fix It" CTA) | `/[locale]/results/[attemptId]`, `/[locale]/gaps` (`GET /api/student/readiness`, `GET /api/student/gaps`) | Before/after radar, `AI-assessed` + `Integrity Score` badges, ranked missing skills → `/roadmap` |
+| **FE-301** | `[x]` | Student Dashboard Cockpit | `/[locale]/dashboard` (`GET /api/student/readiness`, `/goal`, `/quests`, `/roadmap`, `/internships`) | Goal & Readiness % header, Next Quest `+XP`, Recharts Skill Radar, Term Roadmap, Top Internships |
+| **FE-302** | `[x]` | Quest World Map & Timed Practical Quest Runner | `/[locale]/quests`, `/[locale]/quests/[id]` (`GET /api/quests`, `POST /api/quests/start`, `/submit`) | Skill islands map + timed MCQ/debugging/short-answer runner with tab/paste telemetry |
+| **FE-303** | `[x]` | Coursera-Style 3-Turn Adaptive AI Examiner & Mock Interview UI | `/[locale]/examiner` (`POST /api/examiner/start`, `/turn`, `/finish`) | Conversational 3-turn exam & paid Mock Interview room with live follow-up probing |
+| **FE-304** | `[x]` | Attempt Result Screen & Ranked Gap Report ("Fix It" CTA) | `/[locale]/results/[attemptId]`, `/[locale]/gaps` (`GET /api/student/readiness`, `GET /api/student/gaps`) | Before/after radar, `AI-assessed` + `Integrity Score` badges, ranked missing skills → `/roadmap` |
 
 ---
 

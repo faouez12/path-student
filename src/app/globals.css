@@ -2,73 +2,40 @@
 @import "lenis/dist/lenis.css";
 
 /* ==========================================================================
-   3-LAYER DESIGN SYSTEM TOKENS (Stripe x Linear x Emerald Hybrid)
-   Primitives -> Semantic -> Component aliases
+   SKØRD ARCHITECTURAL DESIGN SYSTEM TOKENS
+   Warm Bone Cream (#F6F2E5) · Dusty Mauve-Slate (#957D83) · Smoked Ink (#141210)
    ========================================================================== */
 
 :root {
-  /* Layer 1: Brand & Surface Primitives (Light Mode Default) */
-  --color-primary: #4f46e5;
-  --color-primary-hover: #4338ca;
-  --color-on-primary: #ffffff;
-  --color-primary-soft: #eef2ff;
+  --color-primary: #141210;
+  --color-primary-hover: #2c2724;
+  --color-on-primary: #f6f2e5;
+  --color-primary-soft: #eae3d2;
 
-  --color-secondary: #0a2540;
-  --color-on-secondary: #ffffff;
+  --color-secondary: #957d83;
+  --color-on-secondary: #f6f2e5;
 
-  --color-accent: #10b981;
-  --color-on-accent: #ffffff;
-  --color-xp: #f59e0b;
-  --color-xp-soft: #fffbeb;
+  --color-accent: #957d83;
+  --color-on-accent: #f6f2e5;
+  --color-xp: #957d83;
+  --color-xp-soft: #efe8e9;
 
-  --color-background: #ffffff;
-  --color-foreground: #0a2540;
-  --color-card: #ffffff;
-  --color-card-foreground: #0a2540;
-  --color-muted: #f6f8fc;
-  --color-muted-foreground: #475569;
-  --color-border: #cbd5e1;
-  --color-border-subtle: #e2e8f0;
-  --color-destructive: #dc2626;
+  --color-background: #f6f2e5;
+  --color-foreground: #141210;
+  --color-card: #fcfaf4;
+  --color-card-foreground: #141210;
+  --color-muted: #ede7d7;
+  --color-muted-foreground: #5c5552;
+  --color-border: rgba(20, 18, 16, 0.2);
+  --color-border-subtle: rgba(20, 18, 16, 0.12);
+  --color-destructive: #b91c1c;
   --color-on-destructive: #ffffff;
-  --color-ring: #4f46e5;
+  --color-ring: #957d83;
 
-  /* Linear-inspired Obsidian stage for 3D & dark spotlight */
-  --color-spotlight: #090a0f;
-  --color-spotlight-card: #11131a;
-  --color-spotlight-border: #1f2430;
-
-  /* Layer 2: Backend Specialty Tokens (fields.slug) */
-  --color-field-it: #2563eb;
-  --color-field-management: #4f46e5;
-  --color-field-economics: #10b981;
-  --color-field-accounting: #f59e0b;
-
-  /* Readiness & Trust Tier Tokens */
-  --color-readiness-ready: #10b981;
-  --color-readiness-building: #f59e0b;
-  --color-readiness-start: #0ea5e9;
-  --color-badge-ai: #4f46e5;
-  --color-badge-mentor: #059669;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --color-primary: #6366f1;
-    --color-primary-hover: #4f46e5;
-    --color-on-primary: #ffffff;
-    --color-primary-soft: #1e1b4b;
-
-    --color-background: #090a0f;
-    --color-foreground: #f8fafc;
-    --color-card: #11131a;
-    --color-card-foreground: #f8fafc;
-    --color-muted: #161923;
-    --color-muted-foreground: #94a3b8;
-    --color-border: #262b38;
-    --color-border-subtle: #1c202b;
-    --color-ring: #6366f1;
-  }
+  --color-skord-cream: #f6f2e5;
+  --color-skord-mauve: #957d83;
+  --color-skord-ink: #141210;
+  --color-skord-glass: rgba(24, 22, 20, 0.72);
 }
 
 @theme inline {
@@ -92,8 +59,8 @@
   --color-destructive: var(--color-destructive);
   --color-ring: var(--color-ring);
 
-  --font-sans: var(--font-plus-jakarta), var(--font-noto-arabic), system-ui, sans-serif;
-  --font-display: var(--font-barlow-condensed), var(--font-plus-jakarta), var(--font-noto-arabic), sans-serif;
+  --font-sans: var(--font-outfit), var(--font-noto-arabic), system-ui, sans-serif;
+  --font-display: var(--font-barlow-condensed), var(--font-outfit), var(--font-noto-arabic), sans-serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
 }
 

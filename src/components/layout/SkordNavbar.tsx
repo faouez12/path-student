@@ -82,14 +82,14 @@ export function SkordNavbar({ copy }: { copy: SkordNavbarCopy }) {
       ref={containerRef}
       className="fixed top-4 start-4 end-4 z-50 sm:top-6 sm:start-6 sm:end-auto sm:w-[468px]"
     >
-      {/* Slim Smoked Glass Top Bar (matching Skord's compact bar) */}
-      <header className="flex h-12 items-center justify-between border border-white/10 bg-[#181614]/72 px-4 text-[#F4EFE6] shadow-lg backdrop-blur-xl">
+      {/* Smoked Glass Top Bar (identical to Skørd's compact bar) */}
+      <header className="flex h-12 items-center justify-between border border-white/10 bg-[#141210]/72 px-4 text-[#F6F2E5] shadow-lg backdrop-blur-xl">
         <Link
           href="/"
           onClick={() => setOpen(false)}
-          className="font-[family-name:var(--font-display)] text-2xl font-bold lowercase tracking-[-0.03em] text-[#F4EFE6] transition-opacity hover:opacity-85"
+          className="font-[family-name:var(--font-display)] text-2xl font-bold lowercase tracking-[-0.03em] text-[#F6F2E5] transition-opacity hover:opacity-85"
         >
-          path<span className="text-white/40">/</span>student
+          path<span className="text-[#957D83]">/</span>student
         </Link>
 
         <div className="flex items-center gap-3.5">
@@ -134,12 +134,21 @@ export function SkordNavbar({ copy }: { copy: SkordNavbarCopy }) {
       {open && (
         <nav
           aria-label="Primary"
-          className="mt-2 border border-white/10 bg-[#1F1C19]/82 p-6 text-[#F4EFE6] shadow-2xl backdrop-blur-2xl sm:p-7"
+          className="mt-2 border border-white/10 bg-[#141210]/88 p-6 text-[#F6F2E5] shadow-2xl backdrop-blur-2xl sm:p-7"
         >
           <div className="grid grid-cols-2 gap-6">
             {/* Primary Pages Column */}
             <div className="flex flex-col justify-between gap-6">
               <ul className="space-y-1.5 font-[family-name:var(--font-display)] text-[28px] font-bold uppercase leading-[1.06] tracking-[-0.02em] sm:text-[32px]">
+                <li>
+                  <Link
+                    href="/roadmaps"
+                    onClick={() => setOpen(false)}
+                    className="block text-[#957D83] transition-opacity hover:opacity-80"
+                  >
+                    {copy.tracks.it}
+                  </Link>
+                </li>
                 <li>
                   <Link
                     href="/fields"

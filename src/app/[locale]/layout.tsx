@@ -5,7 +5,7 @@ import {
   Barlow_Condensed,
   JetBrains_Mono,
   Noto_Sans_Arabic,
-  Plus_Jakarta_Sans,
+  Outfit,
 } from "next/font/google";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
@@ -19,10 +19,10 @@ const barlowCondensed = Barlow_Condensed({
   display: "swap",
 });
 
-const plusJakarta = Plus_Jakarta_Sans({
+const outfit = Outfit({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
-  variable: "--font-plus-jakarta",
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-outfit",
   display: "swap",
 });
 
@@ -41,9 +41,9 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "PathStudent — Orientation, Skill Quests & Internships",
+  title: "PathStudent — Career Orientation, Skill Quests & Internships",
   description:
-    "Know exactly what to learn for your dream job. Practice quests, close skill gaps, and unlock verified internships.",
+    "Know what to learn for your dream job. Practice timed quests, close ranked gaps, and unlock verified internships.",
 };
 
 export function generateStaticParams() {
@@ -73,9 +73,9 @@ export default async function LocaleLayout({
     <html
       lang={locale}
       dir={dir}
-      className={`${plusJakarta.variable} ${barlowCondensed.variable} ${notoArabic.variable} ${jetbrainsMono.variable} h-full antialiased`}
+      className={`${outfit.variable} ${barlowCondensed.variable} ${notoArabic.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
-      <body className="flex min-h-full flex-col bg-background text-foreground selection:bg-primary-soft selection:text-foreground">
+      <body className="flex min-h-full flex-col bg-[#F6F2E5] text-[#141210] selection:bg-[#957D83]/25 selection:text-[#141210]">
         <NextIntlClientProvider locale={locale} messages={messages}>
           <LenisProvider>{children}</LenisProvider>
         </NextIntlClientProvider>
