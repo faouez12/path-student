@@ -2,7 +2,12 @@ import { headers } from "next/headers";
 import { getAuth } from "@/server/auth";
 import { ForbiddenError, UnauthorizedError } from "@/server/http/errors";
 
-export type UserRole = "student" | "company" | "mentor" | "admin";
+export type UserRole =
+  | "student"
+  | "company"
+  | "mentor"
+  | "university_admin"
+  | "admin";
 
 export type AuthenticatedUser = {
   id: string;

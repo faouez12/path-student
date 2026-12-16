@@ -16,6 +16,8 @@ const upsertSkillSchema = z.object({
   descriptionFr: z.string().trim().min(2),
   descriptionEn: z.string().trim().min(2),
   descriptionAr: z.string().trim().min(2),
+  escoUri: z.string().url().optional(),
+  aliases: z.array(z.string().trim().min(1)).max(30).default([]),
   isActive: z.boolean().default(true),
 });
 

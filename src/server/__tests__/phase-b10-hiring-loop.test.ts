@@ -27,6 +27,7 @@ import {
   applications,
   jobSkills,
   jobs,
+  paymentTransactions,
   studentProfiles,
   subscriptions,
   userSkillScores,
@@ -42,6 +43,7 @@ import {
 
 describe("Phase B10: Notifications, Interview Flow, Public Portfolio & Live TND Verify", () => {
   const createdUserIds: string[] = [];
+  const createdPaymentRefs: string[] = [];
 
   afterAll(async () => {
     delete process.env.KONNECT_API_KEY;
@@ -49,6 +51,11 @@ describe("Phase B10: Notifications, Interview Flow, Public Portfolio & Live TND 
     resetEnvCache();
 
     const db = getDb();
+    for (const ref of createdPaymentRefs) {
+      await db
+        .delete(paymentTransactions)
+        .where(eq(paymentTransactions.externalRef, ref));
+    }
     for (const userId of createdUserIds) {
       await db.delete(users).where(eq(users.id, userId));
     }
@@ -367,13 +374,15 @@ describe("Phase B10: Notifications, Interview Flow, Public Portfolio & Live TND 
     });
     createdUserIds.push(userId);
 
+    const liveRef = `live_ref_${randomUUID()}`;
+    createdPaymentRefs.push(liveRef);
     const mockFetcher: typeof fetch = async (input) => {
       const url = String(input);
       if (url.includes("/init-payment")) {
         return new Response(
           JSON.stringify({
-            payUrl: "https://konnect.network/pay/live_ref_999",
-            paymentRef: "live_ref_999",
+            payUrl: `https://konnect.network/pay/${liveRef}`,
+            paymentRef: liveRef,
           }),
           { status: 200 }
         );
@@ -392,11 +401,11 @@ describe("Phase B10: Notifications, Interview Flow, Public Portfolio & Live TND 
       fetcher: mockFetcher,
     });
     expect(session.mode).toBe("live");
-    expect(session.externalRef).toBe("live_ref_999");
+    expect(session.externalRef).toBe(liveRef);
 
     const spoofAttempt = await processPaymentWebhook({
       provider: "konnect",
-      externalRef: "live_ref_999",
+      externalRef: liveRef,
       status: "completed",
       fetcher: mockFetcher,
     });

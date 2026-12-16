@@ -2,7 +2,7 @@
 
 **Architecture:** Unified Next.js (App Router + TypeScript) + Self-Hosted PostgreSQL (Drizzle ORM) + Self-Hosted Redis (Timers, Cache, Rate Limits, BullMQ) + Self-Hosted MinIO (S3 Storage) + Better Auth + Vercel AI SDK.
 
-**Progress:** **38 / 41 Tickets Done** (`Phases B0–B10` complete · `BE-1101` → `BE-1103` optional Scale Layer remaining in [backend-enhancement-plan.md](file:///home/germik/Projects/career%20path%20platform/docs/backend-enhancement-plan.md))
+**Progress:** **41 / 41 Tickets Done (100% Backend Complete)** (`Phases B0–B11` complete)
 
 **Status Legend:** `[x]` Done · `[~]` In Progress · `[ ]` Todo
 
@@ -146,6 +146,6 @@
 
 | Ticket | Status | Task | Tables / Endpoints / Services | Definition of Done |
 | :--- | :---: | :--- | :--- | :--- |
-| **BE-1101** | `[ ]` | ESCO URI Mapping & Multilingual Skill Aliases | `skills` (`escoUri`, `aliases`), `jobs` (`escoUri`), upgraded `jd-skill-mapper.ts` | Maps catalog skills to EU ESCO URIs + FR/EN/AR synonyms for stronger semantic JD/CV matching |
-| **BE-1102** | `[ ]` | University / Career Center Institutional Portal | `universities`, `university_memberships`, `university_admin` role, `GET /api/university/analytics` | Tunisian universities track student readiness distribution and PFE placement rates by cohort |
-| **BE-1103** | `[ ]` | Mentor Incentive & Payout Ledger | `mentor_payout_ledger`, `GET /api/mentor/earnings`, `PATCH /api/admin/mentor-payouts` | Credits mentors per approved verification review and lets Admin settle payouts |
+| **BE-1101** | `[x]` | ESCO URI Mapping & Multilingual Skill Aliases | `skills` (`escoUri`, `aliases`), `jobs` (`escoUri`), upgraded `jd-skill-mapper.ts` | Maps catalog skills to EU ESCO URIs + FR/EN/AR synonyms for stronger semantic JD/CV matching |
+| **BE-1102** | `[x]` | University / Career Center Institutional Portal | `universities`, `university_memberships`, `university_admin` role, `GET /api/university/analytics` | Tunisian universities track student readiness distribution and PFE placement rates by cohort |
+| **BE-1103** | `[x]` | Mentor Incentive & Payout Ledger | `mentor_payout_ledger`, `GET /api/mentor/earnings`, `PATCH /api/admin/mentor-payouts` | Credits mentors per approved verification review and lets Admin settle payouts |

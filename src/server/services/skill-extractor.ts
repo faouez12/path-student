@@ -82,17 +82,19 @@ export async function extractCatalogSkillsFromText(
 
   const matched = allSkills
     .filter((skill) => {
-      const keywords = SKILL_KEYWORDS[skill.slug] ?? [];
+      const keywords = [...(SKILL_KEYWORDS[skill.slug] ?? []), ...(skill.aliases ?? [])];
       return (
         keywords.some((kw) => matchesKeyword(text, kw)) ||
         matchesKeyword(text, skill.nameEn) ||
-        matchesKeyword(text, skill.nameFr)
+        matchesKeyword(text, skill.nameFr) ||
+        matchesKeyword(text, skill.nameAr)
       );
     })
     .slice(0, maxSkills)
     .map((skill, idx) => ({
       skillId: skill.id,
       slug: skill.slug,
+      escoUri: skill.escoUri,
       nameFr: skill.nameFr,
       nameEn: skill.nameEn,
       suggestedLevel: idx < 2 ? 3 : 2,

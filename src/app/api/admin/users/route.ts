@@ -8,7 +8,9 @@ import { AppError, handleApiError } from "@/server/http/errors";
 
 const patchUserSchema = z.object({
   userId: z.string().trim().min(1),
-  role: z.enum(["student", "company", "mentor", "admin"]).optional(),
+  role: z
+    .enum(["student", "company", "mentor", "university_admin", "admin"])
+    .optional(),
   isActive: z.boolean().optional(),
 });
 
@@ -36,6 +38,7 @@ export async function GET(request: Request) {
         roleFilter === "student" ||
           roleFilter === "company" ||
           roleFilter === "mentor" ||
+          roleFilter === "university_admin" ||
           roleFilter === "admin"
           ? eq(users.role, roleFilter)
           : undefined

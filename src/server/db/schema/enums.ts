@@ -5,6 +5,7 @@ export const roleEnum = pgEnum("user_role", [
   "student",
   "company",
   "mentor",
+  "university_admin",
   "admin",
 ]);
 export const planTierEnum = pgEnum("plan_tier", [

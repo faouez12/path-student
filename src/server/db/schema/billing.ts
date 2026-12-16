@@ -14,7 +14,7 @@ import {
   paymentPurposeEnum,
   paymentStatusEnum,
 } from "./enums";
-import { applications } from "./marketplace";
+import { applications, mentorReviews } from "./marketplace";
 import { companyProfiles, users } from "./users";
 
 export const aiPrompts = pgTable("ai_prompts", {
@@ -122,4 +122,24 @@ export const notifications = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
   },
   (table) => [index("notifications_user_read_idx").on(table.userId, table.isRead)]
+);
+
+export const mentorPayoutLedger = pgTable(
+  "mentor_payout_ledger",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    mentorUserId: text("mentor_user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    reviewId: uuid("review_id")
+      .notNull()
+      .unique()
+      .references(() => mentorReviews.id, { onDelete: "cascade" }),
+    amountMillimes: integer("amount_millimes").notNull().default(15_000),
+    currency: text("currency").notNull().default("TND"),
+    status: text("status").notNull().default("pending"), // 'pending' | 'paid'
+    paidAt: timestamp("paid_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [index("mentor_payout_mentor_idx").on(table.mentorUserId)]
 );

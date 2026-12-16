@@ -4,6 +4,7 @@ import { z } from "zod";
 import { requireRole } from "@/server/auth/guards";
 import { getDb } from "@/server/db";
 import {
+  mentorPayoutLedger,
   mentorReviews,
   skillScoreHistory,
   studentProfiles,
@@ -147,6 +148,17 @@ export async function POST(
             })
             .where(eq(studentProfiles.userId, review.studentUserId));
         }
+
+        await tx
+          .insert(mentorPayoutLedger)
+          .values({
+            mentorUserId: user.id,
+            reviewId: review.id,
+            amountMillimes: 15_000,
+            currency: "TND",
+            status: "pending",
+          })
+          .onConflictDoNothing();
       }
 
       return { review: updatedReview, upgradedSkill };
