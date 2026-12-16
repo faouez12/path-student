@@ -1,3 +1,4 @@
+import { unstable_rethrow } from "next/navigation";
 import { NextResponse } from "next/server";
 import { ZodError } from "zod";
 
@@ -55,6 +56,8 @@ export class RateLimitError extends AppError {
  * Converts typed application/validation errors into consistent JSON API responses.
  */
 export function handleApiError(error: unknown): NextResponse {
+  unstable_rethrow(error);
+
   if (error instanceof RateLimitError) {
     return NextResponse.json(
       {

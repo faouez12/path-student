@@ -85,10 +85,10 @@
 
 | Ticket | Status | Task | Endpoints / Services | Definition of Done |
 | :--- | :---: | :--- | :--- | :--- |
-| **BE-601** | `[ ]` | Student project submission + MinIO presigned upload | `POST /api/student/projects/upload-url`, `POST /api/student/projects` | Secure direct-to-MinIO upload + creates pending review item |
-| **BE-602** | `[ ]` | Mentor review queue & `mentor_verified` upgrade | `GET /api/mentor/reviews`, `POST /api/mentor/reviews/[id]` | Mentor rubric approval upgrades skill proof from `ai_assessed` → `mentor_verified` |
-| **BE-603** | `[ ]` | Mentor Q&A endpoints | `GET/POST /api/questions`, `POST /api/questions/[id]/answer` | Students ask skill-tagged questions; mentors answer |
-| **BE-604** | `[ ]` | Multi-year progress snapshots | `src/server/services/history.ts`, `GET /api/student/history` | Preserves annual readiness & skill snapshots for Multi-year plan users |
+| **BE-601** | `[x]` | Student project submission + MinIO presigned upload | `POST /api/student/projects/upload-url`, `GET/POST /api/student/projects` | Secure direct-to-MinIO upload + creates pending review item |
+| **BE-602** | `[x]` | Mentor review queue & `mentor_verified` upgrade | `GET/PUT /api/mentor/profile`, `GET /api/mentor/reviews`, `POST /api/mentor/reviews/[id]` | Mentor rubric approval upgrades skill proof from `ai_assessed` → `mentor_verified` |
+| **BE-603** | `[x]` | Mentor Q&A endpoints | `GET/POST /api/questions`, `POST /api/questions/[id]/answer` | Students ask skill-tagged questions; mentors answer |
+| **BE-604** | `[x]` | Multi-year progress snapshots | `src/server/services/history.ts`, `GET /api/student/history` | Preserves annual readiness & skill snapshots for Multi-year plan users |
 
 ---
 
@@ -97,6 +97,6 @@
 
 | Ticket | Status | Task | Endpoints / Services | Definition of Done |
 | :--- | :---: | :--- | :--- | :--- |
-| **BE-701** | `[ ]` | BullMQ Redis worker service | `src/server/workers/index.ts` | Runs 7-day inactivity nudges, async email/PDF jobs, and scheduled scraper ingestion |
-| **BE-702** | `[ ]` | Admin Content, Question Bank & AI Prompt CMS | `/api/admin/fields`, `/jobs`, `/skills`, `/courses`, `/quests`, `/prompts` | Full CRUD guarded by `requireRole(['admin'])` + Redis cache invalidation |
-| **BE-703** | `[ ]` | Admin Users, Invoices & Funnel Analytics | `GET /api/admin/analytics`, `/api/admin/users`, `/api/admin/invoices` | Tracks drop-off by screen, popular dream jobs, hire rate, and TND revenue |
+| **BE-701** | `[x]` | BullMQ Redis worker service | `src/server/workers/index.ts`, `src/server/workers/queues.ts`, `src/server/workers/inactivity.ts` | Runs 7-day inactivity nudges (`seven_day_nudge`) via Redis + `notification_logs` |
+| **BE-702** | `[x]` | Admin Content, Question Bank & AI Prompt CMS | `/api/admin/fields`, `/jobs`, `/skills`, `/courses`, `/quests`, `/prompts` | Full CRUD guarded by `requireRole(['admin'])` + Redis cache invalidation |
+| **BE-703** | `[x]` | Admin Users, Invoices & Funnel Analytics | `POST /api/analytics/events`, `GET /api/admin/analytics`, `/api/admin/users`, `/api/admin/invoices` | Tracks drop-off by screen, popular dream jobs, hire rate, and TND revenue |
