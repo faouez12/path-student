@@ -1,8 +1,11 @@
 import {
   CreateBucketCommand,
   HeadBucketCommand,
+  PutObjectCommand,
   S3Client,
 } from "@aws-sdk/client-s3";
+import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
+import { randomUUID } from "node:crypto";
 import { getEnv } from "@/server/env";
 
 type GlobalWithS3 = typeof globalThis & {
@@ -62,4 +65,32 @@ export async function ensureBucketExists(): Promise<void> {
  */
 export async function checkStorageHealth(): Promise<void> {
   await ensureBucketExists();
+}
+
+/**
+ * Generates a presigned MinIO PUT URL under a scoped folder prefix.
+ */
+export async function createPresignedUpload(params: {
+  folder: string;
+  filename: string;
+  contentType: string;
+  expiresInSeconds?: number;
+}): Promise<{ uploadUrl: string; objectKey: string; expiresInSeconds: number }> {
+  await ensureBucketExists();
+  const { S3_BUCKET } = getEnv();
+  const safeName = params.filename.replace(/[^a-zA-Z0-9._-]/g, "_").slice(-80);
+  const objectKey = `${params.folder}/${randomUUID()}-${safeName}`;
+  const expiresIn = params.expiresInSeconds ?? 900;
+
+  const uploadUrl = await getSignedUrl(
+    getStorageClient(),
+    new PutObjectCommand({
+      Bucket: S3_BUCKET,
+      Key: objectKey,
+      ContentType: params.contentType,
+    }),
+    { expiresIn }
+  );
+
+  return { uploadUrl, objectKey, expiresInSeconds: expiresIn };
 }

@@ -10,6 +10,7 @@ import {
   userSkillScores,
 } from "@/server/db/schema";
 import { AppError, handleApiError } from "@/server/http/errors";
+import { createUserNotification } from "@/server/services/notifications";
 
 const reviewDecisionSchema = z
   .object({
@@ -149,6 +150,17 @@ export async function POST(
       }
 
       return { review: updatedReview, upgradedSkill };
+    });
+
+    await createUserNotification({
+      userId: review.studentUserId,
+      type: "mentor_review",
+      title:
+        body.decision === "approved"
+          ? `Skill Verified: ${review.projectTitle}`
+          : `Mentor Feedback on ${review.projectTitle}`,
+      body: body.mentorFeedback,
+      actionUrl: "/portfolio",
     });
 
     return NextResponse.json(result);

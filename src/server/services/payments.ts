@@ -66,8 +66,154 @@ export const TND_CATALOG: Record<
 
 export const DEFAULT_PLACEMENT_FEE_MILLIMES = 250_000; // 250 TND
 
+async function initGatewaySession(params: {
+  provider: "konnect" | "flouci" | "clicktopay";
+  amountMillimes: number;
+  orderId: string;
+  fetcher: typeof fetch;
+}): Promise<{ externalRef: string; paymentUrl: string; mode: "live" | "sandbox" }> {
+  const env = getEnv();
+
+  if (
+    params.provider === "konnect" &&
+    env.KONNECT_API_KEY &&
+    env.KONNECT_RECEIVER_WALLET_ID
+  ) {
+    const res = await params.fetcher(
+      "https://api.konnect.network/api/v2/payments/init-payment",
+      {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          "x-api-key": env.KONNECT_API_KEY,
+        },
+        body: JSON.stringify({
+          receiverWalletId: env.KONNECT_RECEIVER_WALLET_ID,
+          amount: params.amountMillimes,
+          token: "TND",
+          orderId: params.orderId,
+          webhook: `${env.BETTER_AUTH_URL}/api/payments/webhook/konnect`,
+          successUrl: `${env.BETTER_AUTH_URL}/billing/success`,
+          failUrl: `${env.BETTER_AUTH_URL}/billing/failed`,
+        }),
+      }
+    );
+
+    if (!res.ok) {
+      throw new AppError(
+        502,
+        "KONNECT_INIT_FAILED",
+        `Konnect payment init failed (${res.status})`
+      );
+    }
+
+    const data = (await res.json()) as { payUrl: string; paymentRef: string };
+    return {
+      externalRef: data.paymentRef,
+      paymentUrl: data.payUrl,
+      mode: "live",
+    };
+  }
+
+  if (
+    params.provider === "flouci" &&
+    env.FLOUCI_APP_TOKEN &&
+    env.FLOUCI_APP_SECRET
+  ) {
+    const res = await params.fetcher(
+      "https://developers.flouci.com/api/generate_payment",
+      {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          app_token: env.FLOUCI_APP_TOKEN,
+          app_secret: env.FLOUCI_APP_SECRET,
+          amount: params.amountMillimes,
+          accept_card: "true",
+          session_timeout_secs: 1200,
+          success_link: `${env.BETTER_AUTH_URL}/billing/success`,
+          fail_link: `${env.BETTER_AUTH_URL}/billing/failed`,
+          developer_tracking_id: params.orderId,
+        }),
+      }
+    );
+
+    if (!res.ok) {
+      throw new AppError(
+        502,
+        "FLOUCI_INIT_FAILED",
+        `Flouci payment init failed (${res.status})`
+      );
+    }
+
+    const data = (await res.json()) as {
+      result?: { link?: string; payment_id?: string };
+    };
+    if (!data.result?.payment_id || !data.result?.link) {
+      throw new AppError(502, "FLOUCI_INVALID_RESPONSE", "Invalid Flouci payload");
+    }
+
+    return {
+      externalRef: data.result.payment_id,
+      paymentUrl: data.result.link,
+      mode: "live",
+    };
+  }
+
+  const externalRef = `${params.provider}_${randomUUID()}`;
+  return {
+    externalRef,
+    paymentUrl: `${env.BETTER_AUTH_URL}/checkout/sandbox?provider=${params.provider}&ref=${externalRef}`,
+    mode: "sandbox",
+  };
+}
+
+async function verifyGatewayStatus(params: {
+  provider: "konnect" | "flouci" | "clicktopay";
+  externalRef: string;
+  reportedStatus: "completed" | "failed";
+  fetcher: typeof fetch;
+}): Promise<"completed" | "failed"> {
+  const env = getEnv();
+
+  if (params.provider === "konnect" && env.KONNECT_API_KEY) {
+    const res = await params.fetcher(
+      `https://api.konnect.network/api/v2/payments/${encodeURIComponent(params.externalRef)}`,
+      { headers: { "x-api-key": env.KONNECT_API_KEY } }
+    );
+    if (!res.ok) {
+      throw new AppError(502, "KONNECT_VERIFY_FAILED", "Failed to verify Konnect payment");
+    }
+    const body = (await res.json()) as { payment?: { status?: string } };
+    return body.payment?.status === "completed" ? "completed" : "failed";
+  }
+
+  if (
+    params.provider === "flouci" &&
+    env.FLOUCI_APP_TOKEN &&
+    env.FLOUCI_APP_SECRET
+  ) {
+    const res = await params.fetcher(
+      `https://developers.flouci.com/api/verify_payment/${encodeURIComponent(params.externalRef)}`,
+      {
+        headers: {
+          apppublic: env.FLOUCI_APP_TOKEN,
+          appsecret: env.FLOUCI_APP_SECRET,
+        },
+      }
+    );
+    if (!res.ok) {
+      throw new AppError(502, "FLOUCI_VERIFY_FAILED", "Failed to verify Flouci payment");
+    }
+    const body = (await res.json()) as { result?: { status?: string } };
+    return body.result?.status === "SUCCESS" ? "completed" : "failed";
+  }
+
+  return params.reportedStatus;
+}
+
 /**
- * Initiates a TND checkout session for Konnect, Flouci, or ClickToPay (with local sandbox fallback).
+ * Initiates a TND checkout session via Konnect, Flouci, or ClickToPay (live or sandbox).
  */
 export async function initiateTndCheckout(params: {
   userId: string;
@@ -75,6 +221,7 @@ export async function initiateTndCheckout(params: {
   productCode: TndProductCode;
   provider: "konnect" | "flouci" | "clicktopay";
   idempotencyKey?: string;
+  fetcher?: typeof fetch;
 }) {
   const db = getDb();
   const env = getEnv();
@@ -102,8 +249,12 @@ export async function initiateTndCheckout(params: {
     };
   }
 
-  const externalRef = `${params.provider}_${randomUUID()}`;
-  const sandboxUrl = `${env.BETTER_AUTH_URL}/checkout/sandbox?provider=${params.provider}&ref=${externalRef}`;
+  const gateway = await initGatewaySession({
+    provider: params.provider,
+    amountMillimes: product.amountMillimes,
+    orderId: idemKey,
+    fetcher: params.fetcher ?? fetch,
+  });
 
   const [created] = await db
     .insert(paymentTransactions)
@@ -111,7 +262,7 @@ export async function initiateTndCheckout(params: {
       userId: params.userId,
       companyId: params.companyId ?? null,
       provider: params.provider,
-      externalRef,
+      externalRef: gateway.externalRef,
       idempotencyKey: idemKey,
       amountMillimes: product.amountMillimes,
       currency: "TND",
@@ -120,29 +271,32 @@ export async function initiateTndCheckout(params: {
       metadata: {
         productCode: params.productCode,
         label: product.label,
-        paymentUrl: sandboxUrl,
+        paymentUrl: gateway.paymentUrl,
+        mode: gateway.mode,
       },
     })
     .returning();
 
   return {
     transactionId: created.id,
-    externalRef,
+    externalRef: gateway.externalRef,
     provider: created.provider,
     amountMillimes: created.amountMillimes,
     currency: created.currency,
     status: created.status,
-    paymentUrl: sandboxUrl,
+    mode: gateway.mode,
+    paymentUrl: gateway.paymentUrl,
   };
 }
 
 /**
- * Idempotently verifies and completes a TND payment webhook, granting student entitlements.
+ * Idempotently verifies and completes a TND payment webhook, granting entitlements.
  */
 export async function processPaymentWebhook(params: {
   provider: "konnect" | "flouci" | "clicktopay";
   externalRef: string;
   status: "completed" | "failed";
+  fetcher?: typeof fetch;
 }) {
   const db = getDb();
 
@@ -164,7 +318,14 @@ export async function processPaymentWebhook(params: {
     return { transaction: txRow, alreadyProcessed: true };
   }
 
-  if (params.status === "failed") {
+  const verifiedStatus = await verifyGatewayStatus({
+    provider: params.provider,
+    externalRef: params.externalRef,
+    reportedStatus: params.status,
+    fetcher: params.fetcher ?? fetch,
+  });
+
+  if (verifiedStatus === "failed") {
     const [failed] = await db
       .update(paymentTransactions)
       .set({ status: "failed", updatedAt: new Date() })

@@ -17,6 +17,8 @@
     "worker": "tsx src/server/workers/index.ts"
   },
   "dependencies": {
+    "@ai-sdk/google": "^4.0.139",
+    "@ai-sdk/openai": "^4.0.134",
     "@aws-sdk/client-s3": "^3.1190.0",
     "@aws-sdk/s3-request-presigner": "^3.1190.0",
     "ai": "^7.1.5",

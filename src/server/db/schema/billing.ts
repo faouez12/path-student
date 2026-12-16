@@ -105,3 +105,21 @@ export const notificationLogs = pgTable(
   },
   (table) => [index("notification_logs_user_idx").on(table.userId)]
 );
+
+export const notifications = pgTable(
+  "notifications",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    type: text("type").notNull(), // 'mentor_review' | 'interview_invite' | 'stage_update' | 'seven_day_nudge' | 'message'
+    title: text("title").notNull(),
+    body: text("body").notNull(),
+    actionUrl: text("action_url"),
+    isRead: boolean("is_read").notNull().default(false),
+    readAt: timestamp("read_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [index("notifications_user_read_idx").on(table.userId, table.isRead)]
+);

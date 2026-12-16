@@ -8,10 +8,12 @@ import { AppError, handleApiError } from "@/server/http/errors";
 
 const patchRoadmapSchema = z.object({
   action: z.enum(["start", "mark_done"]),
+  proofUrl: z.string().url().optional(),
+  proofArtifactKey: z.string().trim().min(1).optional(),
 });
 
 /**
- * Updates a roadmap item; marking a course done prompts a skill retest (`retest_pending`).
+ * Updates a roadmap item; marking done accepts optional certificate proof and prompts retest.
  */
 export async function PATCH(
   request: Request,
@@ -21,8 +23,19 @@ export async function PATCH(
     const { id } = await context.params;
     const { user } = await requireRole(["student"], request.headers);
     const body = patchRoadmapSchema.parse(await request.json());
-    const db = getDb();
 
+    if (
+      body.proofArtifactKey &&
+      !body.proofArtifactKey.startsWith(`certificates/${user.id}/`)
+    ) {
+      throw new AppError(
+        403,
+        "INVALID_CERTIFICATE_KEY",
+        "Certificate key does not belong to your account"
+      );
+    }
+
+    const db = getDb();
     const [existing] = await db
       .select()
       .from(roadmapItems)
@@ -38,12 +51,20 @@ export async function PATCH(
     }
 
     const nextStatus = body.action === "start" ? "in_progress" : "retest_pending";
+    const hasProof = Boolean(body.proofUrl || body.proofArtifactKey);
+    const now = new Date();
+
     const [updated] = await db
       .update(roadmapItems)
       .set({
         status: nextStatus,
-        completedAt: body.action === "mark_done" ? new Date() : null,
-        updatedAt: new Date(),
+        ...(body.proofUrl !== undefined ? { proofUrl: body.proofUrl } : {}),
+        ...(body.proofArtifactKey !== undefined
+          ? { proofArtifactKey: body.proofArtifactKey }
+          : {}),
+        ...(hasProof ? { proofVerifiedAt: now } : {}),
+        completedAt: body.action === "mark_done" ? now : null,
+        updatedAt: now,
       })
       .where(eq(roadmapItems.id, existing.id))
       .returning();
@@ -56,6 +77,7 @@ export async function PATCH(
 
     return NextResponse.json({
       item: updated,
+      hasProof: Boolean(updated.proofUrl || updated.proofArtifactKey),
       retestRecommended: body.action === "mark_done",
       retestQuestSlug: retestQuest?.slug ?? null,
     });

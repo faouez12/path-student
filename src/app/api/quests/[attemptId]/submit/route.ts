@@ -21,6 +21,7 @@ import {
   gradeQuestTask,
   scorePctToSkillLevel,
 } from "@/server/services/quest-grader";
+import { computeIntegrityScore } from "@/server/services/integrity";
 import { computeStudentReadiness } from "@/server/services/readiness";
 
 const submitQuestSchema = z.object({
@@ -33,6 +34,13 @@ const submitQuestSchema = z.object({
     )
     .min(1)
     .max(20),
+  telemetry: z
+    .object({
+      tabSwitches: z.number().int().min(0).default(0),
+      pasteCount: z.number().int().min(0).default(0),
+      focusLossMs: z.number().int().min(0).default(0),
+    })
+    .optional(),
 });
 
 function getCurrentAcademicYear(): string {
@@ -131,6 +139,7 @@ export async function POST(
     const scorePct = maxScore > 0 ? Math.round((totalScore / maxScore) * 100) : 0;
     const achievedLevel = scorePctToSkillLevel(scorePct);
     const xpAwarded = Math.max(10, Math.round((scorePct / 100) * questRow.xpReward));
+    const integrity = computeIntegrityScore(body.telemetry);
     const submittedAt = new Date();
 
     await db.transaction(async (tx) => {
@@ -155,6 +164,8 @@ export async function POST(
           totalScore,
           maxScore,
           xpAwarded,
+          integrityScore: integrity.integrityScore,
+          telemetry: integrity.telemetry,
           submittedAt,
         })
         .where(eq(questAttempts.id, attempt.id));
@@ -273,6 +284,8 @@ export async function POST(
         achievedLevel,
         verificationStatus: "ai_assessed",
         xpAwarded,
+        integrityScore: integrity.integrityScore,
+        integrityFlag: integrity.integrityFlag,
       },
       feedback: gradedResults.map((r) => ({
         taskId: r.taskId,

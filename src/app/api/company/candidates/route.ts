@@ -5,6 +5,7 @@ import { getDb } from "@/server/db";
 import {
   jobSkills,
   jobs,
+  questAttempts,
   skills,
   studentProfiles,
   userSkillScores,
@@ -50,19 +51,40 @@ export async function GET(request: Request) {
     }
 
     const userIds = profileQuery.map((p) => p.userId);
-    const scoreRows = await db
-      .select({
-        userId: userSkillScores.userId,
-        skillId: userSkillScores.skillId,
-        slug: skills.slug,
-        nameEn: skills.nameEn,
-        achievedLevel: userSkillScores.achievedLevel,
-        scorePct: userSkillScores.scorePct,
-        verificationStatus: userSkillScores.verificationStatus,
-      })
-      .from(userSkillScores)
-      .innerJoin(skills, eq(userSkillScores.skillId, skills.id))
-      .where(inArray(userSkillScores.userId, userIds));
+    const [scoreRows, attemptRows] = await Promise.all([
+      db
+        .select({
+          userId: userSkillScores.userId,
+          skillId: userSkillScores.skillId,
+          slug: skills.slug,
+          nameEn: skills.nameEn,
+          achievedLevel: userSkillScores.achievedLevel,
+          scorePct: userSkillScores.scorePct,
+          verificationStatus: userSkillScores.verificationStatus,
+        })
+        .from(userSkillScores)
+        .innerJoin(skills, eq(userSkillScores.skillId, skills.id))
+        .where(inArray(userSkillScores.userId, userIds)),
+      db
+        .select({
+          userId: questAttempts.userId,
+          integrityScore: questAttempts.integrityScore,
+        })
+        .from(questAttempts)
+        .where(
+          and(
+            inArray(questAttempts.userId, userIds),
+            eq(questAttempts.status, "submitted")
+          )
+        ),
+    ]);
+
+    const integrityByUser = new Map<string, number[]>();
+    for (const row of attemptRows) {
+      const arr = integrityByUser.get(row.userId) ?? [];
+      arr.push(row.integrityScore);
+      integrityByUser.set(row.userId, arr);
+    }
 
     const scoresByUser = new Map<string, typeof scoreRows>();
     for (const row of scoreRows) {
@@ -109,6 +131,14 @@ export async function GET(request: Request) {
           readinessPct = den > 0 ? Math.round((num / den) * 100) : 0;
         }
 
+        const intScores = integrityByUser.get(student.userId) ?? [];
+        const avgIntegrityScore =
+          intScores.length > 0
+            ? Math.round(
+                intScores.reduce((sum, val) => sum + val, 0) / intScores.length
+              )
+            : null;
+
         return {
           userId: student.userId,
           name: student.name,
@@ -117,6 +147,7 @@ export async function GET(request: Request) {
           academicLevel: student.academicLevel,
           dreamJobTitle: student.dreamJobTitle,
           readinessPct,
+          avgIntegrityScore,
           xp: student.xp,
           skills: stuScores.map((s) => ({
             slug: s.slug,

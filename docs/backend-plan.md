@@ -2,6 +2,8 @@
 
 **Architecture:** Unified Next.js (App Router + TypeScript) + Self-Hosted PostgreSQL (Drizzle ORM) + Self-Hosted Redis (Timers, Cache, Rate Limits, BullMQ) + Self-Hosted MinIO (S3 Storage) + Better Auth + Vercel AI SDK.
 
+**Progress:** **38 / 41 Tickets Done** (`Phases B0–B10` complete · `BE-1101` → `BE-1103` optional Scale Layer remaining in [backend-enhancement-plan.md](file:///home/germik/Projects/career%20path%20platform/docs/backend-enhancement-plan.md))
+
 **Status Legend:** `[x]` Done · `[~]` In Progress · `[ ]` Todo
 
 ---
@@ -100,3 +102,50 @@
 | **BE-701** | `[x]` | BullMQ Redis worker service | `src/server/workers/index.ts`, `src/server/workers/queues.ts`, `src/server/workers/inactivity.ts` | Runs 7-day inactivity nudges (`seven_day_nudge`) via Redis + `notification_logs` |
 | **BE-702** | `[x]` | Admin Content, Question Bank & AI Prompt CMS | `/api/admin/fields`, `/jobs`, `/skills`, `/courses`, `/quests`, `/prompts` | Full CRUD guarded by `requireRole(['admin'])` + Redis cache invalidation |
 | **BE-703** | `[x]` | Admin Users, Invoices & Funnel Analytics | `POST /api/analytics/events`, `GET /api/admin/analytics`, `/api/admin/users`, `/api/admin/invoices` | Tracks drop-off by screen, popular dream jobs, hire rate, and TND revenue |
+
+---
+
+## Phase B8 — External Formations, Video Embeds, Quiz Scoring & CV Import
+*Goal: Pull/embed external courses & videos (no self-hosted video production), verify certificate proof, score onboarding interests, and import existing CVs.*
+
+| Ticket | Status | Task | Tables / Endpoints / Services | Definition of Done |
+| :--- | :---: | :--- | :--- | :--- |
+| **BE-801** | `[x]` | Formation Sync Engine, Video Embeds & Affiliate Click Tracking | `courses` (`sourceType`, `embedUrl`, `externalId`, `affiliateTag`), `course_clicks`, `course-sync.ts`, `GET /api/courses`, `GET /api/courses/[id]/redirect`, `POST /api/admin/courses/sync` | YouTube privacy embeds play inside site; MS Learn & partner feeds sync idempotently; outbound clicks logged |
+| **BE-802** | `[x]` | Roadmap Certificate & Proof Verification | `roadmap_items` (`proofUrl`, `proofArtifactKey`, `verifiedAt`), `POST /api/student/roadmap/upload-url`, `PATCH /api/student/roadmap/[id]` | Students attach external cert URL or MinIO proof PDF when marking a course done before retest |
+| **BE-803** | `[x]` | Onboarding Interest Quiz Scoring Engine | `src/server/services/interest-quiz.ts`, `GET/POST /api/student/onboarding/quiz` | 6-question quiz scores fit across IT, Management & Economics and recommends top 3 jobs mathematically |
+| **BE-804** | `[x]` | Existing CV PDF Import & Skill Seeder | `POST /api/student/cv/import`, `src/server/services/cv-parser.ts` | Parses uploaded PDF CV text, matches catalog skills, and seeds initial `student_profiles` & skill baseline |
+
+---
+
+## Phase B9 — Coursera-Style AI Examiner, Anti-Cheat Telemetry, Mock Interviews & Job Simulations
+*Goal: Adaptive AI testing with follow-up probing, employer-trusted integrity scoring, live interview practice, and Forage-style simulations.*
+
+| Ticket | Status | Task | Tables / Endpoints / Services | Definition of Done |
+| :--- | :---: | :--- | :--- | :--- |
+| **BE-901** | `[x]` | Live Vercel AI SDK Grader & Prompt Loader | `src/server/services/quest-grader.ts` | Loads active prompts from `ai_prompts`, calls OpenAI/Gemini via `ai` SDK with Zod structured JSON, falls back safely when offline |
+| **BE-902** | `[x]` | Quest Anti-Cheat Integrity Telemetry | `quest_attempts` (`integrityScore`, `telemetry` jsonb), `POST /api/quests/[attemptId]/submit` | Tracks `tabSwitches`, `pasteCount`, `focusLossMs`; calculates `integrityScore` (`0–100`) visible to companies |
+| **BE-903** | `[x]` | Adaptive AI Examiner & Mock Interview Simulator | `examiner_sessions`, `examiner_turns` tables; `POST /api/examiner/start`, `/turn`, `/finish` | Coursera-style AI asks a fresh scenario, probes with 1–2 adaptive follow-up questions, grades Skill Exam or `mock_interview_pack` |
+| **BE-904** | `[x]` | Employer Job Simulations ("Forage" Model) | `job_simulations`, `simulation_submissions` tables; `GET/POST /api/company/simulations`, `POST /api/simulations/[id]/submit` | Partner companies publish 2–4h simulated PFE mini-projects; student completion earns a company-endorsed badge |
+
+---
+
+## Phase B10 — Notifications, Interview Scheduling, Public Portfolio & Live TND Gateways
+*Goal: Close the full Student ↔ Company hiring loop and connect production Tunisian payment verification.*
+
+| Ticket | Status | Task | Tables / Endpoints / Services | Definition of Done |
+| :--- | :---: | :--- | :--- | :--- |
+| **BE-1001** | `[x]` | Real Email Delivery + In-App Notifications API | `notifications` table, `src/server/services/mailer.ts` (SMTP/Resend), `GET/PATCH /api/notifications` | Triggers real emails + in-app bell alerts on mentor review, company shortlist/interview, and 7-day nudge |
+| **BE-1002** | `[x]` | Application Messaging & Interview Slot Booking | `application_messages`, `interview_slots` tables; `/api/applications/[id]/messages`, `/slots` | Companies propose interview slots; students confirm; messages stored with RBAC ownership checks |
+| **BE-1003** | `[x]` | Public Shareable Verified Portfolio URL | `student_profiles.publicSlug`, `GET /api/public/portfolio/[slug]` | Public read-only endpoint exposing Readiness %, badges, verified skills & projects (no private PII) |
+| **BE-1004** | `[x]` | Live Konnect & Flouci Server-to-Server Adapters | `src/server/services/payments.ts` | Uses live Konnect v2 & Flouci REST init + server verify calls when API keys are set (sandbox fallback in dev) |
+
+---
+
+## Phase B11 — ESCO Semantic Graph, University Portal & Mentor Incentives *(Scale Layer)*
+*Goal: International multilingual matching, B2B2C university licensing, and sustainable mentor incentives.*
+
+| Ticket | Status | Task | Tables / Endpoints / Services | Definition of Done |
+| :--- | :---: | :--- | :--- | :--- |
+| **BE-1101** | `[ ]` | ESCO URI Mapping & Multilingual Skill Aliases | `skills` (`escoUri`, `aliases`), `jobs` (`escoUri`), upgraded `jd-skill-mapper.ts` | Maps catalog skills to EU ESCO URIs + FR/EN/AR synonyms for stronger semantic JD/CV matching |
+| **BE-1102** | `[ ]` | University / Career Center Institutional Portal | `universities`, `university_memberships`, `university_admin` role, `GET /api/university/analytics` | Tunisian universities track student readiness distribution and PFE placement rates by cohort |
+| **BE-1103** | `[ ]` | Mentor Incentive & Payout Ledger | `mentor_payout_ledger`, `GET /api/mentor/earnings`, `PATCH /api/admin/mentor-payouts` | Credits mentors per approved verification review and lets Admin settle payouts |

@@ -10,6 +10,7 @@ import {
   internships,
 } from "@/server/db/schema";
 import { AppError, ForbiddenError, handleApiError } from "@/server/http/errors";
+import { createUserNotification } from "@/server/services/notifications";
 import { DEFAULT_PLACEMENT_FEE_MILLIMES } from "@/server/services/payments";
 
 const updateStageSchema = z.object({
@@ -103,6 +104,14 @@ export async function PATCH(
       }
 
       return { application: updatedApp, invoice };
+    });
+
+    await createUserNotification({
+      userId: row.application.studentUserId,
+      type: "stage_update",
+      title: `Application Update: ${body.stage.toUpperCase()}`,
+      body: `${company.companyName} updated your application status to '${body.stage}'.`,
+      actionUrl: "/internships",
     });
 
     return NextResponse.json({

@@ -67,6 +67,16 @@ export const courseFormatEnum = pgEnum("course_format", [
   "long",
   "certificate",
 ]);
+export const courseSourceEnum = pgEnum("course_source", [
+  "manual",
+  "youtube",
+  "microsoft_learn",
+  "udemy",
+  "coursera",
+  "freecodecamp",
+  "uvt_aneti",
+  "local_partner",
+]);
 export const roadmapStatusEnum = pgEnum("roadmap_status", [
   "pending",
   "in_progress",
@@ -114,4 +124,18 @@ export const invoiceStatusEnum = pgEnum("invoice_status", [
   "issued",
   "paid",
   "void",
+]);
+export const examinerModeEnum = pgEnum("examiner_mode", [
+  "skill_exam",
+  "mock_interview",
+]);
+export const examinerStatusEnum = pgEnum("examiner_status", [
+  "in_progress",
+  "completed",
+]);
+export const interviewSlotStatusEnum = pgEnum("interview_slot_status", [
+  "proposed",
+  "confirmed",
+  "declined",
+  "cancelled",
 ]);

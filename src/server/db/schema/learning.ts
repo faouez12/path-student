@@ -12,6 +12,9 @@ import {
 import {
   attemptStatusEnum,
   courseFormatEnum,
+  courseSourceEnum,
+  examinerModeEnum,
+  examinerStatusEnum,
   localeEnum,
   questTaskTypeEnum,
   roadmapStatusEnum,
@@ -69,6 +72,12 @@ export const questTasks = pgTable(
   (table) => [index("quest_tasks_quest_idx").on(table.questId)]
 );
 
+export type QuestTelemetry = {
+  tabSwitches: number;
+  pasteCount: number;
+  focusLossMs: number;
+};
+
 export const questAttempts = pgTable(
   "quest_attempts",
   {
@@ -83,6 +92,11 @@ export const questAttempts = pgTable(
     totalScore: integer("total_score").notNull().default(0),
     maxScore: integer("max_score").notNull().default(100),
     xpAwarded: integer("xp_awarded").notNull().default(0),
+    integrityScore: integer("integrity_score").notNull().default(100),
+    telemetry: jsonb("telemetry")
+      .$type<QuestTelemetry>()
+      .notNull()
+      .default({ tabSwitches: 0, pasteCount: 0, focusLossMs: 0 }),
     startedAt: timestamp("started_at", { withTimezone: true }).defaultNow().notNull(),
     expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
     submittedAt: timestamp("submitted_at", { withTimezone: true }),
@@ -164,18 +178,41 @@ export const courses = pgTable(
     skillId: uuid("skill_id")
       .notNull()
       .references(() => skills.id, { onDelete: "cascade" }),
+    sourceType: courseSourceEnum("source_type").notNull().default("manual"),
+    externalId: text("external_id"),
     title: text("title").notNull(),
     provider: text("provider").notNull(),
     url: text("url").notNull(),
+    embedUrl: text("embed_url"),
+    thumbnailUrl: text("thumbnail_url"),
+    affiliateTag: text("affiliate_tag"),
     format: courseFormatEnum("format").notNull().default("short"),
     durationWeeks: integer("duration_weeks").notNull().default(2),
     isFree: boolean("is_free").notNull().default(true),
     priceTnd: integer("price_tnd").notNull().default(0),
     language: localeEnum("language").notNull().default("en"),
     isActive: boolean("is_active").notNull().default(true),
+    lastSyncedAt: timestamp("last_synced_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
   },
-  (table) => [index("courses_skill_idx").on(table.skillId)]
+  (table) => [
+    index("courses_skill_idx").on(table.skillId),
+    uniqueIndex("courses_source_external_idx").on(table.sourceType, table.externalId),
+  ]
+);
+
+export const courseClicks = pgTable(
+  "course_clicks",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    courseId: uuid("course_id")
+      .notNull()
+      .references(() => courses.id, { onDelete: "cascade" }),
+    userId: text("user_id").references(() => users.id, { onDelete: "set null" }),
+    referrerScreen: text("referrer_screen"),
+    clickedAt: timestamp("clicked_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [index("course_clicks_course_idx").on(table.courseId)]
 );
 
 export const roadmapItems = pgTable(
@@ -195,10 +232,54 @@ export const roadmapItems = pgTable(
     academicYear: integer("academic_year").notNull().default(1),
     semester: integer("semester").notNull().default(1),
     status: roadmapStatusEnum("status").notNull().default("pending"),
+    proofUrl: text("proof_url"),
+    proofArtifactKey: text("proof_artifact_key"),
+    proofVerifiedAt: timestamp("proof_verified_at", { withTimezone: true }),
     sortOrder: integer("sort_order").notNull().default(0),
     completedAt: timestamp("completed_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
   },
   (table) => [index("roadmap_items_user_idx").on(table.userId)]
+);
+
+export const examinerSessions = pgTable(
+  "examiner_sessions",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    skillId: uuid("skill_id").references(() => skills.id, { onDelete: "set null" }),
+    jobId: uuid("job_id").references(() => jobs.id, { onDelete: "set null" }),
+    mode: examinerModeEnum("mode").notNull().default("skill_exam"),
+    locale: localeEnum("locale").notNull().default("fr"),
+    targetLevel: integer("target_level").notNull().default(3),
+    status: examinerStatusEnum("status").notNull().default("in_progress"),
+    turnCount: integer("turn_count").notNull().default(1),
+    maxTurns: integer("max_turns").notNull().default(3),
+    finalScorePct: integer("final_score_pct"),
+    achievedLevel: integer("achieved_level"),
+    summaryFeedback: text("summary_feedback"),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    completedAt: timestamp("completed_at", { withTimezone: true }),
+  },
+  (table) => [index("examiner_sessions_user_idx").on(table.userId)]
+);
+
+export const examinerTurns = pgTable(
+  "examiner_turns",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    sessionId: uuid("session_id")
+      .notNull()
+      .references(() => examinerSessions.id, { onDelete: "cascade" }),
+    turnNumber: integer("turn_number").notNull(),
+    examinerPrompt: text("examiner_prompt").notNull(),
+    studentAnswer: text("student_answer"),
+    turnScorePct: integer("turn_score_pct"),
+    feedback: text("feedback"),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [index("examiner_turns_session_idx").on(table.sessionId)]
 );

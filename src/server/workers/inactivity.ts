@@ -1,6 +1,7 @@
 import { and, eq, gt, lte } from "drizzle-orm";
 import { getDb } from "@/server/db";
 import { notificationLogs, studentProfiles, users } from "@/server/db/schema";
+import { createUserNotification } from "@/server/services/notifications";
 import { enqueueInactivityNudge, type NudgeJobData } from "./queues";
 
 /**
@@ -51,13 +52,24 @@ export async function findInactiveStudentsForNudge(
  * Processes a single inactivity nudge job and records delivery in notification_logs.
  */
 export async function processNudgeJob(data: NudgeJobData): Promise<void> {
-  const db = getDb();
-  await db.insert(notificationLogs).values({
+  await createUserNotification({
     userId: data.userId,
-    channel: "email",
+    type: "seven_day_nudge",
+    title:
+      data.preferredLocale === "fr"
+        ? "Votre prochaine quête dure 10 min"
+        : data.preferredLocale === "ar"
+        ? "مهمتك القادمة تستغرق 10 دقائق فقط"
+        : "Your next quest is 10 min",
+    body:
+      data.preferredLocale === "fr"
+        ? "Continuez votre progression et augmentez votre score de préparation."
+        : data.preferredLocale === "ar"
+        ? "واصل التقدم وارفع نسبة جاهزيتك للتدريب."
+        : "Keep your learning streak alive and boost your readiness score.",
+    actionUrl: "/dashboard",
+    email: data.email,
     templateKey: "seven_day_nudge",
-    status: "sent",
-    sentAt: new Date(),
   });
 }
 

@@ -1,3 +1,9 @@
+import { z } from "zod";
+import {
+  generateStructuredJson,
+  loadActivePrompt,
+} from "@/server/ai/provider";
+
 export type GradableTask = {
   id: string;
   taskType: string;
@@ -26,6 +32,13 @@ export type OpenTaskEvaluator = (
   task: GradableTask,
   response: string
 ) => Promise<Omit<GradedTaskResult, "taskId" | "maxScore">>;
+
+const llmGradeSchema = z.object({
+  score: z.number().int().min(0),
+  feedbackFr: z.string().min(5),
+  feedbackEn: z.string().min(5),
+  feedbackAr: z.string().min(5),
+});
 
 function scoreDeterministicOpenTask(
   task: GradableTask,
@@ -99,7 +112,7 @@ function scoreDeterministicOpenTask(
 
 /**
  * Grades a single quest task using deterministic rules for structured tasks
- * and an optional LLM evaluator (with deterministic fallback) for open tasks.
+ * and Vercel AI SDK (with prompt lookup + deterministic fallback) for open tasks.
  */
 export async function gradeQuestTask(
   task: GradableTask,
@@ -164,6 +177,35 @@ export async function gradeQuestTask(
       feedbackFr: evaluated.feedbackFr,
       feedbackEn: evaluated.feedbackEn,
       feedbackAr: evaluated.feedbackAr,
+    };
+  }
+
+  const systemPrompt = await loadActivePrompt(
+    "quest_practical_grader_v1",
+    "You are a strict Tunisian career assessor. Grade the answer fairly against the rubric."
+  );
+
+  const aiResult = await generateStructuredJson({
+    system: systemPrompt,
+    prompt: JSON.stringify({
+      taskType: task.taskType,
+      promptEn: task.promptEn,
+      promptFr: task.promptFr,
+      rubric: task.rubric,
+      maxScore: task.maxScore,
+      studentAnswer: textResponse,
+    }),
+    schema: llmGradeSchema,
+  });
+
+  if (aiResult) {
+    return {
+      taskId: task.id,
+      maxScore: task.maxScore,
+      score: Math.max(0, Math.min(task.maxScore, aiResult.score)),
+      feedbackFr: aiResult.feedbackFr,
+      feedbackEn: aiResult.feedbackEn,
+      feedbackAr: aiResult.feedbackAr,
     };
   }
 

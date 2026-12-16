@@ -19,6 +19,8 @@ const envSchema = z.object({
   KONNECT_RECEIVER_WALLET_ID: z.string().optional().default(""),
   FLOUCI_APP_TOKEN: z.string().optional().default(""),
   FLOUCI_APP_SECRET: z.string().optional().default(""),
+  RESEND_API_KEY: z.string().optional().default(""),
+  EMAIL_FROM: z.string().optional().default("noreply@careerpath.tn"),
 });
 
 export type ServerEnv = z.infer<typeof envSchema>;

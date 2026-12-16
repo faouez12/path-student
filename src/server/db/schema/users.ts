@@ -95,6 +95,8 @@ export const studentProfiles = pgTable(
     interests: jsonb("interests").$type<string[]>().notNull().default([]),
     xp: integer("xp").notNull().default(0),
     streakDays: integer("streak_days").notNull().default(0),
+    publicSlug: text("public_slug").unique(),
+    isPublicProfile: boolean("is_public_profile").notNull().default(true),
     lastActivityAt: timestamp("last_activity_at", { withTimezone: true })
       .defaultNow()
       .notNull(),
