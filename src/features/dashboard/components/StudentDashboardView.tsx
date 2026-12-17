@@ -1,19 +1,25 @@
 "use client";
 
+import gsap from "gsap";
 import {
   ArrowRight,
+  Award,
   Briefcase,
   CheckCircle2,
   Circle,
+  Compass,
+  Flame,
   Lock,
+  Map as MapIcon,
   Play,
   Sparkles,
   Swords,
   Target,
+  TrendingUp,
 } from "lucide-react";
-import { useEffect, useState } from "react";
-import { Link } from "@/i18n/navigation";
-import { apiFetch } from "@/lib/api";
+import { useEffect, useRef, useState } from "react";
+import { Link, useRouter } from "@/i18n/navigation";
+import { ApiClientError, apiFetch } from "@/lib/api";
 import { useSession } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
 import type { SupportedLocale } from "@/server/i18n/locale";
@@ -58,6 +64,14 @@ type InternshipSummary = {
   matchScorePct: number | null;
 };
 
+type PortfolioSummary = {
+  student: { xp: number; streakDays: number };
+  badges: Array<{ code: string; label: string }>;
+};
+
+/**
+ * Skørd Asymmetric 12-Column Bento Career Readiness Dashboard.
+ */
 export function StudentDashboardView({
   locale,
   copy,
@@ -65,12 +79,15 @@ export function StudentDashboardView({
   locale: SupportedLocale;
   copy: DashboardCopy;
 }) {
+  const router = useRouter();
   const { data: session, isPending } = useSession();
+  const bentoRef = useRef<HTMLDivElement>(null);
 
   const [readiness, setReadiness] = useState<ReadinessResponse | null>(null);
   const [nextQuest, setNextQuest] = useState<QuestSummary | null>(null);
   const [roadmapItems, setRoadmapItems] = useState<RoadmapSummaryItem[]>([]);
   const [internships, setInternships] = useState<InternshipSummary[]>([]);
+  const [portfolioStats, setPortfolioStats] = useState<PortfolioSummary | null>(null);
 
   useEffect(() => {
     if (!session?.user) return;
@@ -81,40 +98,64 @@ export function StudentDashboardView({
       apiFetch<{ quests: QuestSummary[] }>(`/api/quests?locale=${locale}`),
       apiFetch<{ items: RoadmapSummaryItem[] }>(
         `/api/student/roadmap?locale=${locale}`
-      ),
-      apiFetch<{ items: InternshipSummary[] }>(
+      ).catch(() => ({ items: [] })),
+      apiFetch<{ internships: InternshipSummary[] }>(
         `/api/internships?locale=${locale}`
+      ).catch(() => ({ internships: [] })),
+      apiFetch<PortfolioSummary>(`/api/student/portfolio?locale=${locale}`).catch(
+        () => null
       ),
     ])
-      .then(([r, q, rm, int]) => {
+      .then(([r, q, rm, int, port]) => {
         if (cancelled) return;
         setReadiness(r);
         const untested =
           q.quests.find((item) => item.attemptsCount === 0) ?? q.quests[0] ?? null;
         setNextQuest(untested);
-        setRoadmapItems(rm.items.slice(0, 4));
-        setInternships(int.items.slice(0, 3));
+        setRoadmapItems(rm.items.slice(0, 5));
+        setInternships(int.internships.slice(0, 4));
+        setPortfolioStats(port);
       })
-      .catch(() => {});
+      .catch((err) => {
+        if (err instanceof ApiClientError && err.status === 401) {
+          router.push("/login");
+        }
+      });
 
     return () => {
       cancelled = true;
     };
-  }, [locale, session?.user]);
+  }, [locale, router, session?.user]);
+
+  useEffect(() => {
+    if (!readiness || !bentoRef.current) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const ctx = gsap.context(() => {
+      gsap.from(".bento-tile", {
+        opacity: 0,
+        y: 18,
+        duration: 0.48,
+        stagger: 0.06,
+        ease: "power2.out",
+        clearProps: "transform",
+      });
+    }, bentoRef);
+    return () => ctx.revert();
+  }, [readiness]);
 
   if (!isPending && !session?.user) {
     return (
-      <div className="mx-auto max-w-xl py-10 text-center">
-        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-900">
+      <div className="mx-auto max-w-xl border border-[#141210]/15 bg-[#FCF9F0] p-8 text-center">
+        <div className="mx-auto flex h-12 w-12 items-center justify-center bg-[#141210] text-[#F6F2E5]">
           <Lock className="h-5 w-5" aria-hidden="true" />
         </div>
-        <h1 className="mt-4 text-2xl font-extrabold text-slate-900">
+        <h1 className="mt-4 font-[family-name:var(--font-display)] text-3xl font-bold uppercase text-[#141210]">
           {copy.authTitle}
         </h1>
-        <p className="mt-2 text-sm text-slate-600">{copy.authDesc}</p>
+        <p className="mt-2 text-sm text-[#141210]/75">{copy.authDesc}</p>
         <Link
           href="/login"
-          className="mt-6 inline-flex min-h-11 items-center rounded-xl bg-[#0F172A] px-5 text-sm font-semibold text-white hover:bg-slate-800"
+          className="mt-6 inline-flex min-h-11 items-center bg-[#141210] px-6 text-xs font-bold uppercase tracking-wider text-[#F6F2E5] hover:bg-[#957D83]"
         >
           {copy.signInBtn}
         </Link>
@@ -124,28 +165,27 @@ export function StudentDashboardView({
 
   if (!readiness) {
     return (
-      <div className="space-y-4">
-        <div className="h-24 animate-pulse rounded-2xl bg-slate-100" />
-        <div className="grid gap-4 md:grid-cols-2">
-          <div className="h-64 animate-pulse rounded-2xl bg-slate-100" />
-          <div className="h-64 animate-pulse rounded-2xl bg-slate-100" />
-        </div>
+      <div className="grid gap-4 lg:grid-cols-12">
+        <div className="h-44 animate-pulse border border-[#141210]/10 bg-[#FCF9F0] lg:col-span-8" />
+        <div className="h-44 animate-pulse border border-[#141210]/10 bg-[#957D83]/20 lg:col-span-4" />
+        <div className="h-72 animate-pulse border border-[#141210]/10 bg-[#FCF9F0] lg:col-span-7" />
+        <div className="h-72 animate-pulse border border-[#141210]/10 bg-[#FCF9F0] lg:col-span-5" />
       </div>
     );
   }
 
   if (!readiness.dreamJob) {
     return (
-      <div className="mx-auto max-w-2xl rounded-2xl border border-slate-200 bg-slate-50 p-8 text-center">
-        <Target className="mx-auto h-10 w-10 text-indigo-600" aria-hidden="true" />
-        <h1 className="mt-4 text-2xl font-extrabold text-slate-900">
+      <div className="mx-auto max-w-2xl border border-[#141210]/20 bg-[#FCF9F0] p-8 text-center">
+        <Target className="mx-auto h-10 w-10 text-[#957D83]" aria-hidden="true" />
+        <h1 className="mt-4 font-[family-name:var(--font-display)] text-3xl font-bold uppercase text-[#141210]">
           {copy.noGoalTitle}
         </h1>
-        <p className="mt-2 text-sm text-slate-600">{copy.noGoalDesc}</p>
+        <p className="mt-2 text-sm text-[#141210]/75">{copy.noGoalDesc}</p>
         <div className="mt-6 flex flex-wrap justify-center gap-3">
           <Link
             href="/onboarding"
-            className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#0F172A] px-5 text-sm font-semibold text-white hover:bg-slate-800"
+            className="inline-flex min-h-11 items-center gap-2 bg-[#141210] px-6 text-xs font-bold uppercase tracking-wider text-[#F6F2E5] hover:bg-[#957D83]"
           >
             <span>{copy.noGoalCta}</span>
             <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
@@ -156,97 +196,214 @@ export function StudentDashboardView({
   }
 
   const gapTo70 = Math.max(0, 70 - readiness.readinessPct);
+  const masteredCount = readiness.radar.filter(
+    (item) => item.achievedLevel >= item.requiredLevel
+  ).length;
+  const totalRadarCount = readiness.radar.length;
 
   return (
-    <div className="space-y-6">
-      {/* Top Progress Banner matching blueprint wireframe */}
-      <section className="rounded-2xl border border-[#141210]/15 bg-[#141210] p-5 text-[#F6F2E5] sm:p-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+    <div ref={bentoRef} className="space-y-5">
+      {/* ROW 1: NORTH-STAR CHARCOAL HERO (8 COLS) + MAUVE VELOCITY & ROADMAP CARD (4 COLS) */}
+      <div className="grid gap-5 lg:grid-cols-12">
+        <section className="bento-tile flex flex-col justify-between bg-[#141210] p-6 text-[#F6F2E5] sm:p-8 lg:col-span-8">
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div>
+              <p className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-[#957D83]">
+                {copy.eyebrow}
+              </p>
+              <h1 className="mt-1.5 font-[family-name:var(--font-display)] text-3xl font-bold uppercase leading-[0.98] tracking-[-0.01em] sm:text-4xl">
+                {copy.goalLabel}: {readiness.dreamJob.title}
+              </h1>
+            </div>
+
+            <div className="text-end">
+              <span className="font-mono text-4xl font-extrabold text-[#957D83] sm:text-5xl">
+                {readiness.readinessPct}%
+              </span>
+              <p className="mt-1 font-mono text-[10px] uppercase tracking-wider text-[#F6F2E5]/65">
+                {readiness.readinessPct >= 70
+                  ? copy.unlockedBadge
+                  : copy.lockedBadgeTemplate.replace("{gap}", String(gapTo70))}
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-6 space-y-4">
+            <div className="h-3 w-full overflow-hidden bg-white/10">
+              <div
+                className={cn(
+                  "h-full transition-all duration-700",
+                  readiness.readinessPct >= 70 ? "bg-[#F6F2E5]" : "bg-[#957D83]"
+                )}
+                style={{ width: `${Math.min(100, readiness.readinessPct)}%` }}
+              />
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+              <div className="flex flex-wrap items-center gap-3 font-mono text-xs">
+                <span className="inline-flex items-center gap-1.5 border border-white/15 bg-white/5 px-3 py-1.5 text-[#F6F2E5]">
+                  <Sparkles className="h-3.5 w-3.5 text-[#957D83]" aria-hidden="true" />
+                  {portfolioStats?.student.xp ?? 0} XP
+                </span>
+                <span className="inline-flex items-center gap-1.5 border border-white/15 bg-white/5 px-3 py-1.5 text-[#F6F2E5]">
+                  <Flame className="h-3.5 w-3.5 text-[#957D83]" aria-hidden="true" />
+                  {portfolioStats?.student.streakDays ?? 0}d Streak
+                </span>
+                <span className="inline-flex items-center gap-1.5 border border-white/15 bg-white/5 px-3 py-1.5 text-[#F6F2E5]">
+                  <Award className="h-3.5 w-3.5 text-[#957D83]" aria-hidden="true" />
+                  {masteredCount}/{totalRadarCount} Skills
+                </span>
+              </div>
+
+              <Link
+                href={`/jobs/${readiness.dreamJob.slug}`}
+                className="inline-flex min-h-10 items-center gap-2 bg-[#957D83] px-4 text-xs font-bold uppercase tracking-wider text-[#F6F2E5] transition-colors hover:bg-[#F6F2E5] hover:text-[#141210]"
+              >
+                <MapIcon className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{readiness.dreamJob.title} Tree</span>
+              </Link>
+            </div>
+          </div>
+        </section>
+
+        <section className="bento-tile flex flex-col justify-between bg-[#957D83] p-6 text-[#F6F2E5] lg:col-span-4">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-wider text-[#F6F2E5]/65">
-              {copy.eyebrow}
+            <div className="flex items-center justify-between font-mono text-[11px] font-bold uppercase tracking-wider text-[#F6F2E5]/85">
+              <span>{copy.readinessLabel}</span>
+              <TrendingUp className="h-4 w-4" aria-hidden="true" />
+            </div>
+            <p className="mt-3 font-[family-name:var(--font-display)] text-3xl font-bold uppercase leading-tight">
+              {masteredCount}/{totalRadarCount}
             </p>
-            <h1 className="mt-1 text-xl font-extrabold tracking-tight sm:text-2xl">
-              {copy.goalLabel}: {readiness.dreamJob.title}
-            </h1>
+            <p className="mt-1 text-xs leading-relaxed text-[#F6F2E5]/85">
+              {readiness.lowScoreAlert && readiness.encouragementMessage
+                ? readiness.encouragementMessage
+                : copy.examinerPrompt}
+            </p>
           </div>
 
-          <div className="flex items-center gap-3">
-            <span
-              className={cn(
-                "rounded-full px-3 py-1 text-xs font-bold",
-                readiness.unlocksInternshipApply
-                  ? "bg-[#957D83] text-[#F6F2E5]"
-                  : "bg-white/10 text-[#F6F2E5]/85"
-              )}
+          <div className="mt-6 flex flex-wrap gap-2">
+            <Link
+              href="/gaps"
+              className="inline-flex min-h-9 flex-1 items-center justify-center border border-[#F6F2E5]/45 bg-black/20 px-3 text-xs font-bold uppercase tracking-wider text-[#F6F2E5] hover:bg-[#141210]"
             >
-              {readiness.unlocksInternshipApply
-                ? copy.unlockedBadge
-                : copy.lockedBadgeTemplate.replace("{gap}", String(gapTo70))}
-            </span>
-            <span className="font-mono text-2xl font-extrabold text-[#957D83]">
-              {readiness.readinessPct}%
-            </span>
+              Gap Report
+            </Link>
+            <Link
+              href="/portfolio"
+              className="inline-flex min-h-9 flex-1 items-center justify-center bg-[#141210] px-3 text-xs font-bold uppercase tracking-wider text-[#F6F2E5] hover:bg-[#F6F2E5] hover:text-[#141210]"
+            >
+              Portfolio
+            </Link>
           </div>
-        </div>
+        </section>
+      </div>
 
-        <div className="mt-4 h-3 w-full overflow-hidden rounded-full bg-white/10">
-          <div
-            className={cn(
-              "h-full rounded-full transition-all duration-500",
-              readiness.readinessPct >= 70 ? "bg-[#F6F2E5]" : "bg-[#957D83]"
-            )}
-            style={{ width: `${Math.min(100, readiness.readinessPct)}%` }}
-          />
-        </div>
-      </section>
-
-      {readiness.lowScoreAlert && readiness.encouragementMessage && (
-        <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-xs font-medium text-amber-950">
-          <p>{readiness.encouragementMessage}</p>
-          {readiness.backupJobs.length > 0 && (
-            <div className="mt-2 flex flex-wrap gap-2">
+      {/* BACKUP ROLES BANNER IF LOW SCORE ALERT */}
+      {readiness.lowScoreAlert && readiness.backupJobs.length > 0 && (
+        <div className="bento-tile border border-[#957D83] bg-[#FCF9F0] p-4 text-xs text-[#141210]">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="font-bold uppercase tracking-wider text-[#957D83]">
+              Recommended Faster Entry Paths:
+            </span>
+            <div className="flex flex-wrap gap-2">
               {readiness.backupJobs.map((backup) => (
                 <Link
                   key={backup.slug}
                   href={`/jobs/${backup.slug}`}
-                  className="inline-flex rounded-lg bg-white px-2.5 py-1 font-bold text-slate-900 shadow-xs hover:bg-amber-100"
+                  className="inline-flex items-center gap-1 border border-[#141210]/20 bg-white px-3 py-1 font-bold text-[#141210] hover:border-[#141210]"
                 >
-                  {backup.title}
+                  <Compass className="h-3 w-3 text-[#957D83]" aria-hidden="true" />
+                  <span>{backup.title}</span>
                 </Link>
               ))}
             </div>
-          )}
+          </div>
         </div>
       )}
 
-      {/* Main 2x2 Cockpit Grid */}
+      {/* ROW 2: SKILL RADAR MATRIX (7 COLS) + PRACTICE ARENA (5 COLS) */}
       <div className="grid gap-5 lg:grid-cols-12">
-        {/* Card 1: Next Quest */}
-        <section className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 lg:col-span-5">
+        <section className="bento-tile border border-[#141210]/15 bg-[#FCF9F0] p-6 lg:col-span-7">
+          <div className="flex items-center justify-between gap-2 border-b border-[#141210]/10 pb-3">
+            <h2 className="font-[family-name:var(--font-display)] text-2xl font-bold uppercase text-[#141210]">
+              {copy.radarTitle}
+            </h2>
+            <Link
+              href="/gaps"
+              className="text-xs font-bold uppercase tracking-wider text-[#957D83] hover:text-[#141210]"
+            >
+              Gap Report →
+            </Link>
+          </div>
+
+          {readiness.radar.some((item) => item.achievedLevel > 0) ? (
+            <div className="mt-3 grid items-center gap-4 md:grid-cols-12">
+              <div className="md:col-span-7">
+                <SkillRadarChart
+                  data={readiness.radar}
+                  achievedLabel={copy.radarAchieved}
+                  requiredLabel={copy.radarRequired}
+                />
+              </div>
+              <div className="space-y-2.5 md:col-span-5">
+                {readiness.radar.slice(0, 5).map((item) => {
+                  const pct = Math.min(
+                    100,
+                    Math.round((item.achievedLevel / Math.max(1, item.requiredLevel)) * 100)
+                  );
+                  return (
+                    <div key={item.skillId} className="space-y-1 text-xs">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="truncate font-bold text-[#141210]">
+                          {item.name}
+                        </span>
+                        <span className="font-mono text-[11px] font-bold text-[#957D83]">
+                          {item.achievedLevel}/{item.requiredLevel}
+                        </span>
+                      </div>
+                      <div className="h-1.5 w-full bg-[#141210]/10">
+                        <div
+                          className="h-full bg-[#957D83]"
+                          style={{ width: `${pct}%` }}
+                        />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          ) : (
+            <div className="mt-6 border border-dashed border-[#957D83] bg-white p-6 text-center text-xs text-[#141210]/70">
+              {copy.radarEmpty}
+            </div>
+          )}
+        </section>
+
+        <section className="bento-tile flex flex-col justify-between border border-[#141210]/15 bg-[#FCF9F0] p-6 lg:col-span-5">
           <div>
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-indigo-600">
+            <div className="flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-wider text-[#957D83]">
               <Swords className="h-4 w-4" aria-hidden="true" />
               <span>{copy.nextQuestTitle}</span>
             </div>
 
             {nextQuest ? (
               <div className="mt-4">
-                <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-700">
+                <span className="border border-[#141210]/20 bg-white px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#141210]">
                   {nextQuest.skill.name}
                 </span>
-                <h2 className="mt-2 text-xl font-extrabold text-slate-900">
+                <h2 className="mt-2.5 font-[family-name:var(--font-display)] text-2xl font-bold uppercase leading-tight text-[#141210]">
                   {nextQuest.title}
                 </h2>
-                <p className="mt-1 font-mono text-xs text-slate-500">
-                  ~{nextQuest.estimatedMinutes} min
+                <p className="mt-1 font-mono text-xs text-[#141210]/65">
+                  ~{nextQuest.estimatedMinutes} min · +{nextQuest.xpReward} XP
                 </p>
 
                 <Link
                   href={`/quests/${nextQuest.slug}`}
-                  className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#0F172A] px-5 text-sm font-bold text-white hover:bg-slate-800"
+                  className="mt-5 inline-flex min-h-11 items-center gap-2 bg-[#141210] px-5 text-xs font-bold uppercase tracking-wider text-[#F6F2E5] transition-colors hover:bg-[#957D83]"
                 >
-                  <Play className="h-4 w-4" aria-hidden="true" />
+                  <Play className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
                   <span>
                     {copy.startQuestTemplate.replace(
                       "{xp}",
@@ -256,71 +413,44 @@ export function StudentDashboardView({
                 </Link>
               </div>
             ) : (
-              <p className="mt-4 text-sm text-slate-600">{copy.nextQuestEmpty}</p>
+              <p className="mt-4 text-sm text-[#141210]/70">{copy.nextQuestEmpty}</p>
             )}
           </div>
 
-          <div className="mt-6 flex items-center justify-between border-t border-slate-100 pt-4">
-            <span className="text-xs text-slate-600">{copy.examinerPrompt}</span>
+          <div className="mt-6 flex items-center justify-between border-t border-[#141210]/15 pt-4">
+            <span className="text-xs text-[#141210]/70">{copy.examinerPrompt}</span>
             <Link
               href="/examiner"
-              className="inline-flex items-center gap-1 text-xs font-bold text-indigo-700 hover:underline"
+              className="inline-flex items-center gap-1 text-xs font-bold uppercase tracking-wider text-[#957D83] hover:text-[#141210]"
             >
               <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{copy.examinerBtn}</span>
             </Link>
           </div>
         </section>
+      </div>
 
-        {/* Card 2: Skill Radar */}
-        <section className="rounded-2xl border border-slate-200 bg-white p-5 lg:col-span-7">
-          <div className="flex items-center justify-between gap-2">
-            <h2 className="text-sm font-bold uppercase tracking-wider text-slate-700">
-              {copy.radarTitle}
-            </h2>
-            <Link
-              href="/gaps"
-              className="text-xs font-bold text-indigo-700 hover:underline"
-            >
-              Gap Report
-            </Link>
-          </div>
-
-          {readiness.radar.some((item) => item.achievedLevel > 0) ? (
-            <div className="mt-2">
-              <SkillRadarChart
-                data={readiness.radar}
-                achievedLabel={copy.radarAchieved}
-                requiredLabel={copy.radarRequired}
-              />
-            </div>
-          ) : (
-            <div className="mt-6 rounded-xl border border-dashed border-slate-200 bg-slate-50 p-6 text-center text-xs text-slate-600">
-              {copy.radarEmpty}
-            </div>
-          )}
-        </section>
-
-        {/* Card 3: Roadmap This Term */}
-        <section className="rounded-2xl border border-slate-200 bg-white p-5 lg:col-span-6">
-          <div className="flex items-center justify-between gap-2">
-            <h2 className="text-sm font-bold uppercase tracking-wider text-slate-700">
+      {/* ROW 3: FORMATIONS ROADMAP (6 COLS) + MATCHED TUNISIAN INTERNSHIPS (6 COLS) */}
+      <div className="grid gap-5 lg:grid-cols-12">
+        <section className="bento-tile border border-[#141210]/15 bg-[#FCF9F0] p-6 lg:col-span-6">
+          <div className="flex items-center justify-between gap-2 border-b border-[#141210]/10 pb-3">
+            <h2 className="font-[family-name:var(--font-display)] text-2xl font-bold uppercase text-[#141210]">
               {copy.roadmapTitle}
             </h2>
             <Link
-              href="/roadmap"
-              className="text-xs font-bold text-indigo-700 hover:underline"
+              href="/roadmaps"
+              className="text-xs font-bold uppercase tracking-wider text-[#957D83] hover:text-[#141210]"
             >
               {copy.roadmapAllBtn}
             </Link>
           </div>
 
           {roadmapItems.length === 0 ? (
-            <div className="mt-4 rounded-xl border border-dashed border-slate-200 bg-slate-50 p-5 text-center">
-              <p className="text-xs text-slate-600">{copy.roadmapEmpty}</p>
+            <div className="mt-4 border border-dashed border-[#957D83] bg-white p-5 text-center">
+              <p className="text-xs text-[#141210]/70">{copy.roadmapEmpty}</p>
               <Link
                 href="/quests"
-                className="mt-3 inline-flex min-h-9 items-center rounded-lg bg-[#0F172A] px-3.5 text-xs font-semibold text-white"
+                className="mt-3 inline-flex min-h-9 items-center bg-[#141210] px-4 text-xs font-bold uppercase text-[#F6F2E5]"
               >
                 {copy.roadmapFirstTestBtn}
               </Link>
@@ -332,30 +462,30 @@ export function StudentDashboardView({
                 return (
                   <li
                     key={item.id}
-                    className="flex items-center justify-between gap-3 rounded-xl border border-slate-100 bg-slate-50 px-3.5 py-2.5 text-xs"
+                    className="flex items-center justify-between gap-3 border border-[#141210]/15 bg-white px-3.5 py-2.5 text-xs"
                   >
-                    <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="flex min-w-0 items-center gap-2.5">
                       {isDone ? (
                         <CheckCircle2
-                          className="h-4 w-4 shrink-0 text-emerald-600"
+                          className="h-4 w-4 shrink-0 text-[#957D83]"
                           aria-hidden="true"
                         />
                       ) : (
                         <Circle
-                          className="h-4 w-4 shrink-0 text-indigo-500"
+                          className="h-4 w-4 shrink-0 text-[#141210]/45"
                           aria-hidden="true"
                         />
                       )}
                       <div className="min-w-0">
-                        <p className="truncate font-bold text-slate-900">
+                        <p className="truncate font-bold text-[#141210]">
                           {item.course?.title ?? item.skill.name}
                         </p>
-                        <p className="text-[11px] text-slate-500">
+                        <p className="text-[11px] text-[#141210]/60">
                           Y{item.academicYear} · S{item.semester} · {item.skill.name}
                         </p>
                       </div>
                     </div>
-                    <span className="shrink-0 font-mono text-[10px] font-semibold uppercase text-slate-500">
+                    <span className="shrink-0 bg-[#957D83]/15 px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-[#141210]">
                       {item.status}
                     </span>
                   </li>
@@ -365,48 +495,51 @@ export function StudentDashboardView({
           )}
         </section>
 
-        {/* Card 4: Internships For You */}
-        <section className="rounded-2xl border border-slate-200 bg-white p-5 lg:col-span-6">
-          <div className="flex items-center justify-between gap-2">
+        <section className="bento-tile border border-[#141210]/15 bg-[#FCF9F0] p-6 lg:col-span-6">
+          <div className="flex items-center justify-between gap-2 border-b border-[#141210]/10 pb-3">
             <div className="flex items-center gap-2">
-              <Briefcase className="h-4 w-4 text-slate-600" aria-hidden="true" />
-              <h2 className="text-sm font-bold uppercase tracking-wider text-slate-700">
+              <Briefcase className="h-4 w-4 text-[#957D83]" aria-hidden="true" />
+              <h2 className="font-[family-name:var(--font-display)] text-2xl font-bold uppercase text-[#141210]">
                 {copy.internshipsTitle}
               </h2>
             </div>
             <Link
               href="/internships"
-              className="text-xs font-bold text-indigo-700 hover:underline"
+              className="text-xs font-bold uppercase tracking-wider text-[#957D83] hover:text-[#141210]"
             >
               {copy.internshipsAllBtn}
             </Link>
           </div>
 
           {internships.length === 0 ? (
-            <div className="mt-4 rounded-xl border border-dashed border-slate-200 bg-slate-50 p-5 text-center text-xs text-slate-600">
+            <div className="mt-4 border border-dashed border-[#957D83] bg-white p-5 text-center text-xs text-[#141210]/70">
               {copy.internshipsEmpty}
             </div>
           ) : (
             <ul className="mt-4 space-y-2.5">
               {internships.map((offer) => (
-                <li
-                  key={offer.id}
-                  className="flex items-center justify-between gap-3 rounded-xl border border-slate-100 bg-slate-50 px-3.5 py-2.5 text-xs"
-                >
-                  <div className="min-w-0">
-                    <p className="truncate font-bold text-slate-900">{offer.title}</p>
-                    <p className="text-[11px] text-slate-500">
-                      {offer.company.name} · {offer.city} · {offer.workMode}
-                    </p>
-                  </div>
-                  {offer.matchScorePct !== null && (
-                    <span className="shrink-0 rounded-full bg-indigo-50 px-2.5 py-0.5 font-mono text-[11px] font-bold text-indigo-700">
-                      {copy.internshipsMatchTemplate.replace(
-                        "{pct}",
-                        String(offer.matchScorePct)
-                      )}
-                    </span>
-                  )}
+                <li key={offer.id}>
+                  <Link
+                    href="/internships"
+                    className="flex items-center justify-between gap-3 border border-[#141210]/15 bg-white px-3.5 py-2.5 text-xs transition-colors hover:border-[#141210]"
+                  >
+                    <div className="min-w-0">
+                      <p className="truncate font-bold text-[#141210]">
+                        {offer.title}
+                      </p>
+                      <p className="text-[11px] text-[#141210]/60">
+                        {offer.company.name} · {offer.city} · {offer.workMode}
+                      </p>
+                    </div>
+                    {offer.matchScorePct !== null && (
+                      <span className="shrink-0 bg-[#141210] px-2.5 py-1 font-mono text-[11px] font-bold text-[#F6F2E5]">
+                        {copy.internshipsMatchTemplate.replace(
+                          "{pct}",
+                          String(offer.matchScorePct)
+                        )}
+                      </span>
+                    )}
+                  </Link>
                 </li>
               ))}
             </ul>

@@ -1,9 +1,14 @@
 "use client";
 
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
+import {
+  AccountMenuControl,
+  getRoleDashboardHref,
+} from "@/components/layout/AccountMenuControl";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { routing, type AppLocale } from "@/i18n/routing";
+import { useSession } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
 
 export type SkordNavbarCopy = {
@@ -38,11 +43,15 @@ const LOCALE_LABELS: Record<AppLocale, string> = {
  */
 export function SkordNavbar({ copy }: { copy: SkordNavbarCopy }) {
   const activeLocale = useLocale() as AppLocale;
+  const tAccount = useTranslations("accountMenu");
+  const { data: session } = useSession();
   const router = useRouter();
   const pathname = usePathname();
 
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
+  const userRole = (session?.user as { role?: string } | undefined)?.role;
+  const dashboardHref = getRoleDashboardHref(userRole);
 
   useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
@@ -73,11 +82,12 @@ export function SkordNavbar({ copy }: { copy: SkordNavbarCopy }) {
   }
 
   return (
-    <div
-      ref={containerRef}
-      className="fixed top-4 start-4 end-4 z-50 sm:top-6 sm:start-6 sm:end-auto sm:w-[468px]"
-    >
-      <header className="flex h-12 items-center justify-between border border-white/10 bg-[#141210]/72 px-4 text-[#F6F2E5] shadow-lg backdrop-blur-xl">
+    <>
+      <div
+        ref={containerRef}
+        className="fixed top-4 start-4 end-[175px] z-50 sm:top-6 sm:start-6 sm:end-auto sm:w-[430px]"
+      >
+        <header className="flex h-12 items-center justify-between border border-white/10 bg-[#141210]/72 px-4 text-[#F6F2E5] shadow-lg backdrop-blur-xl">
         <Link
           href="/"
           onClick={() => setOpen(false)}
@@ -133,6 +143,17 @@ export function SkordNavbar({ copy }: { copy: SkordNavbarCopy }) {
             {/* Primary Navigation */}
             <div className="flex flex-col justify-between gap-6">
               <ul className="space-y-1.5 font-[family-name:var(--font-display)] text-[26px] font-bold uppercase leading-[1.06] tracking-[-0.02em] sm:text-[30px]">
+                {session?.user && (
+                  <li>
+                    <Link
+                      href={dashboardHref}
+                      onClick={() => setOpen(false)}
+                      className="block text-[#F6F2E5] underline decoration-[#957D83] decoration-2 underline-offset-4 transition-opacity hover:opacity-80"
+                    >
+                      {tAccount("dashboard")}
+                    </Link>
+                  </li>
+                )}
                 <li>
                   <Link
                     href="/roadmaps"
@@ -167,24 +188,6 @@ export function SkordNavbar({ copy }: { copy: SkordNavbarCopy }) {
                     className="block transition-opacity hover:opacity-65"
                   >
                     {copy.links.pricing}
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    href="/signup"
-                    onClick={() => setOpen(false)}
-                    className="block transition-opacity hover:opacity-65"
-                  >
-                    {copy.links.signup}
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    href="/login"
-                    onClick={() => setOpen(false)}
-                    className="block transition-opacity hover:opacity-65"
-                  >
-                    {copy.links.login}
                   </Link>
                 </li>
               </ul>
@@ -237,6 +240,12 @@ export function SkordNavbar({ copy }: { copy: SkordNavbarCopy }) {
           </div>
         </nav>
       )}
-    </div>
+      </div>
+
+      {/* Top-Right Auth Buttons / Circular Profile Avatar Menu */}
+      <div className="fixed top-4 end-4 z-50 sm:top-6 sm:end-6">
+        <AccountMenuControl variant="floating" />
+      </div>
+    </>
   );
 }

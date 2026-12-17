@@ -232,7 +232,7 @@ export function WelcomeObserverExperience({
         </span>
 
         <Link
-          href="/dashboard"
+          href="/onboarding"
           className="pointer-events-auto inline-flex min-h-10 items-center gap-2 border border-[#F6F2E5]/35 bg-[#141210]/85 px-4 text-xs font-bold uppercase tracking-wider text-[#F6F2E5] backdrop-blur-sm transition-colors hover:border-[#957D83] hover:bg-[#957D83]"
         >
           <span>{copy.skipBtn}</span>
@@ -270,7 +270,7 @@ export function WelcomeObserverExperience({
                   {idx === copy.slides.length - 1 ? (
                     <div className="pt-4">
                       <Link
-                        href="/dashboard"
+                        href="/onboarding"
                         className="inline-flex min-h-12 items-center gap-2 bg-[#957D83] px-8 text-xs font-bold uppercase tracking-[0.14em] text-[#F6F2E5] transition-colors hover:bg-[#F6F2E5] hover:text-[#141210]"
                       >
                         <span>{copy.enterBtn}</span>

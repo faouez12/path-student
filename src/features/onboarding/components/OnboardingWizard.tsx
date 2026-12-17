@@ -1,18 +1,14 @@
 "use client";
 
 import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
 import {
   ArrowLeft,
   ArrowRight,
-  BookOpen,
   Briefcase,
   CheckCircle2,
-  ExternalLink,
   HelpCircle,
   Lock,
-  Play,
   RotateCcw,
   Search,
   Sparkles,
@@ -21,7 +17,6 @@ import {
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { DiagnosticQuestion } from "@/app/api/student/diagnostic/route";
-import { buildStreamingEmbedUrl } from "@/features/landing/it-roadmaps-data";
 import { Link } from "@/i18n/navigation";
 import { apiFetch } from "@/lib/api";
 import { useSession } from "@/lib/auth-client";
@@ -30,9 +25,10 @@ import type { SupportedLocale } from "@/server/i18n/locale";
 import type { OnboardingCopy } from "../copy";
 import { buildJobBlueprintStages } from "../roadmap-blueprints";
 import { DomainMetallicCards } from "./DomainMetallicCards";
+import { RoadmapTreeVisualizer } from "./RoadmapTreeVisualizer";
 
 if (typeof window !== "undefined") {
-  gsap.registerPlugin(ScrollTrigger, SplitText);
+  gsap.registerPlugin(SplitText);
 }
 
 const JOBS_PER_PAGE = 6;
@@ -260,13 +256,11 @@ export function OnboardingWizard({
   const [diagnosticResult, setDiagnosticResult] = useState<DiagnosticResult | null>(
     null
   );
-  const [inlineEmbedId, setInlineEmbedId] = useState<string | null>(null);
 
   const [busy, setBusy] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const dreamHeadlineRef = useRef<HTMLHeadingElement>(null);
-  const roadmapSectionRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -336,49 +330,6 @@ export function OnboardingWizard({
       locale,
     });
   }, [selectedJobDetail, selectedField, locale]);
-
-  useEffect(() => {
-    if (step !== 3 || !roadmapSectionRef.current) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-    const ctx = gsap.context(() => {
-      const nodes = gsap.utils.toArray<HTMLElement>(".roadmap-stage-node");
-      nodes.forEach((node, idx) => {
-        gsap.from(node, {
-          opacity: 0,
-          x: isRtl ? -26 : 26,
-          duration: 0.55,
-          delay: Math.min(idx * 0.08, 0.25),
-          ease: "power2.out",
-          scrollTrigger: {
-            trigger: node,
-            start: "top 88%",
-            once: true,
-          },
-        });
-      });
-
-      const spine = roadmapSectionRef.current?.querySelector(".roadmap-spine-line");
-      if (spine) {
-        gsap.fromTo(
-          spine,
-          { scaleY: 0, transformOrigin: "top center" },
-          {
-            scaleY: 1,
-            duration: 0.9,
-            ease: "power2.out",
-            scrollTrigger: {
-              trigger: roadmapSectionRef.current,
-              start: "top 82%",
-              once: true,
-            },
-          }
-        );
-      }
-    }, roadmapSectionRef);
-
-    return () => ctx.revert();
-  }, [step, blueprintStages.length, isRtl]);
 
   const filteredJobs = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -799,9 +750,9 @@ export function OnboardingWizard({
         </section>
       )}
 
-      {/* SCREEN 3: CURATED REAL A-TO-Z JOB ROADMAP (SCROLLTRIGGER) + SKILLS */}
+      {/* SCREEN 3: SYMMETRIC BEGINNER -> INTERMEDIATE ROADMAP TREE (SCROLLTRIGGER) */}
       {step === 3 && selectedJobDetail && (
-        <section ref={roadmapSectionRef} className="space-y-8">
+        <section className="space-y-8">
           <div className="bg-[#957D83] p-6 text-[#F6F2E5] sm:p-8">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <span className="font-mono text-xs font-bold uppercase tracking-wider text-[#F6F2E5]/85">
@@ -825,100 +776,12 @@ export function OnboardingWizard({
             </p>
           </div>
 
-          <div className="grid gap-6 lg:grid-cols-12">
-            {/* Required Skills List */}
-            <div className="border border-[#141210]/15 bg-[#FCF9F0] p-6 lg:col-span-5">
-              <h3 className="font-[family-name:var(--font-display)] text-2xl font-bold uppercase text-[#141210]">
-                {copy.blueprintSkillsHeading}
-              </h3>
-              <ul className="mt-4 space-y-3">
-                {selectedJobDetail.skills.map((skill) => (
-                  <li
-                    key={skill.id}
-                    className="flex items-center justify-between gap-3 border-b border-[#141210]/10 pb-2.5 text-xs"
-                  >
-                    <div>
-                      <p className="font-bold text-[#141210]">{skill.name}</p>
-                      <p className="text-[11px] text-[#141210]/60">
-                        {copy.blueprintTargetLevelTemplate.replace(
-                          "{level}",
-                          String(skill.requiredLevel)
-                        )}
-                      </p>
-                    </div>
-                    {skill.isCore && (
-                      <span className="bg-[#957D83] px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-[#F6F2E5]">
-                        {copy.blueprintCoreTag}
-                      </span>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            {/* Real A-to-Z Roadmap Tree with ScrollTrigger Spine */}
-            <div className="border border-[#141210]/15 bg-white p-6 lg:col-span-7">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3 className="font-[family-name:var(--font-display)] text-2xl font-bold uppercase text-[#141210]">
-                  {copy.blueprintPathHeading}
-                </h3>
-                <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#957D83]">
-                  {copy.blueprintTimelineNote}
-                </span>
-              </div>
-
-              <div className="relative mt-6 space-y-5 ps-6">
-                <div
-                  aria-hidden="true"
-                  className="roadmap-spine-line absolute bottom-4 top-2 w-0.5 bg-[#957D83]/60 start-2"
-                />
-
-                {blueprintStages.map((stage) => (
-                  <div
-                    key={stage.id}
-                    className="roadmap-stage-node relative border border-[#141210]/15 bg-[#FCF9F0] p-4"
-                  >
-                    <span
-                      aria-hidden="true"
-                      className="absolute top-5 flex h-5 w-5 items-center justify-center bg-[#141210] font-mono text-[10px] font-bold text-[#F6F2E5] -start-[26px]"
-                    >
-                      {stage.stepNumber}
-                    </span>
-
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <h4 className="font-bold text-sm text-[#141210]">
-                        {stage.title}
-                      </h4>
-                      <span className="border border-[#957D83]/45 bg-white px-2 py-0.5 font-mono text-[10px] font-bold text-[#957D83]">
-                        {stage.formationBadge}
-                      </span>
-                    </div>
-
-                    <p className="mt-1.5 text-xs leading-relaxed text-[#141210]/75">
-                      {stage.summary}
-                    </p>
-
-                    {stage.subtopics.length > 0 && (
-                      <div className="mt-3 flex flex-wrap gap-1.5">
-                        {stage.subtopics.map((topic) => (
-                          <span
-                            key={topic}
-                            className="border border-[#141210]/15 bg-white px-2 py-0.5 text-[11px] font-medium text-[#141210]/80"
-                          >
-                            {topic}
-                          </span>
-                        ))}
-                      </div>
-                    )}
-
-                    <p className="mt-2.5 border-t border-[#141210]/10 pt-2 text-[11px] font-semibold text-[#141210]">
-                      → {stage.deliverable}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
+          <RoadmapTreeVisualizer
+            stages={blueprintStages}
+            jobTitle={selectedJobDetail.title}
+            locale={locale}
+            requiredSkills={selectedJobDetail.skills}
+          />
 
           <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#141210]/15 pt-6">
             <p className="text-xs text-[#141210]/70">
@@ -1050,7 +913,7 @@ export function OnboardingWizard({
         </section>
       )}
 
-      {/* SCREEN 5: READINESS RESULT + PROPOSED FORMATIONS -> /welcome */}
+      {/* SCREEN 5: READINESS RESULT + CLEAN FORMATION TITLES ONLY (NO VIDEOS / NO CARD BUTTONS) */}
       {step === 5 && diagnosticResult && (
         <section className="space-y-8">
           <div className="bg-[#141210] p-6 text-[#F6F2E5] sm:p-8">
@@ -1077,104 +940,47 @@ export function OnboardingWizard({
             </div>
           </div>
 
-          {inlineEmbedId && (
-            <div className="border border-[#141210] bg-[#141210] p-2">
-              <div className="aspect-video w-full">
-                <iframe
-                  src={buildStreamingEmbedUrl(inlineEmbedId)}
-                  title="freeCodeCamp Lesson Preview"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                  allowFullScreen
-                  className="h-full w-full"
-                />
-              </div>
-            </div>
-          )}
-
-          {/* Proposed Formations */}
+          {/* Formations — Pure Non-Button Title Cards (Zero Videos, Zero Card Buttons) */}
           <div className="space-y-4">
-            <h3 className="font-[family-name:var(--font-display)] text-3xl font-bold uppercase text-[#141210]">
-              {copy.resultsFormationsHeading}
-            </h3>
+            <div>
+              <h3 className="font-[family-name:var(--font-display)] text-3xl font-bold uppercase text-[#141210]">
+                {copy.resultsFormationsHeading}
+              </h3>
+              <p className="mt-1 text-sm text-[#141210]/70">
+                {copy.resultsFormationsSubtitle}
+              </p>
+            </div>
 
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
               {diagnosticResult.roadmapItems
                 .filter((item) => item.course)
-                .map((item) => {
-                  const course = item.course!;
-                  return (
-                    <article
-                      key={item.id}
-                      className="flex flex-col justify-between border border-[#141210]/15 bg-[#FCF9F0] p-5"
-                    >
-                      <div>
-                        <div className="flex items-center justify-between text-[11px] font-mono">
-                          <span className="font-bold uppercase text-[#957D83]">
-                            {course.provider} · {course.durationWeeks}w
-                          </span>
-                          <span className="font-bold text-[#141210]">
-                            {course.isFree
-                              ? copy.resultsFreeTag
-                              : copy.resultsPaidTagTemplate.replace(
-                                  "{price}",
-                                  String(course.priceTnd)
-                                )}
-                          </span>
-                        </div>
-                        <h4 className="mt-2 font-bold text-[#141210] text-sm">
-                          {course.title}
-                        </h4>
-                        <p className="mt-1 text-xs text-[#141210]/65">
-                          {item.skill.name} · Y{item.academicYear} S{item.semester}
-                        </p>
-                      </div>
-
-                      <div className="mt-5 flex flex-wrap gap-2">
-                        {course.embedUrl && (
-                          <button
-                            type="button"
-                            onClick={() => {
-                              const match = course.embedUrl?.match(
-                                /embed\/([A-Za-z0-9_-]+)/
-                              );
-                              if (match?.[1]) setInlineEmbedId(match[1]);
-                            }}
-                            className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 bg-[#957D83] px-3 text-xs font-bold uppercase text-[#F6F2E5]"
-                          >
-                            <Play className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
-                            <span>{copy.resultsWatchInline}</span>
-                          </button>
-                        )}
-                        <a
-                          href={`/api/courses/${course.id}/redirect?screen=onboarding`}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="inline-flex min-h-9 items-center gap-1.5 border border-[#141210] bg-white px-3 text-xs font-bold uppercase text-[#141210] hover:bg-[#141210] hover:text-[#F6F2E5]"
-                        >
-                          <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
-                          <span>{copy.resultsOpenExternal}</span>
-                          <ExternalLink className="h-3 w-3" aria-hidden="true" />
-                        </a>
-                      </div>
-                    </article>
-                  );
-                })}
+                .map((item, idx) => (
+                  <div
+                    key={item.id}
+                    className="flex items-start gap-3 border border-[#141210]/20 bg-[#FCF9F0] p-5"
+                  >
+                    <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center bg-[#957D83] font-mono text-xs font-bold text-[#F6F2E5]">
+                      {String(idx + 1).padStart(2, "0")}
+                    </span>
+                    <div className="min-w-0">
+                      <h4 className="font-[family-name:var(--font-display)] text-lg font-bold uppercase leading-snug text-[#141210]">
+                        {item.course!.title}
+                      </h4>
+                      <p className="mt-1 text-xs font-medium text-[#141210]/65">
+                        {item.skill.name}
+                      </p>
+                    </div>
+                  </div>
+                ))}
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#141210]/15 pt-6">
+          <div className="flex justify-end border-t border-[#141210]/15 pt-6">
             <Link
               href="/dashboard"
-              className="text-xs font-bold uppercase tracking-wider text-[#141210]/70 underline underline-offset-4 hover:text-[#141210]"
+              className="inline-flex min-h-12 items-center gap-2 bg-[#141210] px-7 text-xs font-bold uppercase tracking-[0.1em] text-[#F6F2E5] transition-colors hover:bg-[#957D83]"
             >
-              {copy.goDashboardBtn}
-            </Link>
-
-            <Link
-              href="/welcome"
-              className="inline-flex min-h-12 items-center gap-2 bg-[#141210] px-7 text-xs font-bold uppercase tracking-[0.1em] text-[#F6F2E5] hover:bg-[#957D83]"
-            >
-              <span>{copy.enterWelcomeBtn}</span>
+              <span>{copy.goDashboardBtn}</span>
               <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
             </Link>
           </div>

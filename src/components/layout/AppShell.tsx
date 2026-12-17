@@ -5,7 +5,6 @@ import {
   Compass,
   FolderGit2,
   LayoutDashboard,
-  LogOut,
   Map,
   Menu,
   Settings,
@@ -17,9 +16,10 @@ import {
 } from "lucide-react";
 import { useLocale } from "next-intl";
 import { type ReactNode, useEffect, useState } from "react";
+import { AccountMenuControl } from "@/components/layout/AccountMenuControl";
 import { NotificationBell } from "@/components/layout/NotificationBell";
 import { apiFetch } from "@/lib/api";
-import { signOut, useSession } from "@/lib/auth-client";
+import { useSession } from "@/lib/auth-client";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { routing, type AppLocale } from "@/i18n/routing";
 import { cn } from "@/lib/utils";
@@ -56,13 +56,18 @@ export function AppShell({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (role !== "student" || !session?.user) return;
     let cancelled = false;
-    apiFetch<ReadinessSummary>(`/api/student/readiness?locale=${activeLocale}`)
-      .then((res) => {
-        if (!cancelled) setReadiness(res);
-      })
-      .catch(() => {});
+    const loadReadiness = () => {
+      apiFetch<ReadinessSummary>(`/api/student/readiness?locale=${activeLocale}`)
+        .then((res) => {
+          if (!cancelled) setReadiness(res);
+        })
+        .catch(() => {});
+    };
+    loadReadiness();
+    window.addEventListener("pathstudent:goal-updated", loadReadiness);
     return () => {
       cancelled = true;
+      window.removeEventListener("pathstudent:goal-updated", loadReadiness);
     };
   }, [activeLocale, role, session?.user]);
 
@@ -70,11 +75,6 @@ export function AppShell({ children }: { children: ReactNode }) {
     if (nextLocale === activeLocale) return;
     setMenuOpen(false);
     router.replace(pathname, { locale: nextLocale });
-  }
-
-  async function handleSignOut() {
-    await signOut();
-    router.push("/login");
   }
 
   const navLinks =
@@ -186,23 +186,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               markAllLabel="Mark all read"
             />
 
-            {session?.user ? (
-              <button
-                type="button"
-                onClick={handleSignOut}
-                aria-label="Sign out"
-                className="hidden h-8 cursor-pointer items-center gap-1.5 border border-white/15 px-2.5 text-xs font-semibold text-[#F6F2E5]/85 hover:bg-white/10 sm:inline-flex"
-              >
-                <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
-              </button>
-            ) : (
-              <Link
-                href="/login"
-                className="bg-[#957D83] px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-[#F6F2E5] hover:opacity-90"
-              >
-                Sign in
-              </Link>
-            )}
+            <AccountMenuControl variant="inline" />
 
             <button
               type="button"
@@ -237,15 +221,6 @@ export function AppShell({ children }: { children: ReactNode }) {
                   </button>
                 ))}
               </div>
-              {session?.user && (
-                <button
-                  type="button"
-                  onClick={handleSignOut}
-                  className="text-xs font-semibold text-[#F6F2E5]/80 underline"
-                >
-                  Sign out
-                </button>
-              )}
             </div>
             <div className="grid grid-cols-2 gap-2">
               {navLinks.map((item) => {

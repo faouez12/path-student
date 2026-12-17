@@ -1,0 +1,196 @@
+/*
+ * From Uiverse.io by micaelgomestavares - https://uiverse.io/micaelgomestavares/dull-walrus-66
+ * MIT License, Copyright (c) JohnnyCSilva, JohnnyCSilva (João Silva), micaelgomestavares (Micael G. Tavares)
+ * Scoped and themed to PathStudent Skørd palette (#F6F2E5, #FCF9F0, #957D83, #141210).
+ */
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background-color: #fcf9f0;
+  border: 1.5px solid rgba(20, 18, 16, 0.14);
+  padding: 28px;
+  width: 100%;
+  border-radius: 20px;
+}
+
+.flexColumn {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.flexColumn > label {
+  color: #141210;
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.inputForm {
+  border: 1.5px solid rgba(20, 18, 16, 0.16);
+  border-radius: 10px;
+  height: 50px;
+  display: flex;
+  align-items: center;
+  padding-inline: 12px;
+  gap: 10px;
+  background-color: #ffffff;
+  color: #957d83;
+  transition: border-color 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+}
+
+.inputForm:focus-within {
+  border: 1.5px solid #957d83;
+  box-shadow: 0 0 0 3px rgba(149, 125, 131, 0.14);
+}
+
+.input {
+  border-radius: 10px;
+  border: none;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  color: #141210;
+  font-size: 14px;
+}
+
+.input::placeholder {
+  color: rgba(20, 18, 16, 0.4);
+}
+
+.input:focus {
+  outline: none;
+}
+
+.eyeToggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  padding: 4px;
+  cursor: pointer;
+  color: rgba(20, 18, 16, 0.55);
+  transition: color 0.15s ease-in-out;
+}
+
+.eyeToggle:hover {
+  color: #957d83;
+}
+
+.flexRow {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  justify-content: space-between;
+}
+
+.rememberLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: #141210;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.accentSpan {
+  font-size: 13px;
+  color: #957d83;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  transition: color 0.15s ease-in-out;
+}
+
+.accentSpan:hover {
+  color: #141210;
+}
+
+.buttonSubmit {
+  margin: 12px 0 6px 0;
+  background-color: #141210;
+  border: none;
+  color: #f6f2e5;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  border-radius: 10px;
+  height: 50px;
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: background-color 0.2s ease-in-out;
+}
+
+.buttonSubmit:hover:not(:disabled) {
+  background-color: #957d83;
+}
+
+.buttonSubmit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.switchPrompt {
+  text-align: center;
+  color: rgba(20, 18, 16, 0.75);
+  font-size: 13px;
+  margin: 4px 0;
+}
+
+.dividerRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 6px 0;
+}
+
+.dividerLine {
+  height: 1px;
+  flex: 1;
+  background-color: rgba(20, 18, 16, 0.14);
+}
+
+.dividerLabel {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: #957d83;
+}
+
+.googleBtn {
+  margin-top: 4px;
+  width: 100%;
+  height: 50px;
+  border-radius: 10px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 14px;
+  font-weight: 600;
+  gap: 10px;
+  border: 1.5px solid rgba(20, 18, 16, 0.16);
+  background-color: #ffffff;
+  color: #141210;
+  cursor: pointer;
+  transition: border-color 0.2s ease-in-out, background-color 0.2s ease-in-out;
+}
+
+.googleBtn:hover:not(:disabled) {
+  border-color: #957d83;
+  background-color: #f6f2e5;
+}
+
+.googleBtn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}

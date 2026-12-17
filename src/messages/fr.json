@@ -448,12 +448,9 @@
     "resultsTitle": "Votre niveau actuel de préparation : {pct}%",
     "resultsXp": "+{xp} XP gagnés · Plan personnalisé généré",
     "resultsGapsHeading": "Compétences à renforcer en priorité",
-    "resultsFormationsHeading": "Formations proposées pour vous (freeCodeCamp & partenaires)",
-    "resultsWatchInline": "Regarder ici",
-    "resultsOpenExternal": "Ouvrir la formation",
-    "resultsFreeTag": "Gratuit",
-    "resultsPaidTag": "{price} TND",
-    "goDashboardBtn": "Aller sur mon tableau de bord",
+    "resultsFormationsHeading": "Votre programme de formations ciblé",
+    "resultsFormationsSubtitle": "Titres de formations sélectionnés selon votre évaluation de départ.",
+    "goDashboardBtn": "Entrer dans mon espace",
     "settingsHint": "Besoin d'ajouter un autre métier plus tard ?",
     "settingsLink": "Ouvrir les Paramètres",
     "backBtn": "Retour",
@@ -470,7 +467,6 @@
     "noJobsMatch": "Aucun métier du catalogue ne correspond — créez le vôtre avec l'IA ci-dessous !",
     "blueprintTimelineNote": "Parcours réel de A à Z · Animation ScrollTrigger",
     "quizSelectedHint": "Choix enregistré — vérifiez puis cliquez sur Suivant quand vous êtes prêt.",
-    "enterWelcomeBtn": "Entrer dans mon parcours",
     "levels": {
       "bac": "Baccalauréat",
       "l1": "Licence 1 (L1)",
@@ -707,25 +703,93 @@
     "closingDesc": "Aucun paiement requis pour commencer. Choisissez votre filière et mesurez votre niveau réel en 3 minutes."
   },
   "welcome": {
-    "skipBtn": "Passer au tableau de bord",
+    "skipBtn": "Passer l'intro",
     "scrollHint": "Faites défiler, glissez ou cliquez sur les points pour continuer",
-    "enterBtn": "Ouvrir mon tableau de bord",
+    "enterBtn": "Démarrer mon parcours",
     "slides": [
       {
-        "eyebrow": "Chapitre 01 · Bienvenue",
+        "eyebrow": "Bienvenue · Nouveau Membre",
         "heading": "Bienvenue dans votre atelier carrière.",
-        "subcopy": "Tout grand parcours commence par la clarté. Vous venez de transformer votre ambition en plan concret."
+        "subcopy": "Tout grand parcours commence par la clarté. Vous venez de rejoindre l'espace conçu pour transformer votre ambition en preuves concrètes."
       },
       {
-        "eyebrow": "Chapitre 02 · Preuve Concrète",
-        "heading": "La pratique remplace le hasard.",
-        "subcopy": "Comblez chaque écart pas à pas grâce aux cours freeCodeCamp, formations partenaires, examens IA et stages en Tunisie."
+        "eyebrow": "Chapitre 02 · Parcours Structuré",
+        "heading": "Du niveau débutant au premier emploi.",
+        "subcopy": "Choisissez votre filière, explorez une feuille de route A-Z claire, évaluez votre point de départ et progressez étape par étape."
       },
       {
-        "eyebrow": "Chapitre 03 · Prêt au Décollage",
-        "heading": "Votre feuille de route est prête.",
-        "subcopy": "Suivez vos progrès hebdomadaires, dépassez 70 % de préparation et postulez en un clic depuis votre espace."
+        "eyebrow": "Chapitre 03 · C'est Parti",
+        "heading": "Votre trajectoire commence ici.",
+        "subcopy": "Entrez pour sélectionner votre domaine, votre métier cible et découvrir vos formations personnalisées."
       }
     ]
+  },
+  "internshipsHub": {
+    "eyebrow": "Place des Stages Tunisie · Offres Partenaires",
+    "title": "Stages & Candidatures Directes",
+    "subtitle": "Parcourez toutes les offres gratuitement. Atteignez 70 % de préparation pour postuler en 1 clic.",
+    "searchPlaceholder": "Rechercher un poste, compétence ou ville (Tunis, Sfax...)",
+    "allModes": "Tous les modes",
+    "paidOnly": "Gratifiés uniquement",
+    "matchLabel": "Compatibilité",
+    "minReadiness": "Seuil requis : {pct} %",
+    "applyBtn": "Postuler en 1 clic",
+    "appliedTag": "Candidature envoyée",
+    "applying": "Envoi...",
+    "readinessLocked": "Atteignez {pct} % pour débloquer",
+    "upgradeNeeded": "Plan supérieur requis pour 1-clic",
+    "signInPrompt": "Connectez-vous pour voir votre score et postuler",
+    "applicationsHeading": "Suivi de mes candidatures",
+    "noApplications": "Aucune candidature envoyée pour le moment. Validez vos compétences pour dépasser 70 %.",
+    "emptyOffers": "Aucune offre ne correspond à vos critères.",
+    "paidLabel": "{amount} TND / mois",
+    "unpaidLabel": "Stage PFE / Non rémunéré",
+    "durationMonths": "{m} mois"
+  },
+  "portfolioHub": {
+    "eyebrow": "Preuves Vérifiées · IA + Validation Mentor",
+    "title": "Portfolio & CV Vérifié",
+    "subtitle": "Centralisez badges, projets validés par des mentors, lien recruteur public et export PDF officiel.",
+    "authRequired": "Connectez-vous pour gérer votre portfolio",
+    "signInBtn": "Se connecter",
+    "exportCvBtn": "Exporter mon CV Vérifié (PDF)",
+    "exportingCv": "Génération du PDF...",
+    "downloadCvReady": "Télécharger le dernier CV PDF",
+    "badgesHeading": "Jalons & Badges",
+    "noBadges": "Terminez votre diagnostic ou une quête pour débloquer votre premier badge.",
+    "skillsHeading": "Compétences évaluées",
+    "mentorVerified": "Vérifiée Mentor",
+    "aiAssessed": "Évaluée IA",
+    "publicSlugHeading": "Lien public recruteur",
+    "publicSlugPlaceholder": "ex: amira-frontend-tn",
+    "publicToggle": "Rendre mon portfolio visible aux entreprises partenaires",
+    "saveSlugBtn": "Enregistrer le lien",
+    "submitProjectHeading": "Soumettre un projet pour validation Mentor",
+    "projectTitleLabel": "Titre du projet",
+    "projectUrlLabel": "Lien GitHub / Démo / Drive",
+    "projectSkillLabel": "Compétence ciblée",
+    "projectNotesLabel": "Notes techniques (ce que vous avez réalisé)",
+    "submitProjectBtn": "Envoyer au Mentor",
+    "projectsHeading": "Projets soumis & Retours",
+    "noProjects": "Aucun projet soumis pour le moment.",
+    "xpLabel": "XP gagnés",
+    "streakLabel": "Jours de série",
+    "verifiedProjectsLabel": "Projets vérifiés"
+  },
+  "accountMenu": {
+    "signIn": "Connexion",
+    "signUp": "Inscription",
+    "dashboard": "Tableau de bord",
+    "portfolio": "Portfolio & CV",
+    "internships": "Mes candidatures",
+    "settings": "Paramètres",
+    "signOut": "Déconnexion",
+    "roles": {
+      "student": "Étudiant(e)",
+      "mentor": "Mentor",
+      "company": "Entreprise",
+      "university_admin": "Université",
+      "admin": "Admin"
+    }
   }
 }

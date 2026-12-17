@@ -1,13 +1,18 @@
 "use client";
 
+/*
+ * From Uiverse.io by micaelgomestavares - https://uiverse.io/micaelgomestavares/dull-walrus-66
+ * MIT License, Copyright (c) JohnnyCSilva, JohnnyCSilva (João Silva), micaelgomestavares (Micael G. Tavares)
+ * Adapted & themed to PathStudent Skørd palette (Google OAuth + Student / Mentor / Company flows).
+ */
+
 import {
   ArrowRight,
   Building2,
   CheckCircle2,
+  EyeOff,
   FileUp,
   GraduationCap,
-  Lock,
-  Mail,
   Sparkles,
   User,
 } from "lucide-react";
@@ -17,6 +22,7 @@ import { authClient, signIn, signOut, signUp } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
 import type { SupportedLocale } from "@/server/i18n/locale";
 import type { AuthCopy } from "../copy";
+import styles from "./AuthForm.module.css";
 
 type SignupRoleTab = "student" | "mentor" | "company";
 
@@ -24,14 +30,14 @@ function resolveDashboardTarget(role: string | undefined, isSignup: boolean): st
   if (role === "admin") return "/admin";
   if (role === "company") return "/company";
   if (role === "mentor") return "/mentor";
-  return isSignup ? "/onboarding" : "/dashboard";
+  return isSignup ? "/welcome" : "/dashboard";
 }
 
 /**
- * Skørd-styled authentication card supporting:
- * - Student Google OAuth + Email/Password
- * - Mentor Diploma Upload Application (pending Owner email approval)
- * - Company Simple Partner Request (pending Owner email approval)
+ * Skørd-themed authentication form adapted from Uiverse (dull-walrus-66):
+ * - Google OAuth + Email/Password (Apple intentionally omitted per project configuration)
+ * - Working show/hide password eye toggle
+ * - Student / Mentor (diploma upload) / Company application switcher on signup
  */
 export function AuthForm({
   mode,
@@ -49,6 +55,7 @@ export function AuthForm({
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
 
   // Mentor fields
   const [headline, setHeadline] = useState("");
@@ -94,7 +101,7 @@ export function AuthForm({
             return;
           }
 
-          router.push("/onboarding");
+          router.push("/welcome");
           router.refresh();
           return;
         }
@@ -208,7 +215,7 @@ export function AuthForm({
     setErrorMessage(null);
     setSubmitting(true);
     try {
-      const callbackURL = `/${locale}${isSignup ? "/onboarding" : "/dashboard"}`;
+      const callbackURL = `/${locale}${isSignup ? "/welcome" : "/dashboard"}`;
       const result = await signIn.social({
         provider: "google",
         callbackURL,
@@ -225,7 +232,7 @@ export function AuthForm({
 
   if (pendingSuccess) {
     return (
-      <div className="mx-auto max-w-2xl border border-[#141210]/20 bg-[#FCF9F0] p-8 text-center">
+      <div className="mx-auto max-w-2xl border border-[#141210]/20 bg-[#FCF9F0] p-8 text-center rounded-[20px]">
         <CheckCircle2 className="mx-auto h-12 w-12 text-[#957D83]" aria-hidden="true" />
         <h1 className="mt-4 font-[family-name:var(--font-display)] text-3xl font-bold uppercase text-[#141210]">
           {copy.pendingTitle}
@@ -235,7 +242,7 @@ export function AuthForm({
         </p>
         <Link
           href="/"
-          className="mt-6 inline-flex min-h-11 items-center bg-[#141210] px-6 text-xs font-bold uppercase tracking-wider text-[#F6F2E5] hover:bg-[#957D83]"
+          className="mt-6 inline-flex min-h-11 items-center rounded-[10px] bg-[#141210] px-6 text-xs font-bold uppercase tracking-wider text-[#F6F2E5] hover:bg-[#957D83]"
         >
           PathStudent Home
         </Link>
@@ -246,117 +253,71 @@ export function AuthForm({
   return (
     <div className="mx-auto max-w-5xl">
       <div className="grid gap-8 lg:grid-cols-12 lg:items-start">
-        <div className="border border-[#141210]/15 bg-[#FCF9F0] p-6 sm:p-8 lg:col-span-8">
-          <div className="inline-flex items-center gap-2 border border-[#141210]/15 bg-[#F6F2E5] px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#957D83]">
-            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>{copy.badge}</span>
-          </div>
-
-          <h1 className="mt-4 font-[family-name:var(--font-display)] text-3xl font-bold uppercase leading-[0.98] tracking-[-0.02em] text-[#141210] sm:text-5xl">
-            {isSignup ? copy.signupTitle : copy.loginTitle}
-          </h1>
-          <p className="mt-2 text-sm leading-relaxed text-[#141210]/75">
-            {isSignup ? copy.signupSubtitle : copy.loginSubtitle}
-          </p>
-
-          {/* 3-Mode Selector ONLY on Signup */}
-          {isSignup && (
-            <div className="mt-6 grid grid-cols-3 gap-2">
-              {(
-                [
-                  { id: "student", label: copy.tabStudent, icon: User },
-                  { id: "mentor", label: copy.tabMentor, icon: GraduationCap },
-                  { id: "company", label: copy.tabCompany, icon: Building2 },
-                ] as const
-              ).map((tab) => {
-                const Icon = tab.icon;
-                const active = roleTab === tab.id;
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => {
-                      setRoleTab(tab.id);
-                      setErrorMessage(null);
-                    }}
-                    className={cn(
-                      "flex min-h-11 cursor-pointer items-center justify-center gap-1.5 border px-2 text-xs font-bold uppercase tracking-wider transition-colors",
-                      active
-                        ? "border-[#141210] bg-[#141210] text-[#F6F2E5]"
-                        : "border-[#141210]/20 bg-[#F6F2E5] text-[#141210] hover:border-[#141210]"
-                    )}
-                  >
-                    <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                    <span className="truncate">{tab.label}</span>
-                  </button>
-                );
-              })}
-            </div>
-          )}
-
-          {errorMessage && (
-            <div
-              role="alert"
-              className="mt-4 border border-rose-300 bg-rose-50 px-4 py-3 text-xs font-semibold text-rose-800"
-            >
-              {errorMessage}
-            </div>
-          )}
-
-          {/* Google OAuth shown cleanly for Students */}
-          {(!isSignup || roleTab === "student") && (
-            <div className="mt-6">
-              <button
-                type="button"
-                onClick={handleGoogleSignIn}
-                disabled={submitting}
-                className="flex min-h-11 w-full cursor-pointer items-center justify-center gap-2.5 border border-[#141210]/25 bg-white px-4 text-xs font-bold uppercase tracking-wider text-[#141210] transition-colors hover:border-[#141210] disabled:opacity-60"
-              >
-                <svg className="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true">
-                  <path
-                    fill="#4285F4"
-                    d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"
-                  />
-                  <path
-                    fill="#34A853"
-                    d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"
-                  />
-                  <path
-                    fill="#FBBC05"
-                    d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"
-                  />
-                  <path
-                    fill="#EA4335"
-                    d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"
-                  />
-                </svg>
-                <span>{copy.googleCta}</span>
-              </button>
-
-              <div className="my-5 flex items-center gap-3">
-                <div className="h-px flex-1 bg-[#141210]/15" />
-                <span className="text-[11px] font-bold uppercase text-[#957D83]">
-                  {copy.orDivider}
-                </span>
-                <div className="h-px flex-1 bg-[#141210]/15" />
+        <div className="lg:col-span-8">
+          <form onSubmit={handleSubmit} className={styles.form}>
+            <div>
+              <div className="inline-flex items-center gap-2 rounded-full border border-[#141210]/15 bg-[#F6F2E5] px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#957D83]">
+                <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{copy.badge}</span>
               </div>
-            </div>
-          )}
 
-          <form onSubmit={handleSubmit} className="mt-4 space-y-4">
+              <h1 className="mt-4 font-[family-name:var(--font-display)] text-3xl font-bold uppercase leading-[0.98] tracking-[-0.02em] text-[#141210] sm:text-4xl">
+                {isSignup ? copy.signupTitle : copy.loginTitle}
+              </h1>
+              <p className="mt-1.5 text-sm leading-relaxed text-[#141210]/75">
+                {isSignup ? copy.signupSubtitle : copy.loginSubtitle}
+              </p>
+            </div>
+
+            {/* 3-Mode Selector ONLY on Signup */}
             {isSignup && (
-              <div>
-                <label
-                  htmlFor="auth-name"
-                  className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-[#141210]/80"
-                >
-                  {copy.nameLabel}
-                </label>
-                <div className="relative">
-                  <User
-                    className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#957D83]"
-                    aria-hidden="true"
-                  />
+              <div className="mt-1 grid grid-cols-3 gap-2">
+                {(
+                  [
+                    { id: "student", label: copy.tabStudent, icon: User },
+                    { id: "mentor", label: copy.tabMentor, icon: GraduationCap },
+                    { id: "company", label: copy.tabCompany, icon: Building2 },
+                  ] as const
+                ).map((tab) => {
+                  const Icon = tab.icon;
+                  const active = roleTab === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => {
+                        setRoleTab(tab.id);
+                        setErrorMessage(null);
+                      }}
+                      className={cn(
+                        "flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-[10px] border px-2 text-xs font-bold uppercase tracking-wider transition-colors",
+                        active
+                          ? "border-[#141210] bg-[#141210] text-[#F6F2E5]"
+                          : "border-[#141210]/20 bg-[#F6F2E5] text-[#141210] hover:border-[#957D83]"
+                      )}
+                    >
+                      <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      <span className="truncate">{tab.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
+            {errorMessage && (
+              <div
+                role="alert"
+                className="rounded-[10px] border border-rose-300 bg-rose-50 px-4 py-3 text-xs font-semibold text-rose-800"
+              >
+                {errorMessage}
+              </div>
+            )}
+
+            {isSignup && (
+              <div className={styles.flexColumn}>
+                <label htmlFor="auth-name">{copy.nameLabel}</label>
+                <div className={styles.inputForm}>
+                  <User className="h-5 w-5 shrink-0" aria-hidden="true" />
                   <input
                     id="auth-name"
                     type="text"
@@ -367,24 +328,24 @@ export function AuthForm({
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder={copy.namePlaceholder}
-                    className="min-h-11 w-full border border-[#141210]/20 bg-white pe-3 ps-10 text-sm text-[#141210] placeholder:text-[#141210]/40 focus:border-[#141210] focus:outline-none"
+                    className={styles.input}
                   />
                 </div>
               </div>
             )}
 
-            <div>
-              <label
-                htmlFor="auth-email"
-                className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-[#141210]/80"
-              >
-                {copy.emailLabel}
-              </label>
-              <div className="relative">
-                <Mail
-                  className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#957D83]"
+            <div className={styles.flexColumn}>
+              <label htmlFor="auth-email">{copy.emailLabel}</label>
+              <div className={styles.inputForm}>
+                <svg
+                  height="20"
+                  viewBox="0 0 32 32"
+                  width="20"
+                  fill="currentColor"
                   aria-hidden="true"
-                />
+                >
+                  <path d="m30.853 13.87a15 15 0 0 0 -29.729 4.082 15.1 15.1 0 0 0 12.876 12.918 15.6 15.6 0 0 0 2.016.13 14.85 14.85 0 0 0 7.715-2.145 1 1 0 1 0 -1.031-1.711 13.007 13.007 0 1 1 5.458-6.529 2.149 2.149 0 0 1 -4.158-.759v-10.856a1 1 0 0 0 -2 0v1.726a8 8 0 1 0 .2 10.325 4.135 4.135 0 0 0 7.83.274 15.2 15.2 0 0 0 .823-7.455zm-14.853 8.13a6 6 0 1 1 6-6 6.006 6.006 0 0 1 -6 6z" />
+                </svg>
                 <input
                   id="auth-email"
                   type="email"
@@ -393,47 +354,74 @@ export function AuthForm({
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder={copy.emailPlaceholder}
-                  className="min-h-11 w-full border border-[#141210]/20 bg-white pe-3 ps-10 text-sm text-[#141210] placeholder:text-[#141210]/40 focus:border-[#141210] focus:outline-none"
+                  className={styles.input}
                 />
               </div>
             </div>
 
-            <div>
-              <label
-                htmlFor="auth-password"
-                className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-[#141210]/80"
-              >
-                {copy.passwordLabel}
-              </label>
-              <div className="relative">
-                <Lock
-                  className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#957D83]"
+            <div className={styles.flexColumn}>
+              <label htmlFor="auth-password">{copy.passwordLabel}</label>
+              <div className={styles.inputForm}>
+                <svg
+                  height="20"
+                  viewBox="-64 0 512 512"
+                  width="20"
+                  fill="currentColor"
                   aria-hidden="true"
-                />
+                >
+                  <path d="m336 512h-288c-26.453125 0-48-21.523438-48-48v-224c0-26.476562 21.546875-48 48-48h288c26.453125 0 48 21.523438 48 48v224c0 26.476562-21.546875 48-48 48zm-288-288c-8.8125 0-16 7.167969-16 16v224c0 8.832031 7.1875 16 16 16h288c8.8125 0 16-7.167969 16-16v-224c0-8.832031-7.1875-16-16-16zm0 0" />
+                  <path d="m304 224c-8.832031 0-16-7.167969-16-16v-80c0-52.929688-43.070312-96-96-96s-96 43.070312-96 96v80c0 8.832031-7.167969 16-16 16s-16-7.167969-16-16v-80c0-70.59375 57.40625-128 128-128s128 57.40625 128 128v80c0 8.832031-7.167969 16-16 16zm0 0" />
+                </svg>
                 <input
                   id="auth-password"
-                  type="password"
+                  type={showPassword ? "text" : "password"}
                   required
                   minLength={8}
                   autoComplete={isSignup ? "new-password" : "current-password"}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder={copy.passwordPlaceholder}
-                  className="min-h-11 w-full border border-[#141210]/20 bg-white pe-3 ps-10 text-sm text-[#141210] placeholder:text-[#141210]/40 focus:border-[#141210] focus:outline-none"
+                  className={styles.input}
                 />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  className={styles.eyeToggle}
+                >
+                  {showPassword ? (
+                    <EyeOff className="h-4 w-4" aria-hidden="true" />
+                  ) : (
+                    <svg
+                      viewBox="0 0 576 512"
+                      height="1em"
+                      fill="currentColor"
+                      aria-hidden="true"
+                    >
+                      <path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM144 256a144 144 0 1 1 288 0 144 144 0 1 1 -288 0zm144-64c0 35.3-28.7 64-64 64c-7.1 0-13.9-1.2-20.3-3.3c-5.5-1.8-11.9 1.6-11.7 7.4c.3 6.9 1.3 13.8 3.2 20.7c13.7 51.2 66.4 81.6 117.6 67.9s81.6-66.4 67.9-117.6c-11.1-41.5-47.8-69.4-88.6-71.1c-5.8-.2-9.2 6.1-7.4 11.7c2.1 6.4 3.3 13.2 3.3 20.3z" />
+                    </svg>
+                  )}
+                </button>
               </div>
             </div>
+
+            {!isSignup && (
+              <div className={styles.flexRow}>
+                <label className={styles.rememberLabel}>
+                  <input type="checkbox" className="h-4 w-4 accent-[#957D83]" />
+                  <span>Remember me</span>
+                </label>
+                <Link href="/signup" className={styles.accentSpan}>
+                  {copy.createAccountLink}
+                </Link>
+              </div>
+            )}
 
             {/* MENTOR EXTRA CREDENTIAL & DIPLOMA FIELDS */}
             {isSignup && roleTab === "mentor" && (
               <div className="space-y-4 border-t border-[#141210]/15 pt-4">
-                <div>
-                  <label
-                    htmlFor="mentor-headline"
-                    className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-[#141210]/80"
-                  >
-                    {copy.mentorHeadlineLabel}
-                  </label>
+                <div className={styles.flexColumn}>
+                  <label htmlFor="mentor-headline">{copy.mentorHeadlineLabel}</label>
                   <input
                     id="mentor-headline"
                     type="text"
@@ -442,18 +430,13 @@ export function AuthForm({
                     value={headline}
                     onChange={(e) => setHeadline(e.target.value)}
                     placeholder={copy.mentorHeadlinePlaceholder}
-                    className="min-h-11 w-full border border-[#141210]/20 bg-white px-3 text-sm text-[#141210]"
+                    className="h-12 w-full rounded-[10px] border border-[#141210]/16 bg-white px-3 text-sm text-[#141210] focus:border-[#957D83] focus:outline-none"
                   />
                 </div>
 
                 <div className="grid gap-3 sm:grid-cols-2">
-                  <div>
-                    <label
-                      htmlFor="mentor-years"
-                      className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-[#141210]/80"
-                    >
-                      {copy.mentorYearsLabel}
-                    </label>
+                  <div className={styles.flexColumn}>
+                    <label htmlFor="mentor-years">{copy.mentorYearsLabel}</label>
                     <input
                       id="mentor-years"
                       type="number"
@@ -461,14 +444,11 @@ export function AuthForm({
                       max={60}
                       value={yearsExperience}
                       onChange={(e) => setYearsExperience(e.target.value)}
-                      className="min-h-11 w-full border border-[#141210]/20 bg-white px-3 text-sm text-[#141210]"
+                      className="h-12 w-full rounded-[10px] border border-[#141210]/16 bg-white px-3 text-sm text-[#141210] focus:border-[#957D83] focus:outline-none"
                     />
                   </div>
-                  <div>
-                    <label
-                      htmlFor="mentor-portfolio"
-                      className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-[#141210]/80"
-                    >
+                  <div className={styles.flexColumn}>
+                    <label htmlFor="mentor-portfolio">
                       {copy.mentorPortfolioLabel}
                     </label>
                     <input
@@ -477,16 +457,13 @@ export function AuthForm({
                       value={portfolioUrl}
                       onChange={(e) => setPortfolioUrl(e.target.value)}
                       placeholder="https://linkedin.com/in/..."
-                      className="min-h-11 w-full border border-[#141210]/20 bg-white px-3 text-sm text-[#141210]"
+                      className="h-12 w-full rounded-[10px] border border-[#141210]/16 bg-white px-3 text-sm text-[#141210] focus:border-[#957D83] focus:outline-none"
                     />
                   </div>
                 </div>
 
-                <div>
-                  <label
-                    htmlFor="mentor-specialties"
-                    className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-[#141210]/80"
-                  >
+                <div className={styles.flexColumn}>
+                  <label htmlFor="mentor-specialties">
                     {copy.mentorSpecialtiesLabel}
                   </label>
                   <input
@@ -495,14 +472,14 @@ export function AuthForm({
                     value={specialties}
                     onChange={(e) => setSpecialties(e.target.value)}
                     placeholder={copy.mentorSpecialtiesPlaceholder}
-                    className="min-h-11 w-full border border-[#141210]/20 bg-white px-3 text-sm text-[#141210]"
+                    className="h-12 w-full rounded-[10px] border border-[#141210]/16 bg-white px-3 text-sm text-[#141210] focus:border-[#957D83] focus:outline-none"
                   />
                 </div>
 
-                <div>
+                <div className={styles.flexColumn}>
                   <label
                     htmlFor="mentor-diplomas"
-                    className="mb-1.5 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#957D83]"
+                    className="!text-[#957D83] flex items-center gap-1.5"
                   >
                     <FileUp className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>{copy.mentorDiplomaLabel}</span>
@@ -516,23 +493,18 @@ export function AuthForm({
                     onChange={(e) =>
                       setDiplomaFiles(Array.from(e.target.files ?? []))
                     }
-                    className="block w-full border border-dashed border-[#141210]/30 bg-white p-3 text-xs text-[#141210] file:me-3 file:border-0 file:bg-[#141210] file:px-3 file:py-1.5 file:text-xs file:font-bold file:text-[#F6F2E5]"
+                    className="block w-full rounded-[10px] border border-dashed border-[#957D83] bg-white p-3 text-xs text-[#141210] file:me-3 file:rounded-[8px] file:border-0 file:bg-[#141210] file:px-3 file:py-1.5 file:text-xs file:font-bold file:text-[#F6F2E5]"
                   />
                 </div>
 
-                <div>
-                  <label
-                    htmlFor="mentor-note"
-                    className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-[#141210]/80"
-                  >
-                    {copy.mentorNoteLabel}
-                  </label>
+                <div className={styles.flexColumn}>
+                  <label htmlFor="mentor-note">{copy.mentorNoteLabel}</label>
                   <textarea
                     id="mentor-note"
                     rows={2}
                     value={experienceNote}
                     onChange={(e) => setExperienceNote(e.target.value)}
-                    className="w-full border border-[#141210]/20 bg-white p-3 text-sm text-[#141210]"
+                    className="w-full rounded-[10px] border border-[#141210]/16 bg-white p-3 text-sm text-[#141210] focus:border-[#957D83] focus:outline-none"
                   />
                 </div>
               </div>
@@ -541,13 +513,8 @@ export function AuthForm({
             {/* COMPANY SIMPLE FORM WITH OPTIONAL MESSAGE */}
             {isSignup && roleTab === "company" && (
               <div className="space-y-4 border-t border-[#141210]/15 pt-4">
-                <div>
-                  <label
-                    htmlFor="company-name"
-                    className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-[#141210]/80"
-                  >
-                    {copy.companyNameLabel}
-                  </label>
+                <div className={styles.flexColumn}>
+                  <label htmlFor="company-name">{copy.companyNameLabel}</label>
                   <input
                     id="company-name"
                     type="text"
@@ -556,31 +523,23 @@ export function AuthForm({
                     value={companyName}
                     onChange={(e) => setCompanyName(e.target.value)}
                     placeholder={copy.companyNamePlaceholder}
-                    className="min-h-11 w-full border border-[#141210]/20 bg-white px-3 text-sm text-[#141210]"
+                    className="h-12 w-full rounded-[10px] border border-[#141210]/16 bg-white px-3 text-sm text-[#141210] focus:border-[#957D83] focus:outline-none"
                   />
                 </div>
 
                 <div className="grid gap-3 sm:grid-cols-2">
-                  <div>
-                    <label
-                      htmlFor="company-city"
-                      className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-[#141210]/80"
-                    >
-                      {copy.companyCityLabel}
-                    </label>
+                  <div className={styles.flexColumn}>
+                    <label htmlFor="company-city">{copy.companyCityLabel}</label>
                     <input
                       id="company-city"
                       type="text"
                       value={city}
                       onChange={(e) => setCity(e.target.value)}
-                      className="min-h-11 w-full border border-[#141210]/20 bg-white px-3 text-sm text-[#141210]"
+                      className="h-12 w-full rounded-[10px] border border-[#141210]/16 bg-white px-3 text-sm text-[#141210] focus:border-[#957D83] focus:outline-none"
                     />
                   </div>
-                  <div>
-                    <label
-                      htmlFor="company-industry"
-                      className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-[#141210]/80"
-                    >
+                  <div className={styles.flexColumn}>
+                    <label htmlFor="company-industry">
                       {copy.companyIndustryLabel}
                     </label>
                     <input
@@ -588,24 +547,19 @@ export function AuthForm({
                       type="text"
                       value={industry}
                       onChange={(e) => setIndustry(e.target.value)}
-                      className="min-h-11 w-full border border-[#141210]/20 bg-white px-3 text-sm text-[#141210]"
+                      className="h-12 w-full rounded-[10px] border border-[#141210]/16 bg-white px-3 text-sm text-[#141210] focus:border-[#957D83] focus:outline-none"
                     />
                   </div>
                 </div>
 
-                <div>
-                  <label
-                    htmlFor="company-message"
-                    className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-[#141210]/80"
-                  >
-                    {copy.companyMsgLabel}
-                  </label>
+                <div className={styles.flexColumn}>
+                  <label htmlFor="company-message">{copy.companyMsgLabel}</label>
                   <textarea
                     id="company-message"
                     rows={3}
                     value={companyMessage}
                     onChange={(e) => setCompanyMessage(e.target.value)}
-                    className="w-full border border-[#141210]/20 bg-white p-3 text-sm text-[#141210]"
+                    className="w-full rounded-[10px] border border-[#141210]/16 bg-white p-3 text-sm text-[#141210] focus:border-[#957D83] focus:outline-none"
                   />
                 </div>
               </div>
@@ -614,7 +568,7 @@ export function AuthForm({
             <button
               type="submit"
               disabled={submitting}
-              className="flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 bg-[#141210] px-5 text-xs font-bold uppercase tracking-[0.08em] text-[#F6F2E5] transition-colors hover:bg-[#957D83] disabled:opacity-60"
+              className={styles.buttonSubmit}
             >
               <span>
                 {submitting
@@ -631,21 +585,59 @@ export function AuthForm({
               </span>
               <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
             </button>
-          </form>
 
-          <p className="mt-5 text-center text-xs text-[#141210]/70">
-            {isSignup ? copy.hasAccount : copy.noAccount}{" "}
-            <Link
-              href={isSignup ? "/login" : "/signup"}
-              className="font-bold text-[#141210] underline underline-offset-4 hover:text-[#957D83]"
-            >
-              {isSignup ? copy.signInLink : copy.createAccountLink}
-            </Link>
-          </p>
+            <p className={styles.switchPrompt}>
+              {isSignup ? copy.hasAccount : copy.noAccount}{" "}
+              <Link
+                href={isSignup ? "/login" : "/signup"}
+                className={styles.accentSpan}
+              >
+                {isSignup ? copy.signInLink : copy.createAccountLink}
+              </Link>
+            </p>
+
+            {/* Google OAuth Only (Uiverse .btn pattern — Apple omitted) */}
+            {(!isSignup || roleTab === "student") && (
+              <>
+                <div className={styles.dividerRow}>
+                  <div className={styles.dividerLine} />
+                  <span className={styles.dividerLabel}>{copy.orDivider}</span>
+                  <div className={styles.dividerLine} />
+                </div>
+
+                <button
+                  type="button"
+                  onClick={handleGoogleSignIn}
+                  disabled={submitting}
+                  className={styles.googleBtn}
+                >
+                  <svg width="20" viewBox="0 0 512 512" aria-hidden="true">
+                    <path
+                      fill="#FBBB00"
+                      d="M113.47,309.408L95.648,375.94l-65.139,1.378C11.042,341.211,0,299.9,0,256 c0-42.451,10.324-82.483,28.624-117.732h0.014l57.992,10.632l25.404,57.644c-5.317,15.501-8.215,32.141-8.215,49.456 C103.821,274.792,107.225,292.797,113.47,309.408z"
+                    />
+                    <path
+                      fill="#518EF8"
+                      d="M507.527,208.176C510.467,223.662,512,239.655,512,256c0,18.328-1.927,36.206-5.598,53.451 c-12.462,58.683-45.025,109.925-90.134,146.187l-0.014-0.014l-73.044-3.727l-10.338-64.535 c29.932-17.554,53.324-45.025,65.646-77.911h-136.89V208.176h138.887L507.527,208.176L507.527,208.176z"
+                    />
+                    <path
+                      fill="#28B446"
+                      d="M416.253,455.624l0.014,0.014C372.396,490.901,316.666,512,256,512 c-97.491,0-182.252-54.491-225.491-134.681l82.961-67.91c21.619,57.698,77.278,98.771,142.53,98.771 c28.047,0,54.323-7.582,76.87-20.818L416.253,455.624z"
+                    />
+                    <path
+                      fill="#F14336"
+                      d="M419.404,58.936l-82.933,67.896c-23.335-14.586-50.919-23.012-80.471-23.012 c-66.729,0-123.429,42.957-143.965,102.724l-83.397-68.276h-0.014C71.23,56.123,157.06,0,256,0 C318.115,0,375.068,22.126,419.404,58.936z"
+                    />
+                  </svg>
+                  <span>{copy.googleCta}</span>
+                </button>
+              </>
+            )}
+          </form>
         </div>
 
         <aside className="space-y-4 lg:col-span-4">
-          <div className="border border-[#141210]/15 bg-[#957D83] p-6 text-[#F6F2E5]">
+          <div className="rounded-[20px] border border-[#141210]/15 bg-[#957D83] p-6 text-[#F6F2E5]">
             <h2 className="font-[family-name:var(--font-display)] text-2xl font-bold uppercase">
               {copy.partnerNoticeTitle}
             </h2>
@@ -655,13 +647,13 @@ export function AuthForm({
             <div className="mt-5 flex flex-wrap gap-2">
               <Link
                 href="/partners"
-                className="inline-flex min-h-9 items-center border border-[#F6F2E5]/50 px-3 text-xs font-bold uppercase tracking-wider text-[#F6F2E5] hover:bg-[#F6F2E5] hover:text-[#141210]"
+                className="inline-flex min-h-9 items-center rounded-[10px] border border-[#F6F2E5]/50 px-3 text-xs font-bold uppercase tracking-wider text-[#F6F2E5] hover:bg-[#F6F2E5] hover:text-[#141210]"
               >
                 {copy.partnersLink}
               </Link>
               <Link
                 href="/pricing"
-                className="inline-flex min-h-9 items-center border border-[#F6F2E5]/50 px-3 text-xs font-bold uppercase tracking-wider text-[#F6F2E5] hover:bg-[#F6F2E5] hover:text-[#141210]"
+                className="inline-flex min-h-9 items-center rounded-[10px] border border-[#F6F2E5]/50 px-3 text-xs font-bold uppercase tracking-wider text-[#F6F2E5] hover:bg-[#F6F2E5] hover:text-[#141210]"
               >
                 {copy.pricingLink}
               </Link>

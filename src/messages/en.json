@@ -448,12 +448,9 @@
     "resultsTitle": "Your Starting Readiness: {pct}%",
     "resultsXp": "+{xp} XP earned · Personalized roadmap built",
     "resultsGapsHeading": "Skills to close first",
-    "resultsFormationsHeading": "Recommended Formations (freeCodeCamp & Curated Links)",
-    "resultsWatchInline": "Watch here",
-    "resultsOpenExternal": "Open course link",
-    "resultsFreeTag": "Free",
-    "resultsPaidTag": "{price} TND",
-    "goDashboardBtn": "Open My Tracking Dashboard",
+    "resultsFormationsHeading": "Your Personalized Formation Path",
+    "resultsFormationsSubtitle": "Your roadmap formation titles aligned to your starting assessment.",
+    "goDashboardBtn": "Enter Formations & Dashboard",
     "settingsHint": "Want to add another job later?",
     "settingsLink": "Go to Settings",
     "backBtn": "Back",
@@ -470,7 +467,6 @@
     "noJobsMatch": "No catalog role matched that search — write your own Dream Job with AI below!",
     "blueprintTimelineNote": "Real A-to-Z Career Progression · ScrollTrigger Sequence",
     "quizSelectedHint": "Answer highlighted — double-check and click Next when ready.",
-    "enterWelcomeBtn": "Enter My Career Path",
     "levels": {
       "bac": "Baccalaureate",
       "l1": "Bachelor Year 1 (L1)",
@@ -707,25 +703,93 @@
     "closingDesc": "No payment needed to start. Pick your specialty and benchmark your real readiness score in 3 minutes."
   },
   "welcome": {
-    "skipBtn": "Skip to Dashboard",
+    "skipBtn": "Skip Intro",
     "scrollHint": "Scroll, drag, or click the dots to step through your welcome",
-    "enterBtn": "Open My Tracking Dashboard",
+    "enterBtn": "Begin My Career Path",
     "slides": [
       {
-        "eyebrow": "Chapter 01 · Your Arrival",
+        "eyebrow": "Welcome · New Builder",
         "heading": "Welcome to your career studio.",
-        "subcopy": "Every great builder starts with clarity. You just turned ambition into a structured engineering & business blueprint."
+        "subcopy": "Every great builder starts with clarity. You just joined the platform built to turn your ambition into real proof."
       },
       {
         "eyebrow": "Chapter 02 · Measurable Craft",
-        "heading": "Proof replaces empty guesswork.",
-        "subcopy": "Close each gap step by step with freeCodeCamp modules, curated courses, AI exams, and real Tunisian partner internships."
+        "heading": "From beginner to job-ready.",
+        "subcopy": "Pick your domain, explore an organized A-to-Z roadmap, calibrate your current skills honestly, and grow step by step."
       },
       {
-        "eyebrow": "Chapter 03 · Ready To Launch",
-        "heading": "Your roadmap is live. Lead it forward.",
-        "subcopy": "Track weekly progress, climb past 70% readiness, and unlock direct applications inside your command center."
+        "eyebrow": "Chapter 03 · Ready To Begin",
+        "heading": "Your journey starts right now.",
+        "subcopy": "Step inside to choose your domain, explore your dream role, and unlock tailored formations."
       }
     ]
+  },
+  "internshipsHub": {
+    "eyebrow": "Tunisian Partner Marketplace · Live Offers",
+    "title": "Internships & Direct Applications",
+    "subtitle": "Browse every partner internship for free. Hit 70% readiness on your Dream Job to unlock 1-click applications.",
+    "searchPlaceholder": "Search role title, skill, or city (Tunis, Sfax, Sousse...)",
+    "allModes": "All modes",
+    "paidOnly": "Paid stipends only",
+    "matchLabel": "Match",
+    "minReadiness": "Min readiness: {pct}%",
+    "applyBtn": "1-Click Apply",
+    "appliedTag": "Applied",
+    "applying": "Submitting...",
+    "readinessLocked": "Reach {pct}% readiness to unlock",
+    "upgradeNeeded": "Upgrade required for 1-click apply",
+    "signInPrompt": "Sign in as a student to see match scores & apply",
+    "applicationsHeading": "My Application Pipeline",
+    "noApplications": "No applications submitted yet. Complete quests or exams to pass 70% readiness and apply.",
+    "emptyOffers": "No internship offers match those filters.",
+    "paidLabel": "{amount} TND / mo",
+    "unpaidLabel": "Unpaid / Academic PFE",
+    "durationMonths": "{m} months"
+  },
+  "portfolioHub": {
+    "eyebrow": "Verified Career Credentials · AI + Mentor Proof",
+    "title": "Portfolio & Verified CV",
+    "subtitle": "Collect badges, upload real projects for mentor review, set your public recruiter link, and export a verified PDF CV.",
+    "authRequired": "Sign in to manage your verified portfolio",
+    "signInBtn": "Sign in",
+    "exportCvBtn": "Export Verified CV (PDF)",
+    "exportingCv": "Generating PDF...",
+    "downloadCvReady": "Download Latest CV PDF",
+    "badgesHeading": "Earned Milestones",
+    "noBadges": "Complete a diagnostic, quest, or mentor review to earn your first badge.",
+    "skillsHeading": "Verified & Assessed Skills",
+    "mentorVerified": "Mentor Verified",
+    "aiAssessed": "AI Assessed",
+    "publicSlugHeading": "Shareable Recruiter Link",
+    "publicSlugPlaceholder": "e.g. amira-frontend-tn",
+    "publicToggle": "Make public portfolio visible to partner companies",
+    "saveSlugBtn": "Save Public Link",
+    "submitProjectHeading": "Submit Project for Mentor Verification",
+    "projectTitleLabel": "Project Title",
+    "projectUrlLabel": "GitHub / Live Demo / Drive URL",
+    "projectSkillLabel": "Skill Demonstrated",
+    "projectNotesLabel": "Short explanation (what you built & solved)",
+    "submitProjectBtn": "Send for Mentor Review",
+    "projectsHeading": "Submitted Projects & Feedback",
+    "noProjects": "No project proofs submitted yet.",
+    "xpLabel": "XP Earned",
+    "streakLabel": "Day Streak",
+    "verifiedProjectsLabel": "Verified Projects"
+  },
+  "accountMenu": {
+    "signIn": "Sign in",
+    "signUp": "Sign up",
+    "dashboard": "Dashboard",
+    "portfolio": "Portfolio & CV",
+    "internships": "My Applications",
+    "settings": "Settings",
+    "signOut": "Disconnect",
+    "roles": {
+      "student": "Student",
+      "mentor": "Mentor",
+      "company": "Company",
+      "university_admin": "University",
+      "admin": "Admin"
+    }
   }
 }

@@ -45,11 +45,7 @@ export type OnboardingCopy = {
   resultsXpTemplate: string;
   resultsGapsHeading: string;
   resultsFormationsHeading: string;
-  resultsWatchInline: string;
-  resultsOpenExternal: string;
-  resultsFreeTag: string;
-  resultsPaidTagTemplate: string;
-  enterWelcomeBtn: string;
+  resultsFormationsSubtitle: string;
   goDashboardBtn: string;
   settingsHint: string;
   settingsLink: string;
@@ -105,11 +101,7 @@ export async function getOnboardingCopy(): Promise<OnboardingCopy> {
     resultsXpTemplate: t.raw("resultsXp") as string,
     resultsGapsHeading: t("resultsGapsHeading"),
     resultsFormationsHeading: t("resultsFormationsHeading"),
-    resultsWatchInline: t("resultsWatchInline"),
-    resultsOpenExternal: t("resultsOpenExternal"),
-    resultsFreeTag: t("resultsFreeTag"),
-    resultsPaidTagTemplate: t.raw("resultsPaidTag") as string,
-    enterWelcomeBtn: t("enterWelcomeBtn"),
+    resultsFormationsSubtitle: t("resultsFormationsSubtitle"),
     goDashboardBtn: t("goDashboardBtn"),
     settingsHint: t("settingsHint"),
     settingsLink: t("settingsLink"),

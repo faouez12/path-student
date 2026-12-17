@@ -1,5 +1,8 @@
+import { eq } from "drizzle-orm";
 import { headers } from "next/headers";
 import { getAuth } from "@/server/auth";
+import { getDb } from "@/server/db";
+import { users } from "@/server/db/schema";
 import { ForbiddenError, UnauthorizedError } from "@/server/http/errors";
 
 export type UserRole =
@@ -44,18 +47,32 @@ export async function getOptionalAuth(
     isActive?: boolean;
   };
 
+  // Ensure Redis-cached BetterAuth session still maps to an existing user row
+  const db = getDb();
+  const [liveUser] = await db
+    .select({
+      id: users.id,
+      role: users.role,
+      preferredLocale: users.preferredLocale,
+      isActive: users.isActive,
+    })
+    .from(users)
+    .where(eq(users.id, rawUser.id))
+    .limit(1);
+
+  if (!liveUser) {
+    return null;
+  }
+
   return {
     sessionId: sessionData.session.id,
     user: {
-      id: rawUser.id,
+      id: liveUser.id,
       email: rawUser.email,
       name: rawUser.name,
-      role: (rawUser.role as UserRole) ?? "student",
-      preferredLocale:
-        rawUser.preferredLocale === "ar" || rawUser.preferredLocale === "en"
-          ? rawUser.preferredLocale
-          : "fr",
-      isActive: rawUser.isActive ?? true,
+      role: liveUser.role,
+      preferredLocale: liveUser.preferredLocale,
+      isActive: liveUser.isActive,
     },
   };
 }
