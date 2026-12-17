@@ -10,20 +10,25 @@ import {
   GET as getDiagnostic,
   POST as postDiagnostic,
 } from "@/app/api/student/diagnostic/route";
+import { POST as postCustomGoal } from "@/app/api/student/custom-goal/route";
 import {
   GET as getGoal,
   POST as postGoal,
 } from "@/app/api/student/goal/route";
 import { PATCH as patchOnboarding } from "@/app/api/student/onboarding/route";
 import { closeDb, getDb } from "@/server/db";
-import { subscriptions, users } from "@/server/db/schema";
+import { jobs, subscriptions, users } from "@/server/db/schema";
 import { closeRedis } from "@/server/redis";
 
 describe("Phase B3: Discovery, Onboarding & Goal", () => {
   const createdUserIds: string[] = [];
+  const createdJobIds: string[] = [];
 
   afterAll(async () => {
     const db = getDb();
+    for (const jobId of createdJobIds) {
+      await db.delete(jobs).where(eq(jobs.id, jobId));
+    }
     for (const userId of createdUserIds) {
       await db.delete(users).where(eq(users.id, userId));
     }
@@ -208,5 +213,56 @@ describe("Phase B3: Discovery, Onboarding & Goal", () => {
     expect(diagPostBody.xpAwarded).toBe(50);
     expect(diagPostBody.readiness.readinessPct).toBeGreaterThan(0);
     expect(diagPostBody.roadmapItems.length).toBeGreaterThanOrEqual(1);
+  });
+
+  it("creates a private custom dream job with skills without leaking into public /api/jobs", async () => {
+    const email = `customgoal-${randomUUID().slice(0, 8)}@pathstudent.tn`;
+    const signUpRes = await authPost(
+      new Request("http://localhost:3000/api/auth/sign-up/email", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          email,
+          password: "Password123!",
+          name: "Custom Role Student",
+          role: "student",
+        }),
+      })
+    );
+    expect(signUpRes.status).toBe(200);
+    const signUpBody = (await signUpRes.json()) as { user: { id: string } };
+    createdUserIds.push(signUpBody.user.id);
+    const cookie = (signUpRes.headers.get("set-cookie") ?? "").split(";")[0];
+
+    const customRes = await postCustomGoal(
+      new Request("http://localhost:3000/api/student/custom-goal?locale=en", {
+        method: "POST",
+        headers: { "content-type": "application/json", cookie },
+        body: JSON.stringify({
+          fieldSlug: "it",
+          customTitle: "Spatial Robotics UI Engineer",
+          locale: "en",
+        }),
+      })
+    );
+    expect(customRes.status).toBe(201);
+    const customBody = (await customRes.json()) as {
+      job: { id: string; slug: string; title: string; skills: Array<{ slug: string }> };
+    };
+    createdJobIds.push(customBody.job.id);
+    expect(customBody.job.slug.startsWith("custom-")).toBe(true);
+    expect(customBody.job.skills.length).toBeGreaterThanOrEqual(4);
+
+    // Ensure custom user job is omitted from public catalog listing
+    const publicJobsRes = await getJobs(
+      new Request("http://localhost:3000/api/jobs?locale=en&field=it&q=Spatial")
+    );
+    expect(publicJobsRes.status).toBe(200);
+    const publicJobsBody = (await publicJobsRes.json()) as {
+      jobs: Array<{ slug: string }>;
+    };
+    expect(
+      publicJobsBody.jobs.some((j) => j.slug === customBody.job.slug)
+    ).toBe(false);
   });
 });

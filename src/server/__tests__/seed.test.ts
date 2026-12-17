@@ -26,7 +26,7 @@ describe("BE-106 idempotent database seed", () => {
     expect(secondRun).toEqual({
       fields: 4,
       skills: 24,
-      jobs: 15,
+      jobs: 36,
       courses: 24,
       quests: 3,
       internships: 4,
@@ -44,8 +44,8 @@ describe("BE-106 idempotent database seed", () => {
 
     expect(fieldCount.value).toBe(4);
     expect(skillCount.value).toBe(24);
-    expect(jobCount.value).toBe(15);
-    expect(jobSkillCount.value).toBeGreaterThanOrEqual(110);
+    expect(jobCount.value).toBe(36);
+    expect(jobSkillCount.value).toBeGreaterThanOrEqual(240);
     expect(courseCount.value).toBe(24);
     expect(questCount.value).toBe(3);
     expect(taskCount.value).toBe(15);

@@ -459,6 +459,18 @@
     "backBtn": "Back",
     "nextStepBtn": "Next",
     "saving": "Saving...",
+    "searchJobsPlaceholder": "Search a career role (e.g. DevOps, Product, FP&A, FinTech...)",
+    "dreamJobTagline": "Your Future Dream Job",
+    "dreamJobReplayBtn": "Replay Vision",
+    "customGoalToggleBtn": "Don't see your role? Write your own Dream Job (AI)",
+    "customGoalPlaceholder": "Write your dream job (e.g. Cloud Architect, Sports Economist, AI PM...)",
+    "customGoalGenerateBtn": "Generate AI Blueprint",
+    "customGoalGenerating": "Gemini AI is mapping skills & A-Z roadmap...",
+    "pageLabel": "Page {page} of {total}",
+    "noJobsMatch": "No catalog role matched that search — write your own Dream Job with AI below!",
+    "blueprintTimelineNote": "Real A-to-Z Career Progression · ScrollTrigger Sequence",
+    "quizSelectedHint": "Answer highlighted — double-check and click Next when ready.",
+    "enterWelcomeBtn": "Enter My Career Path",
     "levels": {
       "bac": "Baccalaureate",
       "l1": "Bachelor Year 1 (L1)",
@@ -693,5 +705,27 @@
     "closingCta": "Start 5-Q Demo",
     "closingRight": "CAREER BEGINS WITH ONE FIRST QUEST.",
     "closingDesc": "No payment needed to start. Pick your specialty and benchmark your real readiness score in 3 minutes."
+  },
+  "welcome": {
+    "skipBtn": "Skip to Dashboard",
+    "scrollHint": "Scroll, drag, or click the dots to step through your welcome",
+    "enterBtn": "Open My Tracking Dashboard",
+    "slides": [
+      {
+        "eyebrow": "Chapter 01 · Your Arrival",
+        "heading": "Welcome to your career studio.",
+        "subcopy": "Every great builder starts with clarity. You just turned ambition into a structured engineering & business blueprint."
+      },
+      {
+        "eyebrow": "Chapter 02 · Measurable Craft",
+        "heading": "Proof replaces empty guesswork.",
+        "subcopy": "Close each gap step by step with freeCodeCamp modules, curated courses, AI exams, and real Tunisian partner internships."
+      },
+      {
+        "eyebrow": "Chapter 03 · Ready To Launch",
+        "heading": "Your roadmap is live. Lead it forward.",
+        "subcopy": "Track weekly progress, climb past 70% readiness, and unlock direct applications inside your command center."
+      }
+    ]
   }
 }

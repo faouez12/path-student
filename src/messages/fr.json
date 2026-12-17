@@ -459,6 +459,18 @@
     "backBtn": "Retour",
     "nextStepBtn": "Suivant",
     "saving": "Enregistrement...",
+    "searchJobsPlaceholder": "Rechercher un métier (ex: DevOps, Product, Contrôleur, FinTech...)",
+    "dreamJobTagline": "Votre Métier de Rêve",
+    "dreamJobReplayBtn": "Rejouer le titre",
+    "customGoalToggleBtn": "Vous ne trouvez pas le poste idéal ? Écrivez votre métier de rêve (IA)",
+    "customGoalPlaceholder": "Écrivez votre métier cible (ex: Architecte Cloud, Manager e-Sport, IA PM...)",
+    "customGoalGenerateBtn": "Générer ma feuille de route IA",
+    "customGoalGenerating": "Gemini structure vos compétences & étapes A-Z...",
+    "pageLabel": "Page {page} sur {total}",
+    "noJobsMatch": "Aucun métier du catalogue ne correspond — créez le vôtre avec l'IA ci-dessous !",
+    "blueprintTimelineNote": "Parcours réel de A à Z · Animation ScrollTrigger",
+    "quizSelectedHint": "Choix enregistré — vérifiez puis cliquez sur Suivant quand vous êtes prêt.",
+    "enterWelcomeBtn": "Entrer dans mon parcours",
     "levels": {
       "bac": "Baccalauréat",
       "l1": "Licence 1 (L1)",
@@ -693,5 +705,27 @@
     "closingCta": "Démarrer la quête démo",
     "closingRight": "PARCOURS COMMENCE PAR UN PREMIER TEST.",
     "closingDesc": "Aucun paiement requis pour commencer. Choisissez votre filière et mesurez votre niveau réel en 3 minutes."
+  },
+  "welcome": {
+    "skipBtn": "Passer au tableau de bord",
+    "scrollHint": "Faites défiler, glissez ou cliquez sur les points pour continuer",
+    "enterBtn": "Ouvrir mon tableau de bord",
+    "slides": [
+      {
+        "eyebrow": "Chapitre 01 · Bienvenue",
+        "heading": "Bienvenue dans votre atelier carrière.",
+        "subcopy": "Tout grand parcours commence par la clarté. Vous venez de transformer votre ambition en plan concret."
+      },
+      {
+        "eyebrow": "Chapitre 02 · Preuve Concrète",
+        "heading": "La pratique remplace le hasard.",
+        "subcopy": "Comblez chaque écart pas à pas grâce aux cours freeCodeCamp, formations partenaires, examens IA et stages en Tunisie."
+      },
+      {
+        "eyebrow": "Chapitre 03 · Prêt au Décollage",
+        "heading": "Votre feuille de route est prête.",
+        "subcopy": "Suivez vos progrès hebdomadaires, dépassez 70 % de préparation et postulez en un clic depuis votre espace."
+      }
+    ]
   }
 }

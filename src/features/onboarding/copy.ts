@@ -16,15 +16,26 @@ export type OnboardingCopy = {
   jobStepTitle: string;
   jobStepSubtitle: string;
   jobSelectBtn: string;
+  searchJobsPlaceholder: string;
+  dreamJobTagline: string;
+  dreamJobReplayBtn: string;
+  customGoalToggleBtn: string;
+  customGoalPlaceholder: string;
+  customGoalGenerateBtn: string;
+  customGoalGenerating: string;
+  pageLabelTemplate: string;
+  noJobsMatch: string;
   blueprintTitle: string;
   blueprintSkillsHeading: string;
   blueprintPathHeading: string;
+  blueprintTimelineNote: string;
   blueprintTargetLevelTemplate: string;
   blueprintCoreTag: string;
   beginTestBtn: string;
   loadingTest: string;
   quizTitle: string;
   quizSubtitle: string;
+  quizSelectedHint: string;
   quizGeminiBadge: string;
   quizFallbackBadge: string;
   quizProgressTemplate: string;
@@ -38,6 +49,7 @@ export type OnboardingCopy = {
   resultsOpenExternal: string;
   resultsFreeTag: string;
   resultsPaidTagTemplate: string;
+  enterWelcomeBtn: string;
   goDashboardBtn: string;
   settingsHint: string;
   settingsLink: string;
@@ -64,15 +76,26 @@ export async function getOnboardingCopy(): Promise<OnboardingCopy> {
     jobStepTitle: t("jobStepTitle"),
     jobStepSubtitle: t("jobStepSubtitle"),
     jobSelectBtn: t("jobSelectBtn"),
+    searchJobsPlaceholder: t("searchJobsPlaceholder"),
+    dreamJobTagline: t("dreamJobTagline"),
+    dreamJobReplayBtn: t("dreamJobReplayBtn"),
+    customGoalToggleBtn: t("customGoalToggleBtn"),
+    customGoalPlaceholder: t("customGoalPlaceholder"),
+    customGoalGenerateBtn: t("customGoalGenerateBtn"),
+    customGoalGenerating: t("customGoalGenerating"),
+    pageLabelTemplate: t.raw("pageLabel") as string,
+    noJobsMatch: t("noJobsMatch"),
     blueprintTitle: t("blueprintTitle"),
     blueprintSkillsHeading: t("blueprintSkillsHeading"),
     blueprintPathHeading: t("blueprintPathHeading"),
+    blueprintTimelineNote: t("blueprintTimelineNote"),
     blueprintTargetLevelTemplate: t.raw("blueprintTargetLevel") as string,
     blueprintCoreTag: t("blueprintCoreTag"),
     beginTestBtn: t("beginTestBtn"),
     loadingTest: t("loadingTest"),
     quizTitle: t("quizTitle"),
     quizSubtitle: t("quizSubtitle"),
+    quizSelectedHint: t("quizSelectedHint"),
     quizGeminiBadge: t("quizGeminiBadge"),
     quizFallbackBadge: t("quizFallbackBadge"),
     quizProgressTemplate: t.raw("quizProgress") as string,
@@ -86,6 +109,7 @@ export async function getOnboardingCopy(): Promise<OnboardingCopy> {
     resultsOpenExternal: t("resultsOpenExternal"),
     resultsFreeTag: t("resultsFreeTag"),
     resultsPaidTagTemplate: t.raw("resultsPaidTag") as string,
+    enterWelcomeBtn: t("enterWelcomeBtn"),
     goDashboardBtn: t("goDashboardBtn"),
     settingsHint: t("settingsHint"),
     settingsLink: t("settingsLink"),

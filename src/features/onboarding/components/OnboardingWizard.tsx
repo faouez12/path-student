@@ -1,31 +1,41 @@
 "use client";
 
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { SplitText } from "gsap/SplitText";
 import {
   ArrowLeft,
   ArrowRight,
   BookOpen,
   Briefcase,
   CheckCircle2,
-  Compass,
   ExternalLink,
   HelpCircle,
   Lock,
   Play,
+  RotateCcw,
+  Search,
   Sparkles,
   TrendingUp,
+  Wand2,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { DiagnosticQuestion } from "@/app/api/student/diagnostic/route";
-import {
-  buildStreamingEmbedUrl,
-  getRoadmapCatalogEntry,
-} from "@/features/landing/it-roadmaps-data";
-import { Link, useRouter } from "@/i18n/navigation";
+import { buildStreamingEmbedUrl } from "@/features/landing/it-roadmaps-data";
+import { Link } from "@/i18n/navigation";
 import { apiFetch } from "@/lib/api";
 import { useSession } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
 import type { SupportedLocale } from "@/server/i18n/locale";
 import type { OnboardingCopy } from "../copy";
+import { buildJobBlueprintStages } from "../roadmap-blueprints";
+import { DomainMetallicCards } from "./DomainMetallicCards";
+
+if (typeof window !== "undefined") {
+  gsap.registerPlugin(ScrollTrigger, SplitText);
+}
+
+const JOBS_PER_PAGE = 6;
 
 type FieldSummary = {
   id: string;
@@ -56,6 +66,7 @@ type JobDetail = {
   salaryMinTnd: number;
   salaryMaxTnd: number;
   demandScore: number;
+  isCustom?: boolean;
   skills: Array<{
     id: string;
     slug: string;
@@ -98,12 +109,126 @@ type DiagnosticResult = {
 };
 
 /**
+ * Job card with scoped desktop GSAP quickTo 3D pointer tilt.
+ */
+function TiltJobCard({
+  job,
+  busy,
+  selectLabel,
+  savingLabel,
+  onSelect,
+}: {
+  job: DomainJob;
+  busy: boolean;
+  selectLabel: string;
+  savingLabel: string;
+  onSelect: (slug: string) => void;
+}) {
+  const outerRef = useRef<HTMLDivElement>(null);
+  const innerRef = useRef<HTMLDivElement>(null);
+  const quickRef = useRef<{
+    rx: gsap.QuickToFunc;
+    ry: gsap.QuickToFunc;
+    ix: gsap.QuickToFunc;
+    iy: gsap.QuickToFunc;
+  } | null>(null);
+
+  useEffect(() => {
+    const outer = outerRef.current;
+    const inner = innerRef.current;
+    if (!outer || !inner) return;
+    if (
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+      !window.matchMedia("(hover: hover) and (pointer: fine)").matches
+    ) {
+      return;
+    }
+
+    const ctx = gsap.context(() => {
+      gsap.set(outer, { transformPerspective: 650, transformStyle: "preserve-3d" });
+      quickRef.current = {
+        rx: gsap.quickTo(outer, "rotationX", { ease: "power3", duration: 0.35 }),
+        ry: gsap.quickTo(outer, "rotationY", { ease: "power3", duration: 0.35 }),
+        ix: gsap.quickTo(inner, "x", { ease: "power3", duration: 0.35 }),
+        iy: gsap.quickTo(inner, "y", { ease: "power3", duration: 0.35 }),
+      };
+    }, outerRef);
+
+    return () => {
+      quickRef.current = null;
+      ctx.revert();
+    };
+  }, []);
+
+  function handlePointerMove(e: React.PointerEvent<HTMLDivElement>) {
+    const el = outerRef.current;
+    const q = quickRef.current;
+    if (!el || !q) return;
+    const rect = el.getBoundingClientRect();
+    const px = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+    const py = Math.min(1, Math.max(0, (e.clientY - rect.top) / rect.height));
+    q.rx(gsap.utils.interpolate(8, -8, py));
+    q.ry(gsap.utils.interpolate(-8, 8, px));
+    q.ix(gsap.utils.interpolate(-8, 8, px));
+    q.iy(gsap.utils.interpolate(-8, 8, py));
+  }
+
+  function handlePointerLeave() {
+    const q = quickRef.current;
+    if (!q) return;
+    q.rx(0);
+    q.ry(0);
+    q.ix(0);
+    q.iy(0);
+  }
+
+  return (
+    <div
+      ref={outerRef}
+      onPointerMove={handlePointerMove}
+      onPointerLeave={handlePointerLeave}
+      className="h-full"
+    >
+      <article className="flex h-full flex-col justify-between border border-[#141210]/15 bg-[#FCF9F0] p-5 transition-colors hover:border-[#141210] hover:bg-white">
+        <div ref={innerRef}>
+          <div className="flex items-center justify-between text-xs font-mono">
+            <span className="font-bold text-[#957D83]">
+              {job.salaryMinTnd}–{job.salaryMaxTnd} TND
+            </span>
+            <span className="inline-flex items-center gap-1 text-[#141210]/75">
+              <TrendingUp className="h-3.5 w-3.5" aria-hidden="true" />
+              {job.demandScore}%
+            </span>
+          </div>
+          <h3 className="mt-3 font-[family-name:var(--font-display)] text-2xl font-bold uppercase leading-tight text-[#141210]">
+            {job.title}
+          </h3>
+          <p className="mt-2 text-xs leading-relaxed text-[#141210]/75">
+            {job.summary}
+          </p>
+        </div>
+
+        <button
+          type="button"
+          disabled={busy}
+          onClick={() => onSelect(job.slug)}
+          className="mt-5 inline-flex min-h-10 w-full cursor-pointer items-center justify-center gap-2 bg-[#141210] px-4 text-xs font-bold uppercase tracking-wider text-[#F6F2E5] transition-colors hover:bg-[#957D83] disabled:opacity-60"
+        >
+          <Briefcase className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>{busy ? savingLabel : selectLabel}</span>
+        </button>
+      </article>
+    </div>
+  );
+}
+
+/**
  * 5-Screen Skørd Student Journey:
- * 1) Pick 1 of 3 Domains (IT, Management, Economics)
- * 2) Pick 1 Dream Job inside that domain (more added anytime in Settings)
- * 3) View Dynamic Job Skills & Visual Path + "Begin Assessment Test"
- * 4) Dynamic Gemini Level-Calibration Quiz (with mandatory "I don't know")
- * 5) Readiness %, Ranked Gaps & Proposed freeCodeCamp / Partner Formations
+ * 1) Metallic Foil Domain Cards (Uiverse rare-fox-73 adapted)
+ * 2) Paginated 6-per-page Job Grid + Search + SplitText "Dream Job" + Custom Gemini Goal Generator
+ * 3) Curated Real A-to-Z Job Roadmap + GSAP ScrollTrigger + "Begin Assessment Test"
+ * 4) Diagnostic Calibration Quiz (explicit selection review + mandatory Next -> button)
+ * 5) Readiness %, Ranked Gaps & Proposed freeCodeCamp / Partner Formations -> /welcome
  */
 export function OnboardingWizard({
   locale,
@@ -112,7 +237,7 @@ export function OnboardingWizard({
   locale: SupportedLocale;
   copy: OnboardingCopy;
 }) {
-  const router = useRouter();
+  const isRtl = locale === "ar";
   const { data: session, isPending } = useSession();
 
   const [step, setStep] = useState<1 | 2 | 3 | 4 | 5>(1);
@@ -120,8 +245,13 @@ export function OnboardingWizard({
   const [selectedField, setSelectedField] = useState<FieldSummary | null>(null);
 
   const [domainJobs, setDomainJobs] = useState<DomainJob[]>([]);
-  const [selectedJobDetail, setSelectedJobDetail] = useState<JobDetail | null>(null);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [jobPage, setJobPage] = useState(1);
+  const [customOpen, setCustomOpen] = useState(false);
+  const [customTitle, setCustomTitle] = useState("");
+  const [customBusy, setCustomBusy] = useState(false);
 
+  const [selectedJobDetail, setSelectedJobDetail] = useState<JobDetail | null>(null);
   const [poweredBy, setPoweredBy] = useState<string>("structured_fallback");
   const [questions, setQuestions] = useState<DiagnosticQuestion[]>([]);
   const [qIndex, setQIndex] = useState(0);
@@ -135,6 +265,9 @@ export function OnboardingWizard({
   const [busy, setBusy] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
+  const dreamHeadlineRef = useRef<HTMLHeadingElement>(null);
+  const roadmapSectionRef = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
     let cancelled = false;
     apiFetch<{ fields: FieldSummary[] }>(`/api/fields?locale=${locale}`)
@@ -146,6 +279,127 @@ export function OnboardingWizard({
       cancelled = true;
     };
   }, [locale]);
+
+  const playDreamHeadline = useCallback(() => {
+    const el = dreamHeadlineRef.current;
+    if (!el) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      el.style.opacity = "1";
+      return;
+    }
+
+    const split = SplitText.create(el, {
+      type: locale === "ar" ? "words" : "chars, words",
+      charsClass: "skord-split-char",
+    });
+    const targets = locale === "ar" ? split.words : split.chars;
+    gsap.set(el, { opacity: 1 });
+    gsap.from(targets, {
+      duration: 0.75,
+      opacity: 0,
+      scale: 0.65,
+      y: 36,
+      rotationX: locale === "ar" ? 0 : 120,
+      transformOrigin: "0% 50% -30",
+      ease: "back.out(1.4)",
+      stagger: 0.035,
+      onComplete: () => {
+        split.revert();
+        el.removeAttribute("aria-hidden");
+      },
+    });
+  }, [locale]);
+
+  useEffect(() => {
+    if (step !== 2) return;
+    let active = true;
+    const run = async () => {
+      if (document.fonts?.ready) {
+        await document.fonts.ready;
+      }
+      if (active) playDreamHeadline();
+    };
+    void run();
+    return () => {
+      active = false;
+    };
+  }, [step, playDreamHeadline]);
+
+  const blueprintStages = useMemo(() => {
+    if (!selectedJobDetail || !selectedField) return [];
+    return buildJobBlueprintStages({
+      jobSlug: selectedJobDetail.slug,
+      fieldSlug: selectedField.slug,
+      jobTitle: selectedJobDetail.title,
+      dailyTasks: selectedJobDetail.dailyTasks,
+      skillNames: selectedJobDetail.skills.map((s) => s.name),
+      locale,
+    });
+  }, [selectedJobDetail, selectedField, locale]);
+
+  useEffect(() => {
+    if (step !== 3 || !roadmapSectionRef.current) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const ctx = gsap.context(() => {
+      const nodes = gsap.utils.toArray<HTMLElement>(".roadmap-stage-node");
+      nodes.forEach((node, idx) => {
+        gsap.from(node, {
+          opacity: 0,
+          x: isRtl ? -26 : 26,
+          duration: 0.55,
+          delay: Math.min(idx * 0.08, 0.25),
+          ease: "power2.out",
+          scrollTrigger: {
+            trigger: node,
+            start: "top 88%",
+            once: true,
+          },
+        });
+      });
+
+      const spine = roadmapSectionRef.current?.querySelector(".roadmap-spine-line");
+      if (spine) {
+        gsap.fromTo(
+          spine,
+          { scaleY: 0, transformOrigin: "top center" },
+          {
+            scaleY: 1,
+            duration: 0.9,
+            ease: "power2.out",
+            scrollTrigger: {
+              trigger: roadmapSectionRef.current,
+              start: "top 82%",
+              once: true,
+            },
+          }
+        );
+      }
+    }, roadmapSectionRef);
+
+    return () => ctx.revert();
+  }, [step, blueprintStages.length, isRtl]);
+
+  const filteredJobs = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return domainJobs;
+    return domainJobs.filter(
+      (job) =>
+        job.title.toLowerCase().includes(q) ||
+        job.summary.toLowerCase().includes(q)
+    );
+  }, [domainJobs, searchQuery]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredJobs.length / JOBS_PER_PAGE));
+  const safePage = Math.min(jobPage, totalPages);
+  const pageJobs = useMemo(
+    () =>
+      filteredJobs.slice(
+        (safePage - 1) * JOBS_PER_PAGE,
+        safePage * JOBS_PER_PAGE
+      ),
+    [filteredJobs, safePage]
+  );
 
   if (!isPending && !session?.user) {
     return (
@@ -179,6 +433,9 @@ export function OnboardingWizard({
     setErrorMsg(null);
     setBusy(true);
     setSelectedField(field);
+    setSearchQuery("");
+    setJobPage(1);
+    setCustomOpen(false);
     try {
       await apiFetch(`/api/student/onboarding?locale=${locale}`, {
         method: "PATCH",
@@ -199,14 +456,10 @@ export function OnboardingWizard({
     }
   }
 
-  async function handleChooseJob(jobSlug: string) {
+  async function handlePreviewJob(jobSlug: string) {
     setErrorMsg(null);
     setBusy(true);
     try {
-      await apiFetch(`/api/student/goal?locale=${locale}`, {
-        method: "POST",
-        body: JSON.stringify({ jobSlug }),
-      });
       const detailRes = await apiFetch<{ job: JobDetail }>(
         `/api/jobs/${jobSlug}?locale=${locale}`
       );
@@ -214,10 +467,40 @@ export function OnboardingWizard({
       setStep(3);
     } catch (err) {
       setErrorMsg(
-        err instanceof Error ? err.message : "Could not select target role."
+        err instanceof Error ? err.message : "Could not load role blueprint."
       );
     } finally {
       setBusy(false);
+    }
+  }
+
+  async function handleGenerateCustomGoal(e: React.FormEvent) {
+    e.preventDefault();
+    if (!selectedField || customTitle.trim().length < 3) return;
+    setErrorMsg(null);
+    setCustomBusy(true);
+    try {
+      const res = await apiFetch<{ job: JobDetail }>(
+        `/api/student/custom-goal?locale=${locale}`,
+        {
+          method: "POST",
+          body: JSON.stringify({
+            fieldSlug: selectedField.slug,
+            customTitle: customTitle.trim(),
+            locale,
+          }),
+        }
+      );
+      setSelectedJobDetail({ ...res.job, isCustom: true });
+      setCustomTitle("");
+      setCustomOpen(false);
+      setStep(3);
+    } catch (err) {
+      setErrorMsg(
+        err instanceof Error ? err.message : "Could not generate custom dream job."
+      );
+    } finally {
+      setCustomBusy(false);
     }
   }
 
@@ -226,10 +509,18 @@ export function OnboardingWizard({
     setErrorMsg(null);
     setBusy(true);
     try {
+      if (!selectedJobDetail.isCustom) {
+        await apiFetch(`/api/student/goal?locale=${locale}`, {
+          method: "POST",
+          body: JSON.stringify({ jobSlug: selectedJobDetail.slug }),
+        });
+      }
       const res = await apiFetch<{
         poweredBy: string;
         questions: DiagnosticQuestion[];
-      }>(`/api/student/diagnostic?jobSlug=${selectedJobDetail.slug}&locale=${locale}`);
+      }>(
+        `/api/student/diagnostic?jobSlug=${selectedJobDetail.slug}&locale=${locale}`
+      );
       setPoweredBy(res.poweredBy);
       setQuestions(res.questions);
       setQIndex(0);
@@ -274,16 +565,15 @@ export function OnboardingWizard({
     }
   }
 
-  const matchedItRoadmap = selectedJobDetail
-    ? getRoadmapCatalogEntry(selectedJobDetail.slug)
-    : undefined;
   const currentQ = questions[qIndex];
   const allAnswered =
     questions.length > 0 &&
     questions.every((q) => answers[q.skillSlug] !== undefined);
+  const currentAnswered =
+    currentQ !== undefined && answers[currentQ.skillSlug] !== undefined;
 
   return (
-    <div className="mx-auto max-w-5xl space-y-8">
+    <div className="mx-auto max-w-6xl space-y-8">
       {/* Header & 5-Step Progress Rail */}
       <header className="border-b border-[#141210]/15 pb-6">
         <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#957D83]">
@@ -327,7 +617,7 @@ export function OnboardingWizard({
         </div>
       )}
 
-      {/* SCREEN 1: 3 DOMAIN CARDS (IT, MANAGEMENT, ECONOMICS) */}
+      {/* SCREEN 1: 3 METALLIC DOMAIN CARDS (IT, MANAGEMENT, ECONOMICS) */}
       {step === 1 && (
         <section className="space-y-6">
           <div>
@@ -337,116 +627,181 @@ export function OnboardingWizard({
             <p className="mt-1 text-sm text-[#141210]/70">{copy.domainSubtitle}</p>
           </div>
 
-          <div className="grid gap-5 md:grid-cols-3">
-            {fieldsList.map((field, idx) => (
-              <button
-                key={field.slug}
-                type="button"
-                disabled={busy}
-                onClick={() => handleChooseDomain(field)}
-                className="group flex cursor-pointer flex-col justify-between border border-[#141210]/20 bg-[#FCF9F0] p-6 text-start transition-colors hover:border-[#141210] hover:bg-white disabled:opacity-60"
-              >
-                <div>
-                  <div className="flex items-center justify-between">
-                    <span className="font-mono text-xs font-bold uppercase text-[#957D83]">
-                      0{idx + 1} / {field.slug}
-                    </span>
-                    <Compass className="h-4 w-4 text-[#957D83]" aria-hidden="true" />
-                  </div>
-                  <h3 className="mt-4 font-[family-name:var(--font-display)] text-3xl font-bold uppercase tracking-[-0.01em] text-[#141210]">
-                    {field.name}
-                  </h3>
-                  <p className="mt-2 text-xs leading-relaxed text-[#141210]/75 sm:text-sm">
-                    {field.description}
-                  </p>
-                </div>
-
-                <div className="mt-6 flex items-center justify-between border-t border-[#141210]/15 pt-4 text-xs font-bold uppercase tracking-wider text-[#141210]">
-                  <span>
-                    {copy.domainJobsCountTemplate.replace(
-                      "{count}",
-                      String(field.jobCount)
-                    )}
-                  </span>
-                  <span className="inline-flex items-center gap-1 group-hover:text-[#957D83]">
-                    {copy.domainChooseBtn}
-                    <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
-                  </span>
-                </div>
-              </button>
-            ))}
-          </div>
+          <DomainMetallicCards
+            fields={fieldsList}
+            jobsCountTemplate={copy.domainJobsCountTemplate}
+            chooseLabel={copy.domainChooseBtn}
+            isRtl={isRtl}
+            disabled={busy}
+            selectedSlug={selectedField?.slug}
+            onSelect={handleChooseDomain}
+          />
         </section>
       )}
 
-      {/* SCREEN 2: JOBS INSIDE CHOSEN DOMAIN */}
+      {/* SCREEN 2: PAGINATED 6-CARD ROLE GRID + SEARCH + SPLITTEXT + CUSTOM DREAM JOB */}
       {step === 2 && (
         <section className="space-y-6">
-          <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#141210]/15 pb-5">
             <div>
               <span className="font-mono text-xs font-bold uppercase text-[#957D83]">
                 {selectedField?.name}
               </span>
-              <h2 className="mt-1 font-[family-name:var(--font-display)] text-3xl font-bold uppercase text-[#141210]">
-                {copy.jobStepTitle}
+              <h2
+                ref={dreamHeadlineRef}
+                className="mt-1 font-[family-name:var(--font-display)] text-4xl font-bold uppercase tracking-[-0.02em] text-[#141210] sm:text-5xl"
+              >
+                {copy.dreamJobTagline}
               </h2>
-              <p className="mt-1 text-sm text-[#141210]/70">
-                {copy.jobStepSubtitle}
+              <p className="mt-1.5 text-sm text-[#141210]/75">
+                {copy.jobStepTitle} — {copy.jobStepSubtitle}
               </p>
             </div>
 
-            <button
-              type="button"
-              onClick={() => setStep(1)}
-              className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 border border-[#141210]/25 bg-white px-4 text-xs font-bold uppercase tracking-wider text-[#141210]"
-            >
-              <ArrowLeft className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
-              <span>{copy.backBtn}</span>
-            </button>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={playDreamHeadline}
+                className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 border border-[#957D83]/45 bg-[#FCF9F0] px-3.5 text-xs font-bold uppercase tracking-wider text-[#957D83] hover:bg-[#957D83] hover:text-[#F6F2E5]"
+              >
+                <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{copy.dreamJobReplayBtn}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setStep(1)}
+                className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 border border-[#141210]/25 bg-white px-4 text-xs font-bold uppercase tracking-wider text-[#141210]"
+              >
+                <ArrowLeft className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
+                <span>{copy.backBtn}</span>
+              </button>
+            </div>
           </div>
 
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {domainJobs.map((job) => (
-              <article
-                key={job.slug}
-                className="flex flex-col justify-between border border-[#141210]/15 bg-[#FCF9F0] p-5 transition-colors hover:border-[#141210]"
-              >
-                <div>
-                  <div className="flex items-center justify-between text-xs font-mono">
-                    <span className="font-bold text-[#957D83]">
-                      {job.salaryMinTnd}–{job.salaryMaxTnd} TND
-                    </span>
-                    <span className="inline-flex items-center gap-1 text-[#141210]/75">
-                      <TrendingUp className="h-3.5 w-3.5" aria-hidden="true" />
-                      {job.demandScore}%
-                    </span>
-                  </div>
-                  <h3 className="mt-3 font-[family-name:var(--font-display)] text-2xl font-bold uppercase text-[#141210]">
-                    {job.title}
-                  </h3>
-                  <p className="mt-2 text-xs leading-relaxed text-[#141210]/75">
-                    {job.summary}
-                  </p>
-                </div>
+          {/* Search & Page Indicator Bar */}
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <label className="relative flex-1 min-w-[240px]">
+              <Search
+                className="pointer-events-none absolute top-1/2 h-4 w-4 -translate-y-1/2 text-[#141210]/45 start-3.5"
+                aria-hidden="true"
+              />
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(e) => {
+                  setSearchQuery(e.target.value);
+                  setJobPage(1);
+                }}
+                placeholder={copy.searchJobsPlaceholder}
+                className="h-11 w-full border border-[#141210]/25 bg-white pe-4 ps-10 text-sm text-[#141210] placeholder:text-[#141210]/45 focus:border-[#141210] focus:outline-none"
+              />
+            </label>
 
+            <span className="font-mono text-xs font-bold uppercase text-[#141210]/65">
+              {copy.pageLabelTemplate
+                .replace("{page}", String(safePage))
+                .replace("{total}", String(totalPages))}
+            </span>
+          </div>
+
+          {/* 6 Cards Per Page Grid */}
+          {pageJobs.length === 0 ? (
+            <div className="border border-dashed border-[#957D83] bg-[#FCF9F0] p-6 text-center text-sm text-[#141210]/75">
+              {copy.noJobsMatch}
+            </div>
+          ) : (
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+              {pageJobs.map((job) => (
+                <TiltJobCard
+                  key={job.slug}
+                  job={job}
+                  busy={busy}
+                  selectLabel={copy.jobSelectBtn}
+                  savingLabel={copy.saving}
+                  onSelect={handlePreviewJob}
+                />
+              ))}
+            </div>
+          )}
+
+          {/* Numbered Pagination */}
+          {totalPages > 1 && (
+            <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
+              {Array.from({ length: totalPages }, (_, i) => i + 1).map((pageNum) => (
+                <button
+                  key={pageNum}
+                  type="button"
+                  onClick={() => setJobPage(pageNum)}
+                  className={cn(
+                    "h-9 min-w-9 cursor-pointer border px-3 font-mono text-xs font-bold transition-colors",
+                    pageNum === safePage
+                      ? "border-[#141210] bg-[#141210] text-[#F6F2E5]"
+                      : "border-[#141210]/25 bg-[#FCF9F0] text-[#141210] hover:border-[#141210]"
+                  )}
+                >
+                  {pageNum}
+                </button>
+              ))}
+            </div>
+          )}
+
+          {/* Write Your Own Dream Job (Gemini AI) */}
+          <div className="border border-[#141210]/20 bg-[#FCF9F0] p-5">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <span className="flex h-9 w-9 items-center justify-center bg-[#957D83] text-[#F6F2E5]">
+                  <Wand2 className="h-4 w-4" aria-hidden="true" />
+                </span>
+                <p className="font-bold text-sm text-[#141210]">
+                  {copy.customGoalToggleBtn}
+                </p>
+              </div>
+              {!customOpen && (
                 <button
                   type="button"
-                  disabled={busy}
-                  onClick={() => handleChooseJob(job.slug)}
-                  className="mt-5 inline-flex min-h-10 w-full cursor-pointer items-center justify-center gap-2 bg-[#141210] px-4 text-xs font-bold uppercase tracking-wider text-[#F6F2E5] hover:bg-[#957D83] disabled:opacity-60"
+                  onClick={() => setCustomOpen(true)}
+                  className="min-h-9 cursor-pointer border border-[#141210] bg-white px-4 text-xs font-bold uppercase tracking-wider text-[#141210] hover:bg-[#141210] hover:text-[#F6F2E5]"
                 >
-                  <Briefcase className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>{busy ? copy.saving : copy.jobSelectBtn}</span>
+                  {copy.customGoalGenerateBtn}
                 </button>
-              </article>
-            ))}
+              )}
+            </div>
+
+            {customOpen && (
+              <form
+                onSubmit={handleGenerateCustomGoal}
+                className="mt-4 flex flex-col gap-3 sm:flex-row"
+              >
+                <input
+                  type="text"
+                  required
+                  minLength={3}
+                  value={customTitle}
+                  onChange={(e) => setCustomTitle(e.target.value)}
+                  placeholder={copy.customGoalPlaceholder}
+                  className="h-11 flex-1 border border-[#141210]/25 bg-white px-3.5 text-sm text-[#141210] focus:border-[#141210] focus:outline-none"
+                />
+                <button
+                  type="submit"
+                  disabled={customBusy || customTitle.trim().length < 3}
+                  className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 bg-[#141210] px-5 text-xs font-bold uppercase tracking-wider text-[#F6F2E5] hover:bg-[#957D83] disabled:opacity-55"
+                >
+                  <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>
+                    {customBusy
+                      ? copy.customGoalGenerating
+                      : copy.customGoalGenerateBtn}
+                  </span>
+                </button>
+              </form>
+            )}
           </div>
         </section>
       )}
 
-      {/* SCREEN 3: DYNAMIC JOB ROADMAP + REQUIRED SKILLS + "BEGIN TEST" */}
+      {/* SCREEN 3: CURATED REAL A-TO-Z JOB ROADMAP (SCROLLTRIGGER) + SKILLS */}
       {step === 3 && selectedJobDetail && (
-        <section className="space-y-8">
+        <section ref={roadmapSectionRef} className="space-y-8">
           <div className="bg-[#957D83] p-6 text-[#F6F2E5] sm:p-8">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <span className="font-mono text-xs font-bold uppercase tracking-wider text-[#F6F2E5]/85">
@@ -501,50 +856,66 @@ export function OnboardingWizard({
               </ul>
             </div>
 
-            {/* Dynamic Visual Path Changing Per Job */}
+            {/* Real A-to-Z Roadmap Tree with ScrollTrigger Spine */}
             <div className="border border-[#141210]/15 bg-white p-6 lg:col-span-7">
-              <h3 className="font-[family-name:var(--font-display)] text-2xl font-bold uppercase text-[#141210]">
-                {copy.blueprintPathHeading}
-              </h3>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="font-[family-name:var(--font-display)] text-2xl font-bold uppercase text-[#141210]">
+                  {copy.blueprintPathHeading}
+                </h3>
+                <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#957D83]">
+                  {copy.blueprintTimelineNote}
+                </span>
+              </div>
 
-              <div className="mt-5 space-y-4">
-                {matchedItRoadmap
-                  ? matchedItRoadmap.stages.slice(0, 4).map((stage, idx) => (
-                      <div
-                        key={stage.id}
-                        className="flex items-start gap-4 border border-[#141210]/15 bg-[#FCF9F0] p-4"
-                      >
-                        <span className="flex h-8 w-8 shrink-0 items-center justify-center bg-[#141210] font-mono text-xs font-bold text-[#F6F2E5]">
-                          0{idx + 1}
-                        </span>
-                        <div>
-                          <h4 className="font-bold text-[#141210] text-sm">
-                            {stage.coreTitle[locale] ?? stage.coreTitle.en}
-                          </h4>
-                          <p className="mt-1 text-xs text-[#141210]/70">
-                            {stage.coreSummary[locale] ?? stage.coreSummary.en}
-                          </p>
-                        </div>
+              <div className="relative mt-6 space-y-5 ps-6">
+                <div
+                  aria-hidden="true"
+                  className="roadmap-spine-line absolute bottom-4 top-2 w-0.5 bg-[#957D83]/60 start-2"
+                />
+
+                {blueprintStages.map((stage) => (
+                  <div
+                    key={stage.id}
+                    className="roadmap-stage-node relative border border-[#141210]/15 bg-[#FCF9F0] p-4"
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="absolute top-5 flex h-5 w-5 items-center justify-center bg-[#141210] font-mono text-[10px] font-bold text-[#F6F2E5] -start-[26px]"
+                    >
+                      {stage.stepNumber}
+                    </span>
+
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <h4 className="font-bold text-sm text-[#141210]">
+                        {stage.title}
+                      </h4>
+                      <span className="border border-[#957D83]/45 bg-white px-2 py-0.5 font-mono text-[10px] font-bold text-[#957D83]">
+                        {stage.formationBadge}
+                      </span>
+                    </div>
+
+                    <p className="mt-1.5 text-xs leading-relaxed text-[#141210]/75">
+                      {stage.summary}
+                    </p>
+
+                    {stage.subtopics.length > 0 && (
+                      <div className="mt-3 flex flex-wrap gap-1.5">
+                        {stage.subtopics.map((topic) => (
+                          <span
+                            key={topic}
+                            className="border border-[#141210]/15 bg-white px-2 py-0.5 text-[11px] font-medium text-[#141210]/80"
+                          >
+                            {topic}
+                          </span>
+                        ))}
                       </div>
-                    ))
-                  : selectedJobDetail.skills.slice(0, 5).map((skill, idx) => (
-                      <div
-                        key={skill.id}
-                        className="flex items-start gap-4 border border-[#141210]/15 bg-[#FCF9F0] p-4"
-                      >
-                        <span className="flex h-8 w-8 shrink-0 items-center justify-center bg-[#141210] font-mono text-xs font-bold text-[#F6F2E5]">
-                          0{idx + 1}
-                        </span>
-                        <div>
-                          <h4 className="font-bold text-[#141210] text-sm">
-                            {skill.name}
-                          </h4>
-                          <p className="mt-1 text-xs text-[#141210]/70">
-                            {skill.description}
-                          </p>
-                        </div>
-                      </div>
-                    ))}
+                    )}
+
+                    <p className="mt-2.5 border-t border-[#141210]/10 pt-2 text-[11px] font-semibold text-[#141210]">
+                      → {stage.deliverable}
+                    </p>
+                  </div>
+                ))}
               </div>
             </div>
           </div>
@@ -574,7 +945,7 @@ export function OnboardingWizard({
         </section>
       )}
 
-      {/* SCREEN 4: DYNAMIC GEMINI CALIBRATION QUIZ (WITH "I DON'T KNOW") */}
+      {/* SCREEN 4: DYNAMIC GEMINI CALIBRATION QUIZ (EXPLICIT NEXT BUTTON UX) */}
       {step === 4 && currentQ && (
         <section className="mx-auto max-w-3xl space-y-6 border border-[#141210]/15 bg-[#FCF9F0] p-6 sm:p-8">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#141210]/15 pb-4">
@@ -609,15 +980,12 @@ export function OnboardingWizard({
                 <button
                   key={opt.id}
                   type="button"
-                  onClick={() => {
+                  onClick={() =>
                     setAnswers((prev) => ({
                       ...prev,
                       [currentQ.skillSlug]: opt.level,
-                    }));
-                    if (qIndex < questions.length - 1) {
-                      setQIndex((i) => i + 1);
-                    }
-                  }}
+                    }))
+                  }
                   className={cn(
                     "flex min-h-12 w-full cursor-pointer items-center justify-between gap-3 border px-4 py-3 text-start text-sm font-semibold transition-colors",
                     selected
@@ -631,10 +999,19 @@ export function OnboardingWizard({
                     {isIdk && <HelpCircle className="h-4 w-4 shrink-0" aria-hidden="true" />}
                     <span>{opt.label}</span>
                   </span>
+                  {selected && (
+                    <CheckCircle2 className="h-4 w-4 shrink-0 text-[#F6F2E5]" aria-hidden="true" />
+                  )}
                 </button>
               );
             })}
           </div>
+
+          {currentAnswered && (
+            <p className="text-xs font-medium text-[#957D83]">
+              {copy.quizSelectedHint}
+            </p>
+          )}
 
           <div className="flex items-center justify-between pt-3">
             <button
@@ -651,9 +1028,9 @@ export function OnboardingWizard({
             {qIndex < questions.length - 1 ? (
               <button
                 type="button"
-                disabled={answers[currentQ.skillSlug] === undefined}
+                disabled={!currentAnswered}
                 onClick={() => setQIndex((i) => i + 1)}
-                className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 bg-[#141210] px-5 text-xs font-bold uppercase text-[#F6F2E5] disabled:opacity-45"
+                className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 bg-[#141210] px-5 text-xs font-bold uppercase text-[#F6F2E5] hover:bg-[#957D83] disabled:opacity-45"
               >
                 <span>{copy.nextStepBtn}</span>
                 <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
@@ -673,7 +1050,7 @@ export function OnboardingWizard({
         </section>
       )}
 
-      {/* SCREEN 5: READINESS RESULT + PROPOSED FORMATIONS (freeCodeCamp & External) */}
+      {/* SCREEN 5: READINESS RESULT + PROPOSED FORMATIONS -> /welcome */}
       {step === 5 && diagnosticResult && (
         <section className="space-y-8">
           <div className="bg-[#141210] p-6 text-[#F6F2E5] sm:p-8">
@@ -757,7 +1134,9 @@ export function OnboardingWizard({
                           <button
                             type="button"
                             onClick={() => {
-                              const match = course.embedUrl?.match(/embed\/([A-Za-z0-9_-]+)/);
+                              const match = course.embedUrl?.match(
+                                /embed\/([A-Za-z0-9_-]+)/
+                              );
                               if (match?.[1]) setInlineEmbedId(match[1]);
                             }}
                             className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 bg-[#957D83] px-3 text-xs font-bold uppercase text-[#F6F2E5]"
@@ -783,15 +1162,21 @@ export function OnboardingWizard({
             </div>
           </div>
 
-          <div className="flex justify-end border-t border-[#141210]/15 pt-6">
-            <button
-              type="button"
-              onClick={() => router.push("/dashboard")}
-              className="inline-flex min-h-12 cursor-pointer items-center gap-2 bg-[#141210] px-7 text-xs font-bold uppercase tracking-[0.1em] text-[#F6F2E5] hover:bg-[#957D83]"
+          <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#141210]/15 pt-6">
+            <Link
+              href="/dashboard"
+              className="text-xs font-bold uppercase tracking-wider text-[#141210]/70 underline underline-offset-4 hover:text-[#141210]"
             >
-              <span>{copy.goDashboardBtn}</span>
+              {copy.goDashboardBtn}
+            </Link>
+
+            <Link
+              href="/welcome"
+              className="inline-flex min-h-12 items-center gap-2 bg-[#141210] px-7 text-xs font-bold uppercase tracking-[0.1em] text-[#F6F2E5] hover:bg-[#957D83]"
+            >
+              <span>{copy.enterWelcomeBtn}</span>
               <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
-            </button>
+            </Link>
           </div>
         </section>
       )}

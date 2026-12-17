@@ -1,4 +1,4 @@
-import { and, asc, count, eq } from "drizzle-orm";
+import { and, asc, count, eq, notLike } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { getDb } from "@/server/db";
 import { fields, jobs } from "@/server/db/schema";
@@ -30,7 +30,14 @@ export async function GET(request: Request) {
           jobCount: count(jobs.id),
         })
         .from(fields)
-        .leftJoin(jobs, and(eq(jobs.fieldId, fields.id), eq(jobs.isActive, true)))
+        .leftJoin(
+          jobs,
+          and(
+            eq(jobs.fieldId, fields.id),
+            eq(jobs.isActive, true),
+            notLike(jobs.slug, "custom-%")
+          )
+        )
         .where(eq(fields.isActive, true))
         .groupBy(fields.id)
         .orderBy(asc(fields.sortOrder));

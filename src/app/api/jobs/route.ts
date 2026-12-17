@@ -1,4 +1,4 @@
-import { and, count, desc, eq, ilike, or, type SQL } from "drizzle-orm";
+import { and, count, desc, eq, ilike, notLike, or, type SQL } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { getDb } from "@/server/db";
 import { fields, jobSkills, jobs } from "@/server/db/schema";
@@ -24,7 +24,11 @@ export async function GET(request: Request) {
 
     const data = await withRedisCache(cacheKey, 180, async () => {
       const db = getDb();
-      const conditions: SQL[] = [eq(jobs.isActive, true), eq(fields.isActive, true)];
+      const conditions: SQL[] = [
+        eq(jobs.isActive, true),
+        eq(fields.isActive, true),
+        notLike(jobs.slug, "custom-%"),
+      ];
 
       if (fieldSlug) {
         conditions.push(eq(fields.slug, fieldSlug));

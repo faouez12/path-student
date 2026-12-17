@@ -190,7 +190,7 @@ export async function runSeed(): Promise<{
     }
   }
 
-  // 5. Curated courses (idempotent via skillId + title check)
+  // 5. Curated courses (idempotent per skillId, updating metadata + freeCodeCamp embeds)
   for (const course of SEED_COURSES) {
     const skillId = skillIdBySlug.get(course.skillSlug);
     if (!skillId) continue;
@@ -198,7 +198,7 @@ export async function runSeed(): Promise<{
     const existing = await db
       .select({ id: courses.id })
       .from(courses)
-      .where(eq(courses.title, course.title))
+      .where(eq(courses.skillId, skillId))
       .limit(1);
 
     if (existing.length === 0) {
@@ -207,12 +207,30 @@ export async function runSeed(): Promise<{
         title: course.title,
         provider: course.provider,
         url: course.url,
+        sourceType: course.sourceType ?? "manual",
+        embedUrl: course.embedUrl ?? null,
         format: course.format,
         durationWeeks: course.durationWeeks,
         isFree: course.isFree,
         priceTnd: course.priceTnd,
         language: course.language,
       });
+    } else {
+      await db
+        .update(courses)
+        .set({
+          title: course.title,
+          provider: course.provider,
+          url: course.url,
+          sourceType: course.sourceType ?? "manual",
+          embedUrl: course.embedUrl ?? null,
+          format: course.format,
+          durationWeeks: course.durationWeeks,
+          isFree: course.isFree,
+          priceTnd: course.priceTnd,
+          language: course.language,
+        })
+        .where(eq(courses.id, existing[0]!.id));
     }
   }
 
