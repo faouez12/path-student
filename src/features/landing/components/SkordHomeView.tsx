@@ -185,17 +185,17 @@ export function SkordHomeView({
 
             <div className="flex flex-wrap items-center gap-3">
               <Link
-                href="/demo"
+                href="/tracks/it"
                 className="inline-flex min-h-12 items-center gap-2 bg-[#F6F2E5] px-6 text-xs font-bold uppercase tracking-[0.08em] text-[#141210] transition-colors hover:bg-[#957D83] hover:text-[#F6F2E5]"
               >
-                <span>{copy.heroCta}</span>
+                <span>{copy.heroAltCta}</span>
                 <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
               </Link>
               <Link
-                href="/roadmaps"
+                href="/signup"
                 className="inline-flex min-h-12 items-center gap-2 border border-[#F6F2E5]/45 bg-black/35 px-6 text-xs font-bold uppercase tracking-[0.08em] text-[#F6F2E5] backdrop-blur-md transition-colors hover:bg-[#F6F2E5] hover:text-[#141210]"
               >
-                <span>{copy.heroAltCta}</span>
+                <span>{navbarCopy.links.signup}</span>
               </Link>
             </div>
           </div>
@@ -275,7 +275,7 @@ export function SkordHomeView({
 
           <div className="mt-12 grid gap-8 lg:grid-cols-2">
             {/* Track Card 1: IT & Software */}
-            <Link href="/roadmaps" data-skord-reveal className="group block">
+            <Link href="/tracks/it" data-skord-reveal className="group block">
               <div className="relative aspect-[4/3] overflow-hidden bg-[#141210]">
                 <div
                   className="h-full w-full bg-cover bg-center transition-transform duration-700 group-hover:scale-105"
@@ -296,7 +296,7 @@ export function SkordHomeView({
             </Link>
 
             {/* Track Card 2: Management & Economics */}
-            <Link href="/fields" data-skord-reveal className="group block">
+            <Link href="/tracks/management" data-skord-reveal className="group block">
               <div className="relative aspect-[4/3] overflow-hidden bg-[#957D83]">
                 <div
                   className="h-full w-full bg-cover bg-center opacity-55 mix-blend-multiply transition-transform duration-700 group-hover:scale-105"
@@ -584,10 +584,10 @@ export function SkordHomeView({
           <div className="flex flex-wrap items-center gap-4 font-[family-name:var(--font-display)] text-[clamp(2.5rem,7vw,6.25rem)] font-bold uppercase leading-[0.94] tracking-[-0.03em]">
             <span>{copy.closingLeft}</span>
             <Link
-              href="/demo"
+              href="/signup"
               className="inline-flex min-h-12 items-center border border-[#F6F2E5] bg-[#141210] px-6 py-3 font-[family-name:var(--font-sans)] text-xs font-bold uppercase tracking-[0.1em] text-[#F6F2E5] transition-colors hover:bg-[#F6F2E5] hover:text-[#141210]"
             >
-              {copy.closingCta}
+              {navbarCopy.links.signup}
             </Link>
             <span>{copy.closingRight}</span>
           </div>
@@ -599,7 +599,7 @@ export function SkordHomeView({
           <div className="mt-14 flex flex-wrap items-center justify-between gap-4 border-t border-[#F6F2E5]/30 pt-6 text-xs uppercase tracking-[0.08em]">
             <span>© 2026 PathStudent · Tunisia & Remote</span>
             <nav className="flex flex-wrap gap-5 font-semibold">
-              <Link href="/roadmaps" className="hover:underline">
+              <Link href="/tracks/it" className="hover:underline">
                 {navbarCopy.tracks.it}
               </Link>
               <Link href="/fields" className="hover:underline">
@@ -611,8 +611,8 @@ export function SkordHomeView({
               <Link href="/partners" className="hover:underline">
                 {navbarCopy.links.partners}
               </Link>
-              <Link href="/dashboard" className="hover:underline">
-                {navbarCopy.portals.student}
+              <Link href="/signup" className="hover:underline">
+                {navbarCopy.links.signup}
               </Link>
             </nav>
           </div>

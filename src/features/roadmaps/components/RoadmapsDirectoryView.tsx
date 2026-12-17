@@ -270,7 +270,7 @@ export function RoadmapsDirectoryView({
 
               {/* Skørd Mauve Accent Bar */}
               <Link
-                href="/demo"
+                href="/signup"
                 className="my-5 flex items-center justify-between gap-3 bg-[#957D83] px-5 py-4 text-xs font-semibold text-[#F6F2E5] transition-opacity hover:opacity-95"
               >
                 <span className="flex items-center gap-2.5">

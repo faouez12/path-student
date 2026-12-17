@@ -3,13 +3,13 @@ import { randomUUID } from "node:crypto";
 import { eq } from "drizzle-orm";
 import { afterAll, describe, expect, it } from "vitest";
 import { POST as authPost } from "@/app/api/auth/[...all]/route";
-import {
-  GET as getDemoQuest,
-  POST as postDemoQuest,
-} from "@/app/api/demo/quest/route";
 import { GET as getFields } from "@/app/api/fields/route";
 import { GET as getJobDetail } from "@/app/api/jobs/[slug]/route";
 import { GET as getJobs } from "@/app/api/jobs/route";
+import {
+  GET as getDiagnostic,
+  POST as postDiagnostic,
+} from "@/app/api/student/diagnostic/route";
 import {
   GET as getGoal,
   POST as postGoal,
@@ -17,25 +17,16 @@ import {
 import { PATCH as patchOnboarding } from "@/app/api/student/onboarding/route";
 import { closeDb, getDb } from "@/server/db";
 import { subscriptions, users } from "@/server/db/schema";
-import { closeRedis, getRedis } from "@/server/redis";
+import { closeRedis } from "@/server/redis";
 
-describe("Phase B3: Discovery, Demo Quest, Onboarding & Goal", () => {
+describe("Phase B3: Discovery, Onboarding & Goal", () => {
   const createdUserIds: string[] = [];
-  const createdDemoKeys: string[] = [];
 
   afterAll(async () => {
     const db = getDb();
     for (const userId of createdUserIds) {
       await db.delete(users).where(eq(users.id, userId));
     }
-    const redis = getRedis();
-    if (redis.status === "wait") {
-      await redis.connect();
-    }
-    if (createdDemoKeys.length > 0) {
-      await redis.del(...createdDemoKeys);
-    }
-    await redis.del("rl:demo:test-b3");
     await Promise.all([closeDb(), closeRedis()]);
   });
 
@@ -83,74 +74,6 @@ describe("Phase B3: Discovery, Demo Quest, Onboarding & Goal", () => {
       { params: Promise.resolve({ slug: "non-existent" }) }
     );
     expect(notFoundRes.status).toBe(404);
-  });
-
-  it("runs visitor 5-question demo quest without leaking answers (BE-302)", async () => {
-    const getRes = await getDemoQuest(
-      new Request("http://localhost:3000/api/demo/quest?field=economics&locale=en")
-    );
-    expect(getRes.status).toBe(200);
-    const getBody = (await getRes.json()) as {
-      quest: {
-        slug: string;
-        tasks: Array<{
-          id: string;
-          taskType: string;
-          payload: Record<string, unknown>;
-        }>;
-      };
-    };
-    expect(getBody.quest.tasks).toHaveLength(5);
-    for (const task of getBody.quest.tasks) {
-      expect(task.payload.correctOption).toBeUndefined();
-      expect(task.payload.expectedNumber).toBeUndefined();
-    }
-
-    const answers = getBody.quest.tasks.map((task) => {
-      if (task.taskType === "spreadsheet") {
-        return { taskId: task.id, response: 500 };
-      }
-      if (task.taskType === "case_study" || task.taskType === "mcq") {
-        return { taskId: task.id, response: "a" };
-      }
-      if (task.taskType === "short_answer") {
-        return {
-          taskId: task.id,
-          response:
-            "Higher borrowing cost and tighter credit conditions force SMEs to delay expansion.",
-        };
-      }
-      return {
-        taskId: task.id,
-        response:
-          "Une entreprise peut afficher un bénéfice comptable tout en manquant de trésorerie à cause des délais clients et des stocks immobilisés.",
-      };
-    });
-
-    const postRes = await postDemoQuest(
-      new Request("http://localhost:3000/api/demo/quest", {
-        method: "POST",
-        headers: {
-          "content-type": "application/json",
-          "x-forwarded-for": "test-b3",
-        },
-        body: JSON.stringify({
-          questSlug: getBody.quest.slug,
-          answers,
-        }),
-      })
-    );
-    expect(postRes.status).toBe(200);
-    const postBody = (await postRes.json()) as {
-      previewToken: string;
-      totalScore: number;
-      maxScore: number;
-      readinessEstimatePct: number;
-    };
-    createdDemoKeys.push(`demo:preview:${postBody.previewToken}`);
-    expect(postBody.maxScore).toBe(100);
-    expect(postBody.totalScore).toBeGreaterThanOrEqual(80);
-    expect(postBody.readinessEstimatePct).toBeGreaterThanOrEqual(80);
   });
 
   it("completes 3-step onboarding and enforces Dream Job plan gate (BE-303 & BE-304)", async () => {
@@ -244,5 +167,46 @@ describe("Phase B3: Discovery, Demo Quest, Onboarding & Goal", () => {
     };
     expect(goalData.dreamJob?.slug).toBe("erp-consultant");
     expect(goalData.backupJobs.length).toBeGreaterThanOrEqual(1);
+
+    // Dynamic diagnostic calibration quiz with mandatory "I don't know" option
+    const diagGetRes = await getDiagnostic(
+      new Request("http://localhost:3000/api/student/diagnostic?jobSlug=frontend-developer&locale=en", {
+        headers: { cookie },
+      })
+    );
+    expect(diagGetRes.status).toBe(200);
+    const diagGetBody = (await diagGetRes.json()) as {
+      questions: Array<{
+        skillSlug: string;
+        options: Array<{ id: string; level: number }>;
+      }>;
+    };
+    expect(diagGetBody.questions.length).toBeGreaterThanOrEqual(4);
+    expect(
+      diagGetBody.questions.every((q) => q.options.some((o) => o.level === 0))
+    ).toBe(true);
+
+    const diagPostRes = await postDiagnostic(
+      new Request("http://localhost:3000/api/student/diagnostic?locale=en", {
+        method: "POST",
+        headers: { "content-type": "application/json", cookie },
+        body: JSON.stringify({
+          jobSlug: "frontend-developer",
+          answers: diagGetBody.questions.map((q, idx) => ({
+            skillSlug: q.skillSlug,
+            selectedLevel: idx === 0 ? 0 : 3,
+          })),
+        }),
+      })
+    );
+    expect(diagPostRes.status).toBe(200);
+    const diagPostBody = (await diagPostRes.json()) as {
+      xpAwarded: number;
+      readiness: { readinessPct: number };
+      roadmapItems: Array<unknown>;
+    };
+    expect(diagPostBody.xpAwarded).toBe(50);
+    expect(diagPostBody.readiness.readinessPct).toBeGreaterThan(0);
+    expect(diagPostBody.roadmapItems.length).toBeGreaterThanOrEqual(1);
   });
 });

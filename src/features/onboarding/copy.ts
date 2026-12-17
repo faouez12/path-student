@@ -9,38 +9,41 @@ export type OnboardingCopy = {
   signInBtn: string;
   signUpBtn: string;
   stepLabels: string[];
-  step1Title: string;
-  countryLabel: string;
-  cityLabel: string;
-  cityPlaceholder: string;
-  levelLabel: string;
-  levels: Record<string, string>;
-  nextStepBtn: string;
-  saving: string;
-  modeQuiz: string;
-  modeField: string;
-  modeCv: string;
+  domainTitle: string;
+  domainSubtitle: string;
+  domainJobsCountTemplate: string;
+  domainChooseBtn: string;
+  jobStepTitle: string;
+  jobStepSubtitle: string;
+  jobSelectBtn: string;
+  blueprintTitle: string;
+  blueprintSkillsHeading: string;
+  blueprintPathHeading: string;
+  blueprintTargetLevelTemplate: string;
+  blueprintCoreTag: string;
+  beginTestBtn: string;
+  loadingTest: string;
+  quizTitle: string;
+  quizSubtitle: string;
+  quizGeminiBadge: string;
+  quizFallbackBadge: string;
   quizProgressTemplate: string;
   quizSubmit: string;
-  fieldTitle: string;
-  fieldActive: string;
-  fieldSoon: string;
-  cvTitle: string;
-  cvSubtitle: string;
-  cvFileLabel: string;
-  cvTextLabel: string;
-  cvTextPlaceholder: string;
-  cvAnalyzeBtn: string;
-  cvExtractedTitle: string;
-  step3Title: string;
-  step3Subtitle: string;
-  fitBadgeTemplate: string;
-  demandBadgeTemplate: string;
-  lockGoalBtn: string;
-  lockedSuccess: string;
+  submitting: string;
+  resultsTitleTemplate: string;
+  resultsXpTemplate: string;
+  resultsGapsHeading: string;
+  resultsFormationsHeading: string;
+  resultsWatchInline: string;
+  resultsOpenExternal: string;
+  resultsFreeTag: string;
+  resultsPaidTagTemplate: string;
   goDashboardBtn: string;
-  browseJobsBtn: string;
+  settingsHint: string;
+  settingsLink: string;
   backBtn: string;
+  nextStepBtn: string;
+  saving: string;
 };
 
 export async function getOnboardingCopy(): Promise<OnboardingCopy> {
@@ -54,37 +57,40 @@ export async function getOnboardingCopy(): Promise<OnboardingCopy> {
     signInBtn: t("signInBtn"),
     signUpBtn: t("signUpBtn"),
     stepLabels: t.raw("stepLabels") as string[],
-    step1Title: t("step1Title"),
-    countryLabel: t("countryLabel"),
-    cityLabel: t("cityLabel"),
-    cityPlaceholder: t("cityPlaceholder"),
-    levelLabel: t("levelLabel"),
-    levels: t.raw("levels") as Record<string, string>,
-    nextStepBtn: t("nextStepBtn"),
-    saving: t("saving"),
-    modeQuiz: t("modeQuiz"),
-    modeField: t("modeField"),
-    modeCv: t("modeCv"),
+    domainTitle: t("domainTitle"),
+    domainSubtitle: t("domainSubtitle"),
+    domainJobsCountTemplate: t.raw("domainJobsCount") as string,
+    domainChooseBtn: t("domainChooseBtn"),
+    jobStepTitle: t("jobStepTitle"),
+    jobStepSubtitle: t("jobStepSubtitle"),
+    jobSelectBtn: t("jobSelectBtn"),
+    blueprintTitle: t("blueprintTitle"),
+    blueprintSkillsHeading: t("blueprintSkillsHeading"),
+    blueprintPathHeading: t("blueprintPathHeading"),
+    blueprintTargetLevelTemplate: t.raw("blueprintTargetLevel") as string,
+    blueprintCoreTag: t("blueprintCoreTag"),
+    beginTestBtn: t("beginTestBtn"),
+    loadingTest: t("loadingTest"),
+    quizTitle: t("quizTitle"),
+    quizSubtitle: t("quizSubtitle"),
+    quizGeminiBadge: t("quizGeminiBadge"),
+    quizFallbackBadge: t("quizFallbackBadge"),
     quizProgressTemplate: t.raw("quizProgress") as string,
     quizSubmit: t("quizSubmit"),
-    fieldTitle: t("fieldTitle"),
-    fieldActive: t("fieldActive"),
-    fieldSoon: t("fieldSoon"),
-    cvTitle: t("cvTitle"),
-    cvSubtitle: t("cvSubtitle"),
-    cvFileLabel: t("cvFileLabel"),
-    cvTextLabel: t("cvTextLabel"),
-    cvTextPlaceholder: t("cvTextPlaceholder"),
-    cvAnalyzeBtn: t("cvAnalyzeBtn"),
-    cvExtractedTitle: t("cvExtractedTitle"),
-    step3Title: t("step3Title"),
-    step3Subtitle: t("step3Subtitle"),
-    fitBadgeTemplate: t.raw("fitBadge") as string,
-    demandBadgeTemplate: t.raw("demandBadge") as string,
-    lockGoalBtn: t("lockGoalBtn"),
-    lockedSuccess: t("lockedSuccess"),
+    submitting: t("submitting"),
+    resultsTitleTemplate: t.raw("resultsTitle") as string,
+    resultsXpTemplate: t.raw("resultsXp") as string,
+    resultsGapsHeading: t("resultsGapsHeading"),
+    resultsFormationsHeading: t("resultsFormationsHeading"),
+    resultsWatchInline: t("resultsWatchInline"),
+    resultsOpenExternal: t("resultsOpenExternal"),
+    resultsFreeTag: t("resultsFreeTag"),
+    resultsPaidTagTemplate: t.raw("resultsPaidTag") as string,
     goDashboardBtn: t("goDashboardBtn"),
-    browseJobsBtn: t("browseJobsBtn"),
+    settingsHint: t("settingsHint"),
+    settingsLink: t("settingsLink"),
     backBtn: t("backBtn"),
+    nextStepBtn: t("nextStepBtn"),
+    saving: t("saving"),
   };
 }

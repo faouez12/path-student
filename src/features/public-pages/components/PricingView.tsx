@@ -12,7 +12,7 @@ export function PricingView({ copy }: { copy: PricingCopy }) {
       period: copy.freePeriod,
       features: copy.freeFeatures,
       cta: copy.freeCta,
-      href: "/demo",
+      href: "/signup",
       highlighted: false,
     },
     {

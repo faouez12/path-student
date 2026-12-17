@@ -3,8 +3,10 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { requireRole } from "@/server/auth/guards";
 import { getDb } from "@/server/db";
-import { users } from "@/server/db/schema";
+import { companyProfiles, mentorProfiles, users } from "@/server/db/schema";
+import { getEnv } from "@/server/env";
 import { AppError, handleApiError } from "@/server/http/errors";
+import { sendPlatformEmail } from "@/server/services/mailer";
 
 const patchUserSchema = z.object({
   userId: z.string().trim().min(1),
@@ -79,6 +81,29 @@ export async function PATCH(request: Request) {
 
     if (!updated) {
       throw new AppError(404, "USER_NOT_FOUND", "User not found");
+    }
+
+    if (body.isActive === true) {
+      if (updated.role === "mentor") {
+        await db
+          .update(mentorProfiles)
+          .set({ isVerified: true, updatedAt: new Date() })
+          .where(eq(mentorProfiles.userId, updated.id));
+      } else if (updated.role === "company") {
+        await db
+          .update(companyProfiles)
+          .set({ isVerifiedPartner: true, updatedAt: new Date() })
+          .where(eq(companyProfiles.userId, updated.id));
+      }
+
+      if (updated.role === "mentor" || updated.role === "company") {
+        const env = getEnv();
+        await sendPlatformEmail({
+          to: updated.email,
+          subject: "[PathStudent] Your partner account has been approved",
+          text: `Hello ${updated.name},\n\nYour ${updated.role} account on PathStudent has been approved by our team.\nSign in now at: ${env.BETTER_AUTH_URL}/fr/login\n`,
+        });
+      }
     }
 
     return NextResponse.json({ user: updated });

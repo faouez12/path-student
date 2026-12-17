@@ -8,6 +8,7 @@ import {
   LogOut,
   Map,
   Menu,
+  Settings,
   Shield,
   Sparkles,
   Swords,
@@ -109,6 +110,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           { label: "AI Examiner", href: "/examiner", icon: Sparkles },
           { label: "Internships", href: "/internships", icon: Briefcase },
           { label: "Portfolio", href: "/portfolio", icon: FolderGit2 },
+          { label: "Settings", href: "/settings", icon: Settings },
         ];
 
   return (

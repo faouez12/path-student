@@ -13,8 +13,11 @@ import { getEnv } from "@/server/env";
  */
 export function getConfiguredLanguageModel(): LanguageModel | null {
   const env = getEnv();
+  if (env.NODE_ENV === "test") {
+    return null;
+  }
   if (env.GOOGLE_GENERATIVE_AI_API_KEY) {
-    return google("gemini-2.5-flash");
+    return google("gemini-3.5-flash-lite");
   }
   if (env.OPENAI_API_KEY) {
     return openai("gpt-4o-mini");
@@ -66,6 +69,7 @@ export async function generateStructuredJson<T>(params: {
       system: params.system,
       prompt: params.prompt,
       output: Output.object({ schema: params.schema }),
+      abortSignal: AbortSignal.timeout(12_000),
     });
     return result.output;
   } catch (error) {

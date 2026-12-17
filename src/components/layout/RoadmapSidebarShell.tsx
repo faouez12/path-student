@@ -36,20 +36,15 @@ export function RoadmapSidebarShell({
     menuLabel: tNav("skord.menu"),
     closeLabel: tNav("skord.close"),
     contact: tNav("skord.contact"),
-    groupPortals: tNav("skord.groupPortals"),
     groupTracks: tNav("skord.groupTracks"),
     switchLanguage: copy.switchLanguage,
     links: {
+      roadmaps: tNav("roadmapShell.roadmaps"),
       fields: tNav("skord.links.fields"),
-      demo: tNav("skord.links.demo"),
       pricing: tNav("skord.links.pricing"),
       partners: tNav("skord.links.partners"),
       login: tNav("skord.links.login"),
-    },
-    portals: {
-      student: tNav("skord.portals.student"),
-      company: tNav("skord.portals.company"),
-      mentor: tNav("skord.portals.mentor"),
+      signup: tNav("signup"),
     },
     tracks: {
       it: tNav("skord.tracks.it"),

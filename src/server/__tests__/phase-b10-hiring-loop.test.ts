@@ -353,12 +353,17 @@ describe("Phase B10: Notifications, Interview Flow, Public Portfolio & Live TND 
   });
 
   it("verifies live Konnect server-to-server gateway status and Resend mailer (BE-1001 & BE-1004)", async () => {
+    const prevResendKey = process.env.RESEND_API_KEY;
+    process.env.RESEND_API_KEY = "";
+    resetEnvCache();
     const emailSandbox = await sendPlatformEmail({
       to: "test@example.tn",
       subject: "Hello",
       text: "Body",
     });
     expect(emailSandbox.mode).toBe("sandbox_log");
+    process.env.RESEND_API_KEY = prevResendKey ?? "";
+    resetEnvCache();
 
     process.env.KONNECT_API_KEY = "test-konnect-key";
     process.env.KONNECT_RECEIVER_WALLET_ID = "wallet-123";

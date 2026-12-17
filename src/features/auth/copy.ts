@@ -6,7 +6,9 @@ export type AuthCopy = {
   loginSubtitle: string;
   signupTitle: string;
   signupSubtitle: string;
-  demoDetected: string;
+  tabStudent: string;
+  tabMentor: string;
+  tabCompany: string;
   emailLabel: string;
   emailPlaceholder: string;
   passwordLabel: string;
@@ -17,6 +19,24 @@ export type AuthCopy = {
   loginLoading: string;
   signupCta: string;
   signupLoading: string;
+  mentorHeadlineLabel: string;
+  mentorHeadlinePlaceholder: string;
+  mentorYearsLabel: string;
+  mentorSpecialtiesLabel: string;
+  mentorSpecialtiesPlaceholder: string;
+  mentorPortfolioLabel: string;
+  mentorNoteLabel: string;
+  mentorDiplomaLabel: string;
+  mentorSubmitBtn: string;
+  companyNameLabel: string;
+  companyNamePlaceholder: string;
+  companyCityLabel: string;
+  companyIndustryLabel: string;
+  companyMsgLabel: string;
+  companySubmitBtn: string;
+  pendingTitle: string;
+  pendingDesc: string;
+  pendingAccountError: string;
   orDivider: string;
   googleCta: string;
   noAccount: string;
@@ -33,7 +53,7 @@ export type AuthCopy = {
 };
 
 /**
- * Loads localized copy for authentication forms (login and signup).
+ * Loads localized copy for Student login/signup and Mentor/Company partner applications.
  */
 export async function getAuthCopy(): Promise<AuthCopy> {
   const [t, tNav] = await Promise.all([
@@ -46,7 +66,9 @@ export async function getAuthCopy(): Promise<AuthCopy> {
     loginSubtitle: t("loginSubtitle"),
     signupTitle: t("signupTitle"),
     signupSubtitle: t("signupSubtitle"),
-    demoDetected: t("demoDetected"),
+    tabStudent: t("tabStudent"),
+    tabMentor: t("tabMentor"),
+    tabCompany: t("tabCompany"),
     emailLabel: t("emailLabel"),
     emailPlaceholder: t("emailPlaceholder"),
     passwordLabel: t("passwordLabel"),
@@ -57,6 +79,24 @@ export async function getAuthCopy(): Promise<AuthCopy> {
     loginLoading: t("loginLoading"),
     signupCta: t("signupCta"),
     signupLoading: t("signupLoading"),
+    mentorHeadlineLabel: t("mentorHeadlineLabel"),
+    mentorHeadlinePlaceholder: t("mentorHeadlinePlaceholder"),
+    mentorYearsLabel: t("mentorYearsLabel"),
+    mentorSpecialtiesLabel: t("mentorSpecialtiesLabel"),
+    mentorSpecialtiesPlaceholder: t("mentorSpecialtiesPlaceholder"),
+    mentorPortfolioLabel: t("mentorPortfolioLabel"),
+    mentorNoteLabel: t("mentorNoteLabel"),
+    mentorDiplomaLabel: t("mentorDiplomaLabel"),
+    mentorSubmitBtn: t("mentorSubmitBtn"),
+    companyNameLabel: t("companyNameLabel"),
+    companyNamePlaceholder: t("companyNamePlaceholder"),
+    companyCityLabel: t("companyCityLabel"),
+    companyIndustryLabel: t("companyIndustryLabel"),
+    companyMsgLabel: t("companyMsgLabel"),
+    companySubmitBtn: t("companySubmitBtn"),
+    pendingTitle: t("pendingTitle"),
+    pendingDesc: t("pendingDesc"),
+    pendingAccountError: t("pendingAccountError"),
     orDivider: t("orDivider"),
     googleCta: t("googleCta"),
     noAccount: t("noAccount"),

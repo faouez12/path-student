@@ -3,14 +3,23 @@
 import {
   ArrowLeft,
   ArrowRight,
+  BookOpen,
+  Briefcase,
   CheckCircle2,
   Compass,
-  FileUp,
+  ExternalLink,
+  HelpCircle,
   Lock,
+  Play,
   Sparkles,
-  Target,
+  TrendingUp,
 } from "lucide-react";
 import { useEffect, useState } from "react";
+import type { DiagnosticQuestion } from "@/app/api/student/diagnostic/route";
+import {
+  buildStreamingEmbedUrl,
+  getRoadmapCatalogEntry,
+} from "@/features/landing/it-roadmaps-data";
 import { Link, useRouter } from "@/i18n/navigation";
 import { apiFetch } from "@/lib/api";
 import { useSession } from "@/lib/auth-client";
@@ -18,52 +27,84 @@ import { cn } from "@/lib/utils";
 import type { SupportedLocale } from "@/server/i18n/locale";
 import type { OnboardingCopy } from "../copy";
 
-type QuizQuestion = {
-  id: string;
-  prompt: string;
-  options: Array<{ id: string; label: string }>;
-};
-
-type SuggestedJob = {
-  id: string;
-  slug: string;
-  title: string;
-  salaryMinTnd: number;
-  salaryMaxTnd: number;
-  demandScore: number;
-};
-
-type FieldOption = {
+type FieldSummary = {
   id: string;
   slug: string;
   name: string;
+  description: string;
+  jobCount: number;
 };
 
-type OnboardingGetResponse = {
-  profile: {
-    country: string;
-    city: string | null;
-    academicLevel: string;
-    fieldId: string | null;
-  } | null;
-  fields: FieldOption[];
+type DomainJob = {
+  id: string;
+  slug: string;
+  title: string;
+  summary: string;
+  salaryMinTnd: number;
+  salaryMaxTnd: number;
+  demandScore: number;
+  workMode: "onsite" | "hybrid" | "remote";
+  difficulty: "beginner" | "intermediate" | "advanced";
 };
 
-type Step2Mode = "quiz" | "field" | "cv";
+type JobDetail = {
+  id: string;
+  slug: string;
+  title: string;
+  summary: string;
+  dailyTasks: string[];
+  salaryMinTnd: number;
+  salaryMaxTnd: number;
+  demandScore: number;
+  skills: Array<{
+    id: string;
+    slug: string;
+    name: string;
+    description: string;
+    requiredLevel: number;
+    weight: number;
+    isCore: boolean;
+  }>;
+};
 
-const LEVEL_KEYS = [
-  "bac",
-  "l1",
-  "l2",
-  "l3",
-  "master_1",
-  "master_2",
-  "eng_1",
-  "eng_2",
-  "eng_3",
-  "graduate",
-] as const;
+type DiagnosticResult = {
+  xpAwarded: number;
+  readiness: {
+    readinessPct: number;
+    gaps: Array<{
+      skillId: string;
+      slug: string;
+      name: string;
+      requiredLevel: number;
+      achievedLevel: number;
+    }>;
+  };
+  roadmapItems: Array<{
+    id: string;
+    academicYear: number;
+    semester: number;
+    skill: { name: string };
+    course: {
+      id: string;
+      title: string;
+      provider: string;
+      url: string;
+      embedUrl: string | null;
+      durationWeeks: number;
+      isFree: boolean;
+      priceTnd: number;
+    } | null;
+  }>;
+};
 
+/**
+ * 5-Screen Skørd Student Journey:
+ * 1) Pick 1 of 3 Domains (IT, Management, Economics)
+ * 2) Pick 1 Dream Job inside that domain (more added anytime in Settings)
+ * 3) View Dynamic Job Skills & Visual Path + "Begin Assessment Test"
+ * 4) Dynamic Gemini Level-Calibration Quiz (with mandatory "I don't know")
+ * 5) Readiness %, Ranked Gaps & Proposed freeCodeCamp / Partner Formations
+ */
 export function OnboardingWizard({
   locale,
   copy,
@@ -74,85 +115,58 @@ export function OnboardingWizard({
   const router = useRouter();
   const { data: session, isPending } = useSession();
 
-  const [step, setStep] = useState<1 | 2 | 3>(1);
-  const [step2Mode, setStep2Mode] = useState<Step2Mode>("quiz");
+  const [step, setStep] = useState<1 | 2 | 3 | 4 | 5>(1);
+  const [fieldsList, setFieldsList] = useState<FieldSummary[]>([]);
+  const [selectedField, setSelectedField] = useState<FieldSummary | null>(null);
 
-  // Step 1 fields (strict max 3 fields)
-  const [country, setCountry] = useState("TN");
-  const [city, setCity] = useState("Tunis");
-  const [academicLevel, setAcademicLevel] = useState("l2");
+  const [domainJobs, setDomainJobs] = useState<DomainJob[]>([]);
+  const [selectedJobDetail, setSelectedJobDetail] = useState<JobDetail | null>(null);
 
-  // Remote options loaded on session ready
-  const [activeFields, setActiveFields] = useState<FieldOption[]>([]);
-  const [quizQuestions, setQuizQuestions] = useState<QuizQuestion[]>([]);
-  const [quizIndex, setQuizIndex] = useState(0);
-  const [quizAnswers, setQuizAnswers] = useState<Record<string, string>>({});
+  const [poweredBy, setPoweredBy] = useState<string>("structured_fallback");
+  const [questions, setQuestions] = useState<DiagnosticQuestion[]>([]);
+  const [qIndex, setQIndex] = useState(0);
+  const [answers, setAnswers] = useState<Record<string, number>>({});
 
-  // CV Import mode state
-  const [cvFile, setCvFile] = useState<File | null>(null);
-  const [cvText, setCvText] = useState("");
-  const [extractedSkills, setExtractedSkills] = useState<
-    Array<{ slug: string; nameFr: string; nameEn: string }>
-  >([]);
+  const [diagnosticResult, setDiagnosticResult] = useState<DiagnosticResult | null>(
+    null
+  );
+  const [inlineEmbedId, setInlineEmbedId] = useState<string | null>(null);
 
-  // Step 3 output state
-  const [fitPct, setFitPct] = useState<number | null>(null);
-  const [suggestedJobs, setSuggestedJobs] = useState<SuggestedJob[]>([]);
-  const [lockedJobSlug, setLockedJobSlug] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!session?.user) return;
     let cancelled = false;
-
-    Promise.all([
-      apiFetch<OnboardingGetResponse>(`/api/student/onboarding?locale=${locale}`),
-      apiFetch<{ questions: QuizQuestion[] }>(
-        `/api/student/onboarding/quiz?locale=${locale}`
-      ),
-    ])
-      .then(([onboardingRes, quizRes]) => {
-        if (cancelled) return;
-        setActiveFields(onboardingRes.fields);
-        if (onboardingRes.profile) {
-          setCountry(onboardingRes.profile.country || "TN");
-          if (onboardingRes.profile.city) setCity(onboardingRes.profile.city);
-          if (onboardingRes.profile.academicLevel) {
-            setAcademicLevel(onboardingRes.profile.academicLevel);
-          }
-        }
-        setQuizQuestions(quizRes.questions);
+    apiFetch<{ fields: FieldSummary[] }>(`/api/fields?locale=${locale}`)
+      .then((res) => {
+        if (!cancelled) setFieldsList(res.fields.slice(0, 3));
       })
-      .catch(() => {
-        // Handled cleanly if unauthenticated or transient
-      });
-
+      .catch(() => {});
     return () => {
       cancelled = true;
     };
-  }, [locale, session?.user]);
+  }, [locale]);
 
   if (!isPending && !session?.user) {
     return (
-      <div className="mx-auto max-w-xl py-10 text-center">
-        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-900">
+      <div className="mx-auto max-w-xl border border-[#141210]/15 bg-[#FCF9F0] p-8 text-center">
+        <div className="mx-auto flex h-12 w-12 items-center justify-center bg-[#141210] text-[#F6F2E5]">
           <Lock className="h-5 w-5" aria-hidden="true" />
         </div>
-        <h1 className="mt-4 text-2xl font-extrabold text-slate-900">
+        <h1 className="mt-4 font-[family-name:var(--font-display)] text-3xl font-bold uppercase text-[#141210]">
           {copy.authRequiredTitle}
         </h1>
-        <p className="mt-2 text-sm text-slate-600">{copy.authRequiredDesc}</p>
+        <p className="mt-2 text-sm text-[#141210]/75">{copy.authRequiredDesc}</p>
         <div className="mt-6 flex flex-wrap justify-center gap-3">
           <Link
             href="/signup"
-            className="inline-flex min-h-11 items-center rounded-xl bg-[#0F172A] px-5 text-sm font-semibold text-white hover:bg-slate-800"
+            className="inline-flex min-h-11 items-center bg-[#141210] px-5 text-xs font-bold uppercase tracking-wider text-[#F6F2E5] hover:bg-[#957D83]"
           >
             {copy.signUpBtn}
           </Link>
           <Link
             href="/login"
-            className="inline-flex min-h-11 items-center rounded-xl border border-slate-300 bg-white px-5 text-sm font-semibold text-slate-900 hover:bg-slate-50"
+            className="inline-flex min-h-11 items-center border border-[#141210] bg-white px-5 text-xs font-bold uppercase tracking-wider text-[#141210]"
           >
             {copy.signInBtn}
           </Link>
@@ -161,122 +175,31 @@ export function OnboardingWizard({
     );
   }
 
-  async function handleStep1Submit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  async function handleChooseDomain(field: FieldSummary) {
     setErrorMsg(null);
     setBusy(true);
+    setSelectedField(field);
     try {
       await apiFetch(`/api/student/onboarding?locale=${locale}`, {
         method: "PATCH",
         body: JSON.stringify({
           preferredLocale: locale,
-          country: country.trim().toUpperCase(),
-          city: city.trim() || undefined,
-          academicLevel,
+          fieldSlug: field.slug,
         }),
       });
+      const jobsRes = await apiFetch<{ jobs: DomainJob[] }>(
+        `/api/jobs?locale=${locale}&field=${field.slug}`
+      );
+      setDomainJobs(jobsRes.jobs);
       setStep(2);
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : "Failed to save profile.");
+      setErrorMsg(err instanceof Error ? err.message : "Could not load domain jobs.");
     } finally {
       setBusy(false);
     }
   }
 
-  async function handleQuizSubmit() {
-    setErrorMsg(null);
-    setBusy(true);
-    try {
-      const answers = quizQuestions
-        .map((q) => ({
-          questionId: q.id,
-          optionId: quizAnswers[q.id],
-        }))
-        .filter((a) => Boolean(a.optionId));
-
-      const res = await apiFetch<{
-        fieldFitPct: number;
-        suggestedJobs: SuggestedJob[];
-      }>(`/api/student/onboarding/quiz?locale=${locale}`, {
-        method: "POST",
-        body: JSON.stringify({ answers }),
-      });
-
-      setFitPct(res.fieldFitPct);
-      setSuggestedJobs(res.suggestedJobs);
-      setStep(3);
-    } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : "Failed to analyze quiz.");
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function handlePickFieldDirect(fieldSlug: string) {
-    setErrorMsg(null);
-    setBusy(true);
-    try {
-      const res = await apiFetch<{ suggestedJobs: SuggestedJob[] }>(
-        `/api/student/onboarding?locale=${locale}`,
-        {
-          method: "PATCH",
-          body: JSON.stringify({ fieldSlug }),
-        }
-      );
-      setFitPct(null);
-      setSuggestedJobs(res.suggestedJobs);
-      setStep(3);
-    } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : "Failed to select field.");
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function handleCvImport(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setErrorMsg(null);
-    setBusy(true);
-    try {
-      let data: {
-        detectedFieldSlug: string;
-        extractedSkills: Array<{ slug: string; nameFr: string; nameEn: string }>;
-      };
-
-      if (cvFile) {
-        const formData = new FormData();
-        formData.append("file", cvFile);
-        const response = await fetch(`/api/student/cv/import?locale=${locale}`, {
-          method: "POST",
-          credentials: "include",
-          body: formData,
-        });
-        const json = await response.json();
-        if (!response.ok) {
-          throw new Error(json?.error?.message ?? "CV import failed");
-        }
-        data = json;
-      } else {
-        data = await apiFetch(`/api/student/cv/import?locale=${locale}`, {
-          method: "POST",
-          body: JSON.stringify({ text: cvText }),
-        });
-      }
-
-      setExtractedSkills(data.extractedSkills ?? []);
-      const jobsRes = await apiFetch<{ jobs: SuggestedJob[] }>(
-        `/api/jobs?locale=${locale}&field=${data.detectedFieldSlug || "it"}`
-      );
-      setSuggestedJobs(jobsRes.jobs.slice(0, 3));
-      setStep(3);
-    } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : "CV import error.");
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function handleLockGoal(jobSlug: string) {
+  async function handleChooseJob(jobSlug: string) {
     setErrorMsg(null);
     setBusy(true);
     try {
@@ -284,46 +207,108 @@ export function OnboardingWizard({
         method: "POST",
         body: JSON.stringify({ jobSlug }),
       });
-      setLockedJobSlug(jobSlug);
+      const detailRes = await apiFetch<{ job: JobDetail }>(
+        `/api/jobs/${jobSlug}?locale=${locale}`
+      );
+      setSelectedJobDetail(detailRes.job);
+      setStep(3);
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : "Could not lock Dream Job.");
+      setErrorMsg(
+        err instanceof Error ? err.message : "Could not select target role."
+      );
     } finally {
       setBusy(false);
     }
   }
 
-  const currentQuestion = quizQuestions[quizIndex];
-  const quizComplete =
-    quizQuestions.length > 0 &&
-    quizQuestions.every((q) => Boolean(quizAnswers[q.id]));
+  async function handleBeginTest() {
+    if (!selectedJobDetail) return;
+    setErrorMsg(null);
+    setBusy(true);
+    try {
+      const res = await apiFetch<{
+        poweredBy: string;
+        questions: DiagnosticQuestion[];
+      }>(`/api/student/diagnostic?jobSlug=${selectedJobDetail.slug}&locale=${locale}`);
+      setPoweredBy(res.poweredBy);
+      setQuestions(res.questions);
+      setQIndex(0);
+      setAnswers({});
+      setStep(4);
+    } catch (err) {
+      setErrorMsg(
+        err instanceof Error ? err.message : "Could not generate diagnostic test."
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleSubmitQuiz() {
+    if (!selectedJobDetail) return;
+    setErrorMsg(null);
+    setBusy(true);
+    try {
+      const payload = questions.map((q) => ({
+        skillSlug: q.skillSlug,
+        selectedLevel: answers[q.skillSlug] ?? 0,
+      }));
+      const res = await apiFetch<DiagnosticResult>(
+        `/api/student/diagnostic?locale=${locale}`,
+        {
+          method: "POST",
+          body: JSON.stringify({
+            jobSlug: selectedJobDetail.slug,
+            answers: payload,
+          }),
+        }
+      );
+      setDiagnosticResult(res);
+      setStep(5);
+    } catch (err) {
+      setErrorMsg(
+        err instanceof Error ? err.message : "Could not save quiz results."
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const matchedItRoadmap = selectedJobDetail
+    ? getRoadmapCatalogEntry(selectedJobDetail.slug)
+    : undefined;
+  const currentQ = questions[qIndex];
+  const allAnswered =
+    questions.length > 0 &&
+    questions.every((q) => answers[q.skillSlug] !== undefined);
 
   return (
-    <div className="mx-auto max-w-3xl">
-      <header className="border-b border-slate-200 pb-5">
-        <p className="text-xs font-bold uppercase tracking-wider text-amber-600">
+    <div className="mx-auto max-w-5xl space-y-8">
+      {/* Header & 5-Step Progress Rail */}
+      <header className="border-b border-[#141210]/15 pb-6">
+        <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#957D83]">
           {copy.eyebrow}
         </p>
-        <h1 className="mt-1.5 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
+        <h1 className="mt-2 font-[family-name:var(--font-display)] text-4xl font-bold uppercase leading-[0.96] tracking-[-0.02em] text-[#141210] sm:text-5xl">
           {copy.title}
         </h1>
-        <p className="mt-1.5 text-sm text-slate-600">{copy.subtitle}</p>
+        <p className="mt-2 max-w-3xl text-sm text-[#141210]/75">{copy.subtitle}</p>
 
-        {/* 3-Step Indicator */}
-        <ol className="mt-5 grid grid-cols-3 gap-2">
+        <ol className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-5">
           {copy.stepLabels.map((label, idx) => {
-            const stepNum = (idx + 1) as 1 | 2 | 3;
-            const active = step === stepNum;
-            const done = step > stepNum;
+            const num = (idx + 1) as 1 | 2 | 3 | 4 | 5;
+            const active = step === num;
+            const done = step > num;
             return (
               <li
                 key={label}
                 className={cn(
-                  "rounded-xl border px-3 py-2 text-xs font-semibold transition-colors",
+                  "border px-3 py-2 text-xs font-bold uppercase tracking-wider",
                   active
-                    ? "border-slate-900 bg-slate-900 text-white"
+                    ? "border-[#141210] bg-[#141210] text-[#F6F2E5]"
                     : done
-                      ? "border-emerald-200 bg-emerald-50 text-emerald-800"
-                      : "border-slate-200 bg-slate-50 text-slate-500"
+                      ? "border-[#957D83] bg-[#957D83] text-[#F6F2E5]"
+                      : "border-[#141210]/15 bg-[#FCF9F0] text-[#141210]/55"
                 )}
               >
                 {label}
@@ -336,384 +321,479 @@ export function OnboardingWizard({
       {errorMsg && (
         <div
           role="alert"
-          className="mt-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-800"
+          className="border border-rose-300 bg-rose-50 px-4 py-3 text-xs font-semibold text-rose-800"
         >
           {errorMsg}
         </div>
       )}
 
-      {/* STEP 1: Profile (3 fields max) */}
+      {/* SCREEN 1: 3 DOMAIN CARDS (IT, MANAGEMENT, ECONOMICS) */}
       {step === 1 && (
-        <form
-          onSubmit={handleStep1Submit}
-          className="mt-6 space-y-4 rounded-2xl border border-slate-200 bg-white p-6"
-        >
-          <h2 className="text-lg font-bold text-slate-900">{copy.step1Title}</h2>
-
+        <section className="space-y-6">
           <div>
-            <label
-              htmlFor="ob-country"
-              className="mb-1.5 block text-xs font-semibold text-slate-700"
-            >
-              {copy.countryLabel}
-            </label>
-            <select
-              id="ob-country"
-              value={country}
-              onChange={(e) => setCountry(e.target.value)}
-              className="min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-900"
-            >
-              <option value="TN">Tunisia (TN)</option>
-              <option value="FR">France (FR)</option>
-              <option value="MA">Morocco (MA)</option>
-              <option value="REM">Remote / International</option>
-            </select>
+            <h2 className="font-[family-name:var(--font-display)] text-3xl font-bold uppercase text-[#141210]">
+              {copy.domainTitle}
+            </h2>
+            <p className="mt-1 text-sm text-[#141210]/70">{copy.domainSubtitle}</p>
           </div>
 
-          <div>
-            <label
-              htmlFor="ob-city"
-              className="mb-1.5 block text-xs font-semibold text-slate-700"
-            >
-              {copy.cityLabel}
-            </label>
-            <input
-              id="ob-city"
-              type="text"
-              value={city}
-              onChange={(e) => setCity(e.target.value)}
-              placeholder={copy.cityPlaceholder}
-              className="min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-900"
-            />
-          </div>
-
-          <div>
-            <label
-              htmlFor="ob-level"
-              className="mb-1.5 block text-xs font-semibold text-slate-700"
-            >
-              {copy.levelLabel}
-            </label>
-            <select
-              id="ob-level"
-              value={academicLevel}
-              onChange={(e) => setAcademicLevel(e.target.value)}
-              className="min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-900"
-            >
-              {LEVEL_KEYS.map((lvl) => (
-                <option key={lvl} value={lvl}>
-                  {copy.levels[lvl] ?? lvl}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <button
-            type="submit"
-            disabled={busy}
-            className="flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#0F172A] px-5 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-60"
-          >
-            <span>{busy ? copy.saving : copy.nextStepBtn}</span>
-            <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
-          </button>
-        </form>
-      )}
-
-      {/* STEP 2: Interest Quiz OR Field Pick OR PDF CV Import */}
-      {step === 2 && (
-        <div className="mt-6 space-y-5 rounded-2xl border border-slate-200 bg-white p-6">
-          <div className="flex flex-wrap gap-2">
-            {(
-              [
-                { id: "quiz", label: copy.modeQuiz, icon: Sparkles },
-                { id: "field", label: copy.modeField, icon: Compass },
-                { id: "cv", label: copy.modeCv, icon: FileUp },
-              ] as const
-            ).map((tab) => {
-              const Icon = tab.icon;
-              const active = step2Mode === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setStep2Mode(tab.id)}
-                  className={cn(
-                    "inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-xl px-3.5 text-xs font-semibold transition-colors",
-                    active
-                      ? "bg-slate-900 text-white"
-                      : "border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100"
-                  )}
-                >
-                  <Icon className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>{tab.label}</span>
-                </button>
-              );
-            })}
-          </div>
-
-          {step2Mode === "quiz" && currentQuestion && (
-            <div className="space-y-4">
-              <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
-                <span>
-                  {copy.quizProgressTemplate
-                    .replace("{current}", String(quizIndex + 1))
-                    .replace("{total}", String(quizQuestions.length))}
-                </span>
-                <span className="font-mono">
-                  {Math.round(((quizIndex + 1) / quizQuestions.length) * 100)}%
-                </span>
-              </div>
-
-              <h2 className="text-lg font-bold text-slate-900">
-                {currentQuestion.prompt}
-              </h2>
-
-              <div className="space-y-2.5">
-                {currentQuestion.options.map((option) => {
-                  const selected = quizAnswers[currentQuestion.id] === option.id;
-                  return (
-                    <button
-                      key={option.id}
-                      type="button"
-                      onClick={() => {
-                        setQuizAnswers((prev) => ({
-                          ...prev,
-                          [currentQuestion.id]: option.id,
-                        }));
-                        if (quizIndex < quizQuestions.length - 1) {
-                          setQuizIndex((idx) => idx + 1);
-                        }
-                      }}
-                      className={cn(
-                        "flex min-h-11 w-full cursor-pointer items-center justify-between rounded-xl border px-4 py-3 text-start text-sm font-medium transition-colors",
-                        selected
-                          ? "border-slate-900 bg-slate-900 text-white"
-                          : "border-slate-200 bg-white text-slate-800 hover:bg-slate-50"
-                      )}
-                    >
-                      <span>{option.label}</span>
-                    </button>
-                  );
-                })}
-              </div>
-
-              <div className="flex items-center justify-between gap-3 pt-2">
-                <button
-                  type="button"
-                  onClick={() =>
-                    quizIndex > 0 ? setQuizIndex((i) => i - 1) : setStep(1)
-                  }
-                  className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-xl border border-slate-200 px-4 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-                >
-                  <ArrowLeft className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
-                  <span>{copy.backBtn}</span>
-                </button>
-
-                {quizIndex < quizQuestions.length - 1 ? (
-                  <button
-                    type="button"
-                    disabled={!quizAnswers[currentQuestion.id]}
-                    onClick={() => setQuizIndex((i) => i + 1)}
-                    className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-xl bg-slate-900 px-4 text-xs font-semibold text-white disabled:opacity-50"
-                  >
-                    <span>{copy.nextStepBtn}</span>
-                    <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    disabled={busy || !quizComplete}
-                    onClick={handleQuizSubmit}
-                    className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-xl bg-[#0F172A] px-5 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-50"
-                  >
-                    <span>{busy ? copy.saving : copy.quizSubmit}</span>
-                    <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
-                  </button>
-                )}
-              </div>
-            </div>
-          )}
-
-          {step2Mode === "field" && (
-            <div className="space-y-4">
-              <h2 className="text-lg font-bold text-slate-900">{copy.fieldTitle}</h2>
-              <div className="grid gap-3 sm:grid-cols-2">
-                {activeFields.map((field) => (
-                  <button
-                    key={field.slug}
-                    type="button"
-                    disabled={busy}
-                    onClick={() => handlePickFieldDirect(field.slug)}
-                    className="flex cursor-pointer flex-col items-start rounded-xl border border-slate-200 bg-white p-4 text-start transition-colors hover:border-slate-900 hover:bg-slate-50"
-                  >
-                    <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700">
-                      {copy.fieldActive}
-                    </span>
-                    <span className="mt-2 text-base font-bold text-slate-900">
-                      {field.name}
-                    </span>
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {step2Mode === "cv" && (
-            <form onSubmit={handleCvImport} className="space-y-4">
-              <h2 className="text-lg font-bold text-slate-900">{copy.cvTitle}</h2>
-              <p className="text-xs text-slate-600">{copy.cvSubtitle}</p>
-
-              <div>
-                <label
-                  htmlFor="ob-cv-file"
-                  className="mb-1.5 block text-xs font-semibold text-slate-700"
-                >
-                  {copy.cvFileLabel}
-                </label>
-                <input
-                  id="ob-cv-file"
-                  type="file"
-                  accept="application/pdf,.pdf"
-                  onChange={(e) => setCvFile(e.target.files?.[0] ?? null)}
-                  className="block w-full text-xs text-slate-700 file:me-3 file:rounded-lg file:border-0 file:bg-slate-100 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-slate-800 hover:file:bg-slate-200"
-                />
-              </div>
-
-              <div>
-                <label
-                  htmlFor="ob-cv-text"
-                  className="mb-1.5 block text-xs font-semibold text-slate-700"
-                >
-                  {copy.cvTextLabel}
-                </label>
-                <textarea
-                  id="ob-cv-text"
-                  rows={4}
-                  value={cvText}
-                  onChange={(e) => setCvText(e.target.value)}
-                  placeholder={copy.cvTextPlaceholder}
-                  className="w-full rounded-xl border border-slate-300 p-3 text-sm text-slate-900 placeholder:text-slate-400"
-                />
-              </div>
-
+          <div className="grid gap-5 md:grid-cols-3">
+            {fieldsList.map((field, idx) => (
               <button
-                type="submit"
-                disabled={busy || (!cvFile && cvText.trim().length < 20)}
-                className="flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#0F172A] px-5 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-50"
-              >
-                <span>{busy ? copy.saving : copy.cvAnalyzeBtn}</span>
-                <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
-              </button>
-            </form>
-          )}
-        </div>
-      )}
-
-      {/* STEP 3: Recommended Jobs & Dream Job Lock */}
-      {step === 3 && (
-        <div className="mt-6 space-y-5">
-          {fitPct !== null && (
-            <div className="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3.5 py-1.5 text-xs font-bold text-emerald-800">
-              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>{copy.fitBadgeTemplate.replace("{pct}", String(fitPct))}</span>
-            </div>
-          )}
-
-          {extractedSkills.length > 0 && (
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
-              <p className="text-xs font-bold text-slate-700">{copy.cvExtractedTitle}</p>
-              <div className="mt-2 flex flex-wrap gap-1.5">
-                {extractedSkills.map((skill) => (
-                  <span
-                    key={skill.slug}
-                    className="rounded-md bg-white px-2.5 py-1 text-xs font-semibold text-slate-800 shadow-xs"
-                  >
-                    {locale === "en" ? skill.nameEn : skill.nameFr}
-                  </span>
-                ))}
-              </div>
-            </div>
-          )}
-
-          <div>
-            <h2 className="text-lg font-bold text-slate-900">{copy.step3Title}</h2>
-            <p className="mt-1 text-xs text-slate-600">{copy.step3Subtitle}</p>
-          </div>
-
-          {lockedJobSlug && (
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-4">
-              <div className="flex items-center gap-2 text-sm font-semibold text-emerald-900">
-                <CheckCircle2 className="h-5 w-5 text-emerald-700" aria-hidden="true" />
-                <span>{copy.lockedSuccess}</span>
-              </div>
-              <button
+                key={field.slug}
                 type="button"
-                onClick={() => router.push("/dashboard")}
-                className="min-h-10 cursor-pointer rounded-xl bg-emerald-700 px-4 text-xs font-bold text-white hover:bg-emerald-800"
+                disabled={busy}
+                onClick={() => handleChooseDomain(field)}
+                className="group flex cursor-pointer flex-col justify-between border border-[#141210]/20 bg-[#FCF9F0] p-6 text-start transition-colors hover:border-[#141210] hover:bg-white disabled:opacity-60"
               >
-                {copy.goDashboardBtn}
-              </button>
-            </div>
-          )}
-
-          <div className="grid gap-3 sm:grid-cols-3">
-            {suggestedJobs.map((job) => {
-              const isLocked = lockedJobSlug === job.slug;
-              return (
-                <article
-                  key={job.slug}
-                  className={cn(
-                    "flex flex-col justify-between rounded-2xl border p-4",
-                    isLocked
-                      ? "border-emerald-500 bg-emerald-50/40"
-                      : "border-slate-200 bg-white"
-                  )}
-                >
-                  <div>
-                    <h3 className="text-base font-bold text-slate-900">{job.title}</h3>
-                    <p className="mt-2 font-mono text-xs font-semibold text-amber-800">
-                      {job.salaryMinTnd}–{job.salaryMaxTnd} TND
-                    </p>
-                    <p className="mt-1 text-xs text-slate-600">
-                      {copy.demandBadgeTemplate.replace(
-                        "{pct}",
-                        String(job.demandScore)
-                      )}
-                    </p>
+                <div>
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono text-xs font-bold uppercase text-[#957D83]">
+                      0{idx + 1} / {field.slug}
+                    </span>
+                    <Compass className="h-4 w-4 text-[#957D83]" aria-hidden="true" />
                   </div>
+                  <h3 className="mt-4 font-[family-name:var(--font-display)] text-3xl font-bold uppercase tracking-[-0.01em] text-[#141210]">
+                    {field.name}
+                  </h3>
+                  <p className="mt-2 text-xs leading-relaxed text-[#141210]/75 sm:text-sm">
+                    {field.description}
+                  </p>
+                </div>
 
-                  <button
-                    type="button"
-                    disabled={busy || isLocked}
-                    onClick={() => handleLockGoal(job.slug)}
-                    className="mt-4 inline-flex min-h-10 w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[#0F172A] px-3 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-60"
-                  >
-                    <Target className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>{copy.lockGoalBtn}</span>
-                  </button>
-                </article>
-              );
-            })}
+                <div className="mt-6 flex items-center justify-between border-t border-[#141210]/15 pt-4 text-xs font-bold uppercase tracking-wider text-[#141210]">
+                  <span>
+                    {copy.domainJobsCountTemplate.replace(
+                      "{count}",
+                      String(field.jobCount)
+                    )}
+                  </span>
+                  <span className="inline-flex items-center gap-1 group-hover:text-[#957D83]">
+                    {copy.domainChooseBtn}
+                    <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
+                  </span>
+                </div>
+              </button>
+            ))}
           </div>
+        </section>
+      )}
 
-          <div className="flex items-center justify-between pt-2">
+      {/* SCREEN 2: JOBS INSIDE CHOSEN DOMAIN */}
+      {step === 2 && (
+        <section className="space-y-6">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span className="font-mono text-xs font-bold uppercase text-[#957D83]">
+                {selectedField?.name}
+              </span>
+              <h2 className="mt-1 font-[family-name:var(--font-display)] text-3xl font-bold uppercase text-[#141210]">
+                {copy.jobStepTitle}
+              </h2>
+              <p className="mt-1 text-sm text-[#141210]/70">
+                {copy.jobStepSubtitle}
+              </p>
+            </div>
+
             <button
               type="button"
-              onClick={() => setStep(2)}
-              className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-xl border border-slate-200 px-4 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+              onClick={() => setStep(1)}
+              className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 border border-[#141210]/25 bg-white px-4 text-xs font-bold uppercase tracking-wider text-[#141210]"
             >
               <ArrowLeft className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
               <span>{copy.backBtn}</span>
             </button>
-            <Link
-              href="/jobs"
-              className="inline-flex min-h-10 items-center gap-1.5 text-xs font-bold text-slate-900 underline underline-offset-4 hover:text-amber-700"
-            >
-              <span>{copy.browseJobsBtn}</span>
-              <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
-            </Link>
           </div>
-        </div>
+
+          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {domainJobs.map((job) => (
+              <article
+                key={job.slug}
+                className="flex flex-col justify-between border border-[#141210]/15 bg-[#FCF9F0] p-5 transition-colors hover:border-[#141210]"
+              >
+                <div>
+                  <div className="flex items-center justify-between text-xs font-mono">
+                    <span className="font-bold text-[#957D83]">
+                      {job.salaryMinTnd}–{job.salaryMaxTnd} TND
+                    </span>
+                    <span className="inline-flex items-center gap-1 text-[#141210]/75">
+                      <TrendingUp className="h-3.5 w-3.5" aria-hidden="true" />
+                      {job.demandScore}%
+                    </span>
+                  </div>
+                  <h3 className="mt-3 font-[family-name:var(--font-display)] text-2xl font-bold uppercase text-[#141210]">
+                    {job.title}
+                  </h3>
+                  <p className="mt-2 text-xs leading-relaxed text-[#141210]/75">
+                    {job.summary}
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => handleChooseJob(job.slug)}
+                  className="mt-5 inline-flex min-h-10 w-full cursor-pointer items-center justify-center gap-2 bg-[#141210] px-4 text-xs font-bold uppercase tracking-wider text-[#F6F2E5] hover:bg-[#957D83] disabled:opacity-60"
+                >
+                  <Briefcase className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>{busy ? copy.saving : copy.jobSelectBtn}</span>
+                </button>
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* SCREEN 3: DYNAMIC JOB ROADMAP + REQUIRED SKILLS + "BEGIN TEST" */}
+      {step === 3 && selectedJobDetail && (
+        <section className="space-y-8">
+          <div className="bg-[#957D83] p-6 text-[#F6F2E5] sm:p-8">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <span className="font-mono text-xs font-bold uppercase tracking-wider text-[#F6F2E5]/85">
+                {selectedField?.name} · {selectedJobDetail.salaryMinTnd}–
+                {selectedJobDetail.salaryMaxTnd} TND
+              </span>
+              <button
+                type="button"
+                onClick={() => setStep(2)}
+                className="inline-flex cursor-pointer items-center gap-1 border border-[#F6F2E5]/40 px-3 py-1 text-xs font-bold uppercase text-[#F6F2E5] hover:bg-black/20"
+              >
+                <ArrowLeft className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
+                <span>{copy.backBtn}</span>
+              </button>
+            </div>
+            <h2 className="mt-3 font-[family-name:var(--font-display)] text-4xl font-bold uppercase sm:text-5xl">
+              {selectedJobDetail.title}
+            </h2>
+            <p className="mt-2 max-w-3xl text-sm text-[#F6F2E5]/90">
+              {copy.blueprintTitle} — {selectedJobDetail.summary}
+            </p>
+          </div>
+
+          <div className="grid gap-6 lg:grid-cols-12">
+            {/* Required Skills List */}
+            <div className="border border-[#141210]/15 bg-[#FCF9F0] p-6 lg:col-span-5">
+              <h3 className="font-[family-name:var(--font-display)] text-2xl font-bold uppercase text-[#141210]">
+                {copy.blueprintSkillsHeading}
+              </h3>
+              <ul className="mt-4 space-y-3">
+                {selectedJobDetail.skills.map((skill) => (
+                  <li
+                    key={skill.id}
+                    className="flex items-center justify-between gap-3 border-b border-[#141210]/10 pb-2.5 text-xs"
+                  >
+                    <div>
+                      <p className="font-bold text-[#141210]">{skill.name}</p>
+                      <p className="text-[11px] text-[#141210]/60">
+                        {copy.blueprintTargetLevelTemplate.replace(
+                          "{level}",
+                          String(skill.requiredLevel)
+                        )}
+                      </p>
+                    </div>
+                    {skill.isCore && (
+                      <span className="bg-[#957D83] px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-[#F6F2E5]">
+                        {copy.blueprintCoreTag}
+                      </span>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Dynamic Visual Path Changing Per Job */}
+            <div className="border border-[#141210]/15 bg-white p-6 lg:col-span-7">
+              <h3 className="font-[family-name:var(--font-display)] text-2xl font-bold uppercase text-[#141210]">
+                {copy.blueprintPathHeading}
+              </h3>
+
+              <div className="mt-5 space-y-4">
+                {matchedItRoadmap
+                  ? matchedItRoadmap.stages.slice(0, 4).map((stage, idx) => (
+                      <div
+                        key={stage.id}
+                        className="flex items-start gap-4 border border-[#141210]/15 bg-[#FCF9F0] p-4"
+                      >
+                        <span className="flex h-8 w-8 shrink-0 items-center justify-center bg-[#141210] font-mono text-xs font-bold text-[#F6F2E5]">
+                          0{idx + 1}
+                        </span>
+                        <div>
+                          <h4 className="font-bold text-[#141210] text-sm">
+                            {stage.coreTitle[locale] ?? stage.coreTitle.en}
+                          </h4>
+                          <p className="mt-1 text-xs text-[#141210]/70">
+                            {stage.coreSummary[locale] ?? stage.coreSummary.en}
+                          </p>
+                        </div>
+                      </div>
+                    ))
+                  : selectedJobDetail.skills.slice(0, 5).map((skill, idx) => (
+                      <div
+                        key={skill.id}
+                        className="flex items-start gap-4 border border-[#141210]/15 bg-[#FCF9F0] p-4"
+                      >
+                        <span className="flex h-8 w-8 shrink-0 items-center justify-center bg-[#141210] font-mono text-xs font-bold text-[#F6F2E5]">
+                          0{idx + 1}
+                        </span>
+                        <div>
+                          <h4 className="font-bold text-[#141210] text-sm">
+                            {skill.name}
+                          </h4>
+                          <p className="mt-1 text-xs text-[#141210]/70">
+                            {skill.description}
+                          </p>
+                        </div>
+                      </div>
+                    ))}
+              </div>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#141210]/15 pt-6">
+            <p className="text-xs text-[#141210]/70">
+              {copy.settingsHint}{" "}
+              <Link
+                href="/settings"
+                className="font-bold text-[#141210] underline underline-offset-4"
+              >
+                {copy.settingsLink}
+              </Link>
+            </p>
+
+            <button
+              type="button"
+              disabled={busy}
+              onClick={handleBeginTest}
+              className="inline-flex min-h-12 cursor-pointer items-center gap-2 bg-[#141210] px-7 text-xs font-bold uppercase tracking-[0.1em] text-[#F6F2E5] hover:bg-[#957D83] disabled:opacity-60"
+            >
+              <Sparkles className="h-4 w-4" aria-hidden="true" />
+              <span>{busy ? copy.loadingTest : copy.beginTestBtn}</span>
+              <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
+            </button>
+          </div>
+        </section>
+      )}
+
+      {/* SCREEN 4: DYNAMIC GEMINI CALIBRATION QUIZ (WITH "I DON'T KNOW") */}
+      {step === 4 && currentQ && (
+        <section className="mx-auto max-w-3xl space-y-6 border border-[#141210]/15 bg-[#FCF9F0] p-6 sm:p-8">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#141210]/15 pb-4">
+            <span className="inline-flex items-center gap-1.5 bg-[#957D83] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#F6F2E5]">
+              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+              {poweredBy === "gemini"
+                ? copy.quizGeminiBadge
+                : copy.quizFallbackBadge}
+            </span>
+            <span className="font-mono text-xs font-bold text-[#141210]">
+              {copy.quizProgressTemplate
+                .replace("{current}", String(qIndex + 1))
+                .replace("{total}", String(questions.length))}
+            </span>
+          </div>
+
+          <div>
+            <p className="text-xs font-bold uppercase tracking-wider text-[#957D83]">
+              {currentQ.skillName}
+            </p>
+            <h2 className="mt-1 font-[family-name:var(--font-display)] text-2xl font-bold uppercase text-[#141210] sm:text-3xl">
+              {currentQ.prompt}
+            </h2>
+            <p className="mt-2 text-xs text-[#141210]/70">{copy.quizSubtitle}</p>
+          </div>
+
+          <div className="space-y-2.5">
+            {currentQ.options.map((opt) => {
+              const selected = answers[currentQ.skillSlug] === opt.level;
+              const isIdk = opt.level === 0;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => {
+                    setAnswers((prev) => ({
+                      ...prev,
+                      [currentQ.skillSlug]: opt.level,
+                    }));
+                    if (qIndex < questions.length - 1) {
+                      setQIndex((i) => i + 1);
+                    }
+                  }}
+                  className={cn(
+                    "flex min-h-12 w-full cursor-pointer items-center justify-between gap-3 border px-4 py-3 text-start text-sm font-semibold transition-colors",
+                    selected
+                      ? "border-[#141210] bg-[#141210] text-[#F6F2E5]"
+                      : isIdk
+                        ? "border-dashed border-[#957D83] bg-white text-[#957D83] hover:bg-[#957D83]/10"
+                        : "border-[#141210]/20 bg-white text-[#141210] hover:border-[#141210]"
+                  )}
+                >
+                  <span className="flex items-center gap-2.5">
+                    {isIdk && <HelpCircle className="h-4 w-4 shrink-0" aria-hidden="true" />}
+                    <span>{opt.label}</span>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="flex items-center justify-between pt-3">
+            <button
+              type="button"
+              onClick={() =>
+                qIndex > 0 ? setQIndex((i) => i - 1) : setStep(3)
+              }
+              className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 border border-[#141210]/25 bg-white px-4 text-xs font-bold uppercase text-[#141210]"
+            >
+              <ArrowLeft className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
+              <span>{copy.backBtn}</span>
+            </button>
+
+            {qIndex < questions.length - 1 ? (
+              <button
+                type="button"
+                disabled={answers[currentQ.skillSlug] === undefined}
+                onClick={() => setQIndex((i) => i + 1)}
+                className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 bg-[#141210] px-5 text-xs font-bold uppercase text-[#F6F2E5] disabled:opacity-45"
+              >
+                <span>{copy.nextStepBtn}</span>
+                <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
+              </button>
+            ) : (
+              <button
+                type="button"
+                disabled={busy || !allAnswered}
+                onClick={handleSubmitQuiz}
+                className="inline-flex min-h-11 cursor-pointer items-center gap-2 bg-[#141210] px-6 text-xs font-bold uppercase tracking-wider text-[#F6F2E5] hover:bg-[#957D83] disabled:opacity-50"
+              >
+                <span>{busy ? copy.submitting : copy.quizSubmit}</span>
+                <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
+              </button>
+            )}
+          </div>
+        </section>
+      )}
+
+      {/* SCREEN 5: READINESS RESULT + PROPOSED FORMATIONS (freeCodeCamp & External) */}
+      {step === 5 && diagnosticResult && (
+        <section className="space-y-8">
+          <div className="bg-[#141210] p-6 text-[#F6F2E5] sm:p-8">
+            <span className="inline-flex items-center gap-1.5 bg-[#957D83] px-3 py-1 font-mono text-xs font-bold uppercase">
+              <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+              {copy.resultsXpTemplate.replace(
+                "{xp}",
+                String(diagnosticResult.xpAwarded)
+              )}
+            </span>
+            <h2 className="mt-4 font-[family-name:var(--font-display)] text-4xl font-bold uppercase sm:text-5xl">
+              {copy.resultsTitleTemplate.replace(
+                "{pct}",
+                String(diagnosticResult.readiness.readinessPct)
+              )}
+            </h2>
+            <div className="mt-4 h-2.5 w-full overflow-hidden bg-white/15">
+              <div
+                className="h-full bg-[#957D83] transition-all duration-700"
+                style={{
+                  width: `${Math.min(100, diagnosticResult.readiness.readinessPct)}%`,
+                }}
+              />
+            </div>
+          </div>
+
+          {inlineEmbedId && (
+            <div className="border border-[#141210] bg-[#141210] p-2">
+              <div className="aspect-video w-full">
+                <iframe
+                  src={buildStreamingEmbedUrl(inlineEmbedId)}
+                  title="freeCodeCamp Lesson Preview"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                  className="h-full w-full"
+                />
+              </div>
+            </div>
+          )}
+
+          {/* Proposed Formations */}
+          <div className="space-y-4">
+            <h3 className="font-[family-name:var(--font-display)] text-3xl font-bold uppercase text-[#141210]">
+              {copy.resultsFormationsHeading}
+            </h3>
+
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+              {diagnosticResult.roadmapItems
+                .filter((item) => item.course)
+                .map((item) => {
+                  const course = item.course!;
+                  return (
+                    <article
+                      key={item.id}
+                      className="flex flex-col justify-between border border-[#141210]/15 bg-[#FCF9F0] p-5"
+                    >
+                      <div>
+                        <div className="flex items-center justify-between text-[11px] font-mono">
+                          <span className="font-bold uppercase text-[#957D83]">
+                            {course.provider} · {course.durationWeeks}w
+                          </span>
+                          <span className="font-bold text-[#141210]">
+                            {course.isFree
+                              ? copy.resultsFreeTag
+                              : copy.resultsPaidTagTemplate.replace(
+                                  "{price}",
+                                  String(course.priceTnd)
+                                )}
+                          </span>
+                        </div>
+                        <h4 className="mt-2 font-bold text-[#141210] text-sm">
+                          {course.title}
+                        </h4>
+                        <p className="mt-1 text-xs text-[#141210]/65">
+                          {item.skill.name} · Y{item.academicYear} S{item.semester}
+                        </p>
+                      </div>
+
+                      <div className="mt-5 flex flex-wrap gap-2">
+                        {course.embedUrl && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const match = course.embedUrl?.match(/embed\/([A-Za-z0-9_-]+)/);
+                              if (match?.[1]) setInlineEmbedId(match[1]);
+                            }}
+                            className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 bg-[#957D83] px-3 text-xs font-bold uppercase text-[#F6F2E5]"
+                          >
+                            <Play className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
+                            <span>{copy.resultsWatchInline}</span>
+                          </button>
+                        )}
+                        <a
+                          href={`/api/courses/${course.id}/redirect?screen=onboarding`}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex min-h-9 items-center gap-1.5 border border-[#141210] bg-white px-3 text-xs font-bold uppercase text-[#141210] hover:bg-[#141210] hover:text-[#F6F2E5]"
+                        >
+                          <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>{copy.resultsOpenExternal}</span>
+                          <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                        </a>
+                      </div>
+                    </article>
+                  );
+                })}
+            </div>
+          </div>
+
+          <div className="flex justify-end border-t border-[#141210]/15 pt-6">
+            <button
+              type="button"
+              onClick={() => router.push("/dashboard")}
+              className="inline-flex min-h-12 cursor-pointer items-center gap-2 bg-[#141210] px-7 text-xs font-bold uppercase tracking-[0.1em] text-[#F6F2E5] hover:bg-[#957D83]"
+            >
+              <span>{copy.goDashboardBtn}</span>
+              <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
+            </button>
+          </div>
+        </section>
       )}
     </div>
   );

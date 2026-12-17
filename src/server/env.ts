@@ -20,7 +20,8 @@ const envSchema = z.object({
   FLOUCI_APP_TOKEN: z.string().optional().default(""),
   FLOUCI_APP_SECRET: z.string().optional().default(""),
   RESEND_API_KEY: z.string().optional().default(""),
-  EMAIL_FROM: z.string().optional().default("noreply@careerpath.tn"),
+  EMAIL_FROM: z.string().optional().default("onboarding@resend.dev"),
+  OWNER_EMAIL: z.string().optional().default("gpt22376@gmail.com"),
 });
 
 export type ServerEnv = z.infer<typeof envSchema>;
