@@ -2,8 +2,9 @@
 
 import { useEffect, useState } from "react";
 
-const STORAGE_KEY = "skillbridge-splash-v2";
 const BRAND_NAME = "SKILL BRIDGE";
+// Module-level flag: replays on every fresh load / refresh, skips on internal SPA route returns
+let hasPlayedSplash = false;
 
 function rand(n: number) {
   const x = Math.sin(n * 127.1 + 311.7) * 43758.5453;
@@ -15,30 +16,24 @@ function rand(n: number) {
  * Plays ONLY once per browser tab session (stored in sessionStorage),
  * skips on reduced-motion / click / keypress, and requires zero extra packages.
  */
-export function SkillBridgeSplash() {
+export function SkillBridgeSplash({ onComplete }: { onComplete?: () => void } = {}) {
   const [phase, setPhase] = useState<"check" | "play" | "exit" | "done">("check");
 
   useEffect(() => {
     const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let seen = false;
-    try {
-      seen = sessionStorage.getItem(STORAGE_KEY) === "1";
-    } catch {
-      seen = false;
-    }
-
     const timers: number[] = [];
-    if (prefersReduced || seen) {
-      timers.push(window.setTimeout(() => setPhase("done"), 0));
+    if (prefersReduced || hasPlayedSplash) {
+      timers.push(
+        window.setTimeout(() => {
+          setPhase("done");
+          onComplete?.();
+        }, 0)
+      );
       return () => timers.forEach((id) => window.clearTimeout(id));
     }
 
     const markSeen = () => {
-      try {
-        sessionStorage.setItem(STORAGE_KEY, "1");
-      } catch {
-        // Storage blocked; safe to continue
-      }
+      hasPlayedSplash = true;
     };
 
     timers.push(window.setTimeout(() => setPhase("play"), 0));
@@ -46,6 +41,7 @@ export function SkillBridgeSplash() {
       window.setTimeout(() => {
         markSeen();
         setPhase("exit");
+        onComplete?.();
       }, 2100)
     );
     timers.push(window.setTimeout(() => setPhase("done"), 2700));
@@ -54,6 +50,7 @@ export function SkillBridgeSplash() {
       markSeen();
       timers.forEach((id) => window.clearTimeout(id));
       setPhase("exit");
+      onComplete?.();
       window.setTimeout(() => setPhase("done"), 350);
     };
 
@@ -62,7 +59,7 @@ export function SkillBridgeSplash() {
       timers.forEach((id) => window.clearTimeout(id));
       window.removeEventListener("keydown", skip);
     };
-  }, []);
+  }, [onComplete]);
 
   if (phase === "check" || phase === "done") return null;
 
@@ -73,6 +70,7 @@ export function SkillBridgeSplash() {
       aria-hidden
       onClick={() => {
         setPhase("exit");
+        onComplete?.();
         window.setTimeout(() => setPhase("done"), 350);
       }}
       className={`fixed inset-0 z-[100] flex cursor-pointer items-center justify-center bg-[#111315] transition-opacity duration-500 ${

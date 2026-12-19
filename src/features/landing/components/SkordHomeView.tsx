@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  ArrowLeft,
   ArrowRight,
   BarChart3,
   Briefcase,
@@ -12,15 +11,16 @@ import {
   UserPlus,
 } from "lucide-react";
 import Image from "next/image";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { Link } from "@/i18n/navigation";
-import { cn } from "@/lib/utils";
 import {
   ECONOMICS_ROADMAP_CATALOG,
   IT_ROADMAP_CATALOG,
   MANAGEMENT_ROADMAP_CATALOG,
 } from "@/features/roadmaps/catalog";
 import type { LiveHomeJob } from "../live-jobs";
+import { AboutCinemaSection } from "@/components/ui/about-cinema-section";
+import FilmRidgeGalleryHero from "@/components/ui/film-ridge-gallery-hero";
 import { SkillBridgeSplash } from "@/components/ui/skill-bridge-splash";
 import { TiltedGridHero } from "@/components/ui/tilted-grid-hero";
 import { WorkshopLight } from "@/components/ui/workshop-light";
@@ -62,82 +62,48 @@ export function SkordHomeView({
   liveJobs: LiveHomeJob[];
   totalLiveJobs: number;
 }) {
-  const [activeSlide, setActiveSlide] = useState<0 | 1>(0);
+  const [heroReady, setHeroReady] = useState(false);
+  const handleSplashComplete = useCallback(() => setHeroReady(true), []);
 
-  const slides = [
-    {
-      eyebrow:
-        locale === "fr"
-          ? `${totalLiveJobs > 0 ? totalLiveJobs : "40+"} Opportunités réelles en direct`
-          : locale === "ar"
-            ? `${totalLiveJobs > 0 ? totalLiveJobs : "+40"} فرصة حقيقية مباشرة الآن`
-            : `${totalLiveJobs > 0 ? totalLiveJobs : "40+"} Live Verified Opportunities`,
-      title:
-        locale === "fr"
-          ? "Des jobs réels en Tunisie & en remote adaptés à votre profil."
-          : locale === "ar"
-            ? "وظائف وفرص تربّص حقيقية في تونس وعن بُعد تناسب ملفك."
-            : "Real Tunisia & remote jobs matched to your profile.",
-      subtitle:
-        locale === "fr"
-          ? "Inscription rapide, profil professionnel complet et matching IA transparent vers des offres vérifiées."
-          : locale === "ar"
-            ? "تسجيل سريع، ملف مهني متكامل، ومطابقة ذكية مع فرص عمل وتربّص حقيقية."
-            : "Fast signup, structured career profile, and transparent AI matching to real opportunities.",
-      primaryCta:
-        locale === "fr"
-          ? "Voir les offres live"
-          : locale === "ar"
-            ? "تصفّح الفرص الآن"
-            : "Browse Live Jobs",
-      primaryHref: "/internships",
-      secondaryCta:
-        locale === "fr"
-          ? "Créer mon compte"
-          : locale === "ar"
-            ? "إنشاء حساب مجاني"
-            : "Sign Up Free",
-      secondaryHref: "/signup",
-      image: "/images/skord-hero.jpg",
-    },
-    {
-      eyebrow:
-        locale === "fr"
-          ? "Recrutement inversé · Entreprises"
-          : locale === "ar"
-            ? "التوظيف العكسي · للشركات"
-            : "Reverse Recruitment · For Companies",
-      title:
-        locale === "fr"
-          ? "Recrutez des talents tunisiens déjà qualifiés pour vos PFE & juniors."
-          : locale === "ar"
-            ? "وظّف طلبة ومواهب تونسية جاهزة لمشاريع التخرج والوظائف."
-            : "Hire ranked, opted-in Tunisian talent for PFE & junior roles.",
-      subtitle:
-        locale === "fr"
-          ? "Publiez une offre une seule fois. Notre moteur IA vous propose des candidats classés par compétences et éligibilité SIVP."
-          : locale === "ar"
-            ? "انشر عرضك مرة واحدة، وسيقوم الذكاء الاصطناعي بترتيب أنسب المرشحين حسب المهارات والأهلية."
-            : "Post once. Our 6-factor matching engine ranks opted-in candidates by verified skills, projects, and SIVP eligibility.",
-      primaryCta:
-        locale === "fr"
-          ? "Publier une offre"
-          : locale === "ar"
-            ? "نشر فرصة عمل"
-            : "Post an Opportunity",
-      primaryHref: "/signup?role=company",
-      secondaryCta:
-        locale === "fr"
-          ? "Comment ça marche"
-          : locale === "ar"
-            ? "كيف تعمل المنصة"
-            : "How It Works",
-      secondaryHref: "#how-it-works",
-      image: "/images/skord-it-studio.jpg",
-    },
-  ] as const;
-
-  const slide = slides[activeSlide];
+  const heroCopy =
+    locale === "fr"
+      ? {
+          line1: "Des carrières qui",
+          line2: "ne s'arrêtent jamais",
+          body: "Des roadmaps vidéo gratuites, un profil structuré et un matching IA transparent vers des opportunités réelles en Tunisie et en remote.",
+          ctaLabel: "Voir les offres live",
+          ctaHref: `/${locale}/internships`,
+          labels: [
+            "Skill Bridge",
+            "IT · Management · Économie",
+            "Frame",
+          ] as [string, string, string],
+        }
+      : locale === "ar"
+        ? {
+            line1: "مسارات مهنية",
+            line2: "تتطوّر باستمرار",
+            body: "خرائط طريق فيديو مجانية، ملف مهني منظم، ومطابقة ذكية وواضحة مع فرص عمل وتربّص حقيقية في تونس وعن بُعد.",
+            ctaLabel: "تصفّح الفرص الآن",
+            ctaHref: `/${locale}/internships`,
+            labels: [
+              "Skill Bridge",
+              "التكنولوجيا · الإدارة · الاقتصاد",
+              "Frame",
+            ] as [string, string, string],
+          }
+        : {
+            line1: "Careers that",
+            line2: "never sit still",
+            body: "Free video roadmaps, structured profiles, and transparent AI matching to real opportunities across Tunisia and remote teams.",
+            ctaLabel: "Browse Live Jobs",
+            ctaHref: `/${locale}/internships`,
+            labels: [
+              "Skill Bridge",
+              "IT · Management · Economics",
+              "Frame",
+            ] as [string, string, string],
+          };
 
   const domains = [
     {
@@ -264,136 +230,42 @@ export function SkordHomeView({
 
   return (
     <div className="min-h-screen bg-[#F8F7F4] text-[#111315]">
-      <SkillBridgeSplash />
+      <SkillBridgeSplash onComplete={handleSplashComplete} />
       {/* Untouched Public Skørd Top Navbar */}
       <SkordNavbar copy={navbarCopy} />
 
-      {/* 01 · 2-SLIDE FORGED EDITORIAL HERO (WebGL Window-Light + Kinetic Letters) */}
-      <section className="relative min-h-[100svh] overflow-hidden bg-[#111315] text-[#F8F7F4]">
-        <style>{`
-          .sb-letter {
-            display: inline-block;
-            transition: translate 0.65s cubic-bezier(0.34,1.56,0.64,1), scale 0.65s cubic-bezier(0.34,1.56,0.64,1), color 0.8s cubic-bezier(0.22,1,0.36,1);
-            transform-origin: 50% 100%;
-          }
-          @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-            .sb-letter:hover {
-              translate: 0 0.08em;
-              scale: 1.05 0.88;
-              color: #14B8A6;
-              transition: translate 0.07s ease-in, scale 0.07s ease-in, color 0.07s;
-            }
-          }
-          .sb-sheen::after {
-            content: '';
-            position: absolute;
-            inset: 0;
-            background: linear-gradient(100deg, transparent 28%, rgba(255,255,255,0.35) 50%, transparent 72%);
-            transform: translateX(-120%);
-            pointer-events: none;
-          }
-          .sb-sheen:hover::after {
-            transform: translateX(120%);
-            transition: transform 0.7s cubic-bezier(0.22,1,0.36,1);
-          }
-        `}</style>
+      {/* 01 · FILM RIDGE GALLERY HERO (Atmospheric Backdrop + Education Strip) */}
+      <FilmRidgeGalleryHero
+        line1={heroCopy.line1}
+        line2={heroCopy.line2}
+        body={heroCopy.body}
+        ctaLabel={heroCopy.ctaLabel}
+        ctaHref={heroCopy.ctaHref}
+        ready={heroReady}
+        height="100svh"
+        className="pt-16"
+        backdrop={
+          <>
+            <Image
+              src="/images/skord-hero.jpg"
+              alt="Skill Bridge studio backdrop"
+              fill
+              priority
+              className="object-cover opacity-20"
+            />
+            <WorkshopLight />
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#111315] via-transparent to-[#111315]/60" />
+          </>
+        }
+      />
 
-        <Image
-          key={slide.image}
-          src={slide.image}
-          alt={slide.title}
-          fill
-          priority
-          className="object-cover opacity-20 transition-opacity duration-700"
-        />
-        <WorkshopLight />
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#111315] via-transparent to-[#111315]/60" />
+      {/* 02 · ABOUT US (Cinema Preview + Floating Emerald Play Modal) */}
+      <AboutCinemaSection locale={locale} />
 
-        <div className="relative z-10 mx-auto flex min-h-[100svh] max-w-[1440px] flex-col justify-center px-5 pb-16 pt-28 sm:px-10 lg:px-14">
-          <div className="mx-auto max-w-4xl space-y-6 text-center">
-            <h1 className="font-[family-name:var(--font-display)] text-5xl font-bold uppercase leading-[0.94] tracking-[-0.03em] sm:text-7xl">
-              {locale === "ar" ? (
-                slide.title
-              ) : (
-                slide.title.split(" ").map((word, wIdx) => (
-                  <span key={`${activeSlide}-${wIdx}`} className="me-[0.22em] inline-block whitespace-nowrap">
-                    {word.split("").map((ch, cIdx) => (
-                      <span key={cIdx} className="sb-letter">
-                        {ch}
-                      </span>
-                    ))}
-                  </span>
-                ))
-              )}
-            </h1>
+      {/* Full-width accent divider line between About Us and Live Jobs */}
+      <div className="h-[2px] w-full bg-[#0F766E]" />
 
-            <p className="mx-auto max-w-2xl text-base leading-relaxed text-[#F8F7F4]/85 sm:text-lg">
-              {slide.subtitle}
-            </p>
-
-            <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-              <Link
-                href={slide.primaryHref}
-                className="sb-sheen relative inline-flex min-h-12 items-center gap-2 overflow-hidden bg-[#0F766E] px-6 text-xs font-bold uppercase tracking-[0.1em] text-[#F8F7F4] transition-all hover:-translate-y-0.5 hover:bg-[#14B8A6] hover:shadow-[0_14px_30px_-14px_rgba(20,184,166,0.75)]"
-              >
-                <span className="relative">{slide.primaryCta}</span>
-                <ArrowRight className="relative h-4 w-4 rtl:rotate-180" />
-              </Link>
-              <Link
-                href={slide.secondaryHref}
-                className="inline-flex min-h-12 items-center gap-2 border border-[#F8F7F4]/40 bg-transparent px-6 text-xs font-bold uppercase tracking-[0.1em] text-[#F8F7F4] transition-colors hover:bg-[#F8F7F4] hover:text-[#111315]"
-              >
-                <span>{slide.secondaryCta}</span>
-              </Link>
-            </div>
-          </div>
-
-          {/* 2-Slide Controls */}
-          <div className="mt-12 flex items-center justify-between border-t border-white/15 pt-6">
-            <div className="flex items-center gap-3">
-              {[0, 1].map((idx) => (
-                <button
-                  key={idx}
-                  type="button"
-                  onClick={() => setActiveSlide(idx as 0 | 1)}
-                  aria-label={`Slide ${idx + 1}`}
-                  className={cn(
-                    "cursor-pointer transition-all",
-                    activeSlide === idx
-                      ? "h-2 w-12 bg-[#0F766E]"
-                      : "h-2 w-6 bg-white/30 hover:bg-white/60"
-                  )}
-                />
-              ))}
-              <span className="ms-2 font-mono text-xs text-[#F8F7F4]/70">
-                0{activeSlide + 1} / 02 —{" "}
-                {activeSlide === 0 ? "Students" : "Companies"}
-              </span>
-            </div>
-
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                aria-label="Previous slide"
-                onClick={() => setActiveSlide((s) => (s === 0 ? 1 : 0))}
-                className="flex h-10 w-10 cursor-pointer items-center justify-center border border-white/25 text-[#F8F7F4] transition-colors hover:bg-white hover:text-[#111315]"
-              >
-                <ArrowLeft className="h-4 w-4 rtl:rotate-180" />
-              </button>
-              <button
-                type="button"
-                aria-label="Next slide"
-                onClick={() => setActiveSlide((s) => (s === 0 ? 1 : 0))}
-                className="flex h-10 w-10 cursor-pointer items-center justify-center border border-white/25 text-[#F8F7F4] transition-colors hover:bg-white hover:text-[#111315]"
-              >
-                <ArrowRight className="h-4 w-4 rtl:rotate-180" />
-              </button>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 02 · LIVE JOBS (3D Curved TiltedGridHero + See All Button) */}
+      {/* 03 · LIVE JOBS (3D Curved TiltedGridHero + See All Button) */}
       <section className="relative bg-[#F8F7F4]">
         <TiltedGridHero
           images={JOB_COVER_IMAGES.map((src, idx) => ({
@@ -410,7 +282,7 @@ export function SkordHomeView({
           <div className="relative z-10 flex h-full flex-col items-center justify-between px-5 py-16 text-center sm:px-10">
             <div className="max-w-3xl">
               <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#0F766E]">
-                01 ·{" "}
+                02 ·{" "}
                 {locale === "fr"
                   ? "OFFRES EN DIRECT · TUNISIE & REMOTE"
                   : locale === "ar"
@@ -452,13 +324,13 @@ export function SkordHomeView({
         </TiltedGridHero>
       </section>
 
-      {/* 03 · THE 3 CAREER DOMAINS (Museum-Grade Editorial Photo Cards!) */}
+      {/* 04 · THE 3 CAREER DOMAINS (Museum-Grade Editorial Photo Cards!) */}
       <section className="flex min-h-[100svh] flex-col justify-center border-y border-[#111315]/15 bg-[#111315] py-20 text-[#F8F7F4]">
         <div className="mx-auto w-full max-w-[1440px] px-5 sm:px-10 lg:px-14">
           <div className="flex flex-col items-center gap-4 pb-10 text-center">
             <div>
               <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#0F766E]">
-                02 ·{" "}
+                03 ·{" "}
                 {locale === "fr"
                   ? "3 DOMAINES · ROADMAPS GRATUITES"
                   : locale === "ar"
@@ -549,14 +421,14 @@ export function SkordHomeView({
         </div>
       </section>
 
-      {/* 04 · HOW IT WORKS (3 Simple Steps + Company Strip) */}
+      {/* 05 · HOW IT WORKS (3 Simple Steps + Company Strip) */}
       <section
         id="how-it-works"
         className="mx-auto flex min-h-[100svh] max-w-[1440px] flex-col justify-center px-5 py-20 sm:px-10 lg:px-14"
       >
         <div className="text-center">
           <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#0F766E]">
-            03 ·{" "}
+            04 ·{" "}
             {locale === "fr"
               ? "COMMENT ÇA MARCHE"
               : locale === "ar"
