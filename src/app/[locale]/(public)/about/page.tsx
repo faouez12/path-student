@@ -82,7 +82,7 @@ export default async function AboutPage({ params }: AboutPageProps) {
         <section className="grid items-center gap-10 border-b border-[#111315]/15 pb-14 lg:grid-cols-12">
           <div className="space-y-5 lg:col-span-7">
             <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#0F766E]">
-              {locale === "fr" ? "À PROPOS DE PATHSTUDENT" : locale === "ar" ? "من نحن" : "ABOUT PATHSTUDENT"}
+              {locale === "fr" ? "À PROPOS DE SKILL BRIDGE" : locale === "ar" ? "من نحن" : "ABOUT SKILL BRIDGE"}
             </p>
             <h1 className="font-[family-name:var(--font-display)] text-5xl font-bold uppercase leading-[0.94] tracking-[-0.03em] text-[#111315] sm:text-6xl">
               {locale === "fr"
@@ -93,10 +93,10 @@ export default async function AboutPage({ params }: AboutPageProps) {
             </h1>
             <p className="max-w-2xl text-base leading-relaxed text-[#111315]/75">
               {locale === "fr"
-                ? "PathStudent réunit en un seul espace des offres d'emploi et PFE réelles, un profil candidat structuré, un matching IA transparent et des roadmaps vidéo gratuites en IT, Management et Économie."
+                ? "Skill Bridge réunit en un seul espace des offres d'emploi et PFE réelles, un profil candidat structuré, un matching IA transparent et des roadmaps vidéo gratuites en IT, Management et Économie."
                 : locale === "ar"
-                  ? "تجمع PathStudent في مكان واحد فرص العمل والتربص الحقيقية، ملف مهني متكامل، مطابقة ذكية بالذكاء الاصطناعي، وخرائط طريق مجانية في تكنولوجيا المعلومات والإدارة والاقتصاد."
-                  : "PathStudent brings together live job & PFE opportunities, a structured candidate profile, transparent AI matching, and free curated video roadmaps across IT, Management, and Economics."}
+                  ? "تجمع Skill Bridge في مكان واحد فرص العمل والتربص الحقيقية، ملف مهني متكامل، مطابقة ذكية بالذكاء الاصطناعي، وخرائط طريق مجانية في تكنولوجيا المعلومات والإدارة والاقتصاد."
+                  : "Skill Bridge brings together live job & PFE opportunities, a structured candidate profile, transparent AI matching, and free curated video roadmaps across IT, Management, and Economics."}
             </p>
             <div className="flex flex-wrap gap-3 pt-2">
               <Link
@@ -119,7 +119,7 @@ export default async function AboutPage({ params }: AboutPageProps) {
           <div className="relative aspect-[4/3] w-full overflow-hidden border border-[#111315]/20 bg-[#111315] lg:col-span-5">
             <Image
               src="/images/skord-hero.jpg"
-              alt="PathStudent mission"
+              alt="Skill Bridge mission"
               fill
               className="object-cover"
             />

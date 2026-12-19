@@ -41,7 +41,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "PathStudent — Career Orientation, Skill Quests & Internships",
+  title: "Skill Bridge — Real Jobs, Career Roadmaps & AI Matching",
   description:
     "Know what to learn for your dream job. Practice timed quests, close ranked gaps, and unlock verified internships.",
 };

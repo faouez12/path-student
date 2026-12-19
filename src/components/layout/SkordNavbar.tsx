@@ -87,7 +87,7 @@ export function SkordNavbar({ copy }: { copy: SkordNavbarCopy }) {
           onClick={() => setOpen(false)}
           className="font-[family-name:var(--font-display)] text-2xl font-bold lowercase tracking-[-0.03em] text-[#F8F7F4] transition-opacity hover:opacity-85"
         >
-          path<span className="text-[#0F766E]">/</span>student
+          skill<span className="text-[#0F766E]"> </span>bridge
         </Link>
 
         <div className="flex items-center gap-3.5">

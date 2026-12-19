@@ -181,7 +181,7 @@ export function AccountMenuControl({
             </div>
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-bold text-[#F8F7F4]">
-                {user.name || "PathStudent"}
+                {user.name || "Skill Bridge"}
               </p>
               <p className="truncate text-[11px] text-[#F8F7F4]/60">
                 {user.email}

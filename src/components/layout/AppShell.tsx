@@ -93,7 +93,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             href="/"
             className="mb-8 font-[family-name:var(--font-display)] text-2xl font-bold lowercase tracking-[-0.03em] text-[#F8F7F4] hover:opacity-85"
           >
-            path<span className="text-[#0F766E]">/</span>student
+            skill<span className="text-[#0F766E]"> </span>bridge
           </Link>
 
           <nav aria-label="Workspace Navigation" className="space-y-1.5">
@@ -161,7 +161,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           href="/"
           className="font-[family-name:var(--font-display)] text-xl font-bold lowercase tracking-[-0.03em] text-[#F8F7F4]"
         >
-          path<span className="text-[#0F766E]">/</span>student
+          skill<span className="text-[#0F766E]"> </span>bridge
         </Link>
         <div className="flex items-center gap-2">
           <NotificationBell

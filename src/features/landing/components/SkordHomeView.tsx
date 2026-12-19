@@ -3,13 +3,9 @@
 import {
   ArrowLeft,
   ArrowRight,
-  ArrowUpRight,
   BarChart3,
   Briefcase,
-  Building2,
   Code2,
-  Globe,
-  MapPin,
   PlayCircle,
   ShieldCheck,
   Sparkles,
@@ -25,6 +21,9 @@ import {
   MANAGEMENT_ROADMAP_CATALOG,
 } from "@/features/roadmaps/catalog";
 import type { LiveHomeJob } from "../live-jobs";
+import { SkillBridgeSplash } from "@/components/ui/skill-bridge-splash";
+import { TiltedGridHero } from "@/components/ui/tilted-grid-hero";
+import { WorkshopLight } from "@/components/ui/workshop-light";
 import {
   SkordNavbar,
   type SkordNavbarCopy,
@@ -50,23 +49,6 @@ function countVideos(catalog: typeof IT_ROADMAP_CATALOG): number {
       ),
     0
   );
-}
-
-function formatCategoryLabel(category: string): string {
-  switch (category) {
-    case "pfe":
-      return "PFE";
-    case "internship":
-      return "Stage";
-    case "graduate":
-      return "Graduate";
-    case "apprenticeship":
-      return "Apprenticeship";
-    case "freelance":
-      return "Freelance";
-    default:
-      return "Full-Time";
-  }
 }
 
 export function SkordHomeView({
@@ -282,43 +264,80 @@ export function SkordHomeView({
 
   return (
     <div className="min-h-screen bg-[#F8F7F4] text-[#111315]">
+      <SkillBridgeSplash />
       {/* Untouched Public Skørd Top Navbar */}
       <SkordNavbar copy={navbarCopy} />
 
-      {/* 01 · 2-SLIDE EDITORIAL HERO */}
+      {/* 01 · 2-SLIDE FORGED EDITORIAL HERO (WebGL Window-Light + Kinetic Letters) */}
       <section className="relative min-h-[100svh] overflow-hidden bg-[#111315] text-[#F8F7F4]">
+        <style>{`
+          .sb-letter {
+            display: inline-block;
+            transition: translate 0.65s cubic-bezier(0.34,1.56,0.64,1), scale 0.65s cubic-bezier(0.34,1.56,0.64,1), color 0.8s cubic-bezier(0.22,1,0.36,1);
+            transform-origin: 50% 100%;
+          }
+          @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+            .sb-letter:hover {
+              translate: 0 0.08em;
+              scale: 1.05 0.88;
+              color: #14B8A6;
+              transition: translate 0.07s ease-in, scale 0.07s ease-in, color 0.07s;
+            }
+          }
+          .sb-sheen::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(100deg, transparent 28%, rgba(255,255,255,0.35) 50%, transparent 72%);
+            transform: translateX(-120%);
+            pointer-events: none;
+          }
+          .sb-sheen:hover::after {
+            transform: translateX(120%);
+            transition: transform 0.7s cubic-bezier(0.22,1,0.36,1);
+          }
+        `}</style>
+
         <Image
           key={slide.image}
           src={slide.image}
           alt={slide.title}
           fill
           priority
-          className="object-cover opacity-45 transition-opacity duration-500"
+          className="object-cover opacity-20 transition-opacity duration-700"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#111315] via-[#111315]/55 to-[#111315]/70" />
+        <WorkshopLight />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#111315] via-transparent to-[#111315]/60" />
 
-        <div className="relative z-10 mx-auto flex min-h-[100svh] max-w-[1440px] flex-col justify-end px-5 pb-16 pt-28 sm:px-10 lg:px-14">
-          <div className="max-w-4xl space-y-6">
-            <span className="inline-flex items-center gap-2 border border-[#F8F7F4]/25 bg-[#111315]/60 px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-[#F8F7F4] backdrop-blur-md">
-              <span className="h-2 w-2 rounded-full bg-[#0F766E]" />
-              {slide.eyebrow}
-            </span>
-
+        <div className="relative z-10 mx-auto flex min-h-[100svh] max-w-[1440px] flex-col justify-center px-5 pb-16 pt-28 sm:px-10 lg:px-14">
+          <div className="mx-auto max-w-4xl space-y-6 text-center">
             <h1 className="font-[family-name:var(--font-display)] text-5xl font-bold uppercase leading-[0.94] tracking-[-0.03em] sm:text-7xl">
-              {slide.title}
+              {locale === "ar" ? (
+                slide.title
+              ) : (
+                slide.title.split(" ").map((word, wIdx) => (
+                  <span key={`${activeSlide}-${wIdx}`} className="me-[0.22em] inline-block whitespace-nowrap">
+                    {word.split("").map((ch, cIdx) => (
+                      <span key={cIdx} className="sb-letter">
+                        {ch}
+                      </span>
+                    ))}
+                  </span>
+                ))
+              )}
             </h1>
 
-            <p className="max-w-2xl text-base leading-relaxed text-[#F8F7F4]/85 sm:text-lg">
+            <p className="mx-auto max-w-2xl text-base leading-relaxed text-[#F8F7F4]/85 sm:text-lg">
               {slide.subtitle}
             </p>
 
-            <div className="flex flex-wrap items-center gap-3 pt-2">
+            <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
               <Link
                 href={slide.primaryHref}
-                className="inline-flex min-h-12 items-center gap-2 bg-[#0F766E] px-6 text-xs font-bold uppercase tracking-[0.1em] text-[#F8F7F4] transition-colors hover:bg-[#F8F7F4] hover:text-[#111315]"
+                className="sb-sheen relative inline-flex min-h-12 items-center gap-2 overflow-hidden bg-[#0F766E] px-6 text-xs font-bold uppercase tracking-[0.1em] text-[#F8F7F4] transition-all hover:-translate-y-0.5 hover:bg-[#14B8A6] hover:shadow-[0_14px_30px_-14px_rgba(20,184,166,0.75)]"
               >
-                <span>{slide.primaryCta}</span>
-                <ArrowRight className="h-4 w-4 rtl:rotate-180" />
+                <span className="relative">{slide.primaryCta}</span>
+                <ArrowRight className="relative h-4 w-4 rtl:rotate-180" />
               </Link>
               <Link
                 href={slide.secondaryHref}
@@ -374,148 +393,69 @@ export function SkordHomeView({
         </div>
       </section>
 
-      {/* 02 · LIVE REAL JOBS (Photographic Cards Pulled From Postgres!) */}
-      <section className="mx-auto flex min-h-[100svh] max-w-[1440px] flex-col justify-center px-5 py-20 sm:px-10 lg:px-14">
-        <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#111315]/15 pb-6">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#0F766E]">
-              01 ·{" "}
-              {locale === "fr"
-                ? "OFFRES EN DIRECT · TUNISIE & REMOTE"
-                : locale === "ar"
-                  ? "فرص حقيقية مباشرة · تونس وعن بُعد"
-                  : "LIVE VERIFIED OPPORTUNITIES · TUNISIA & REMOTE"}
-            </p>
-            <h2 className="mt-2 font-[family-name:var(--font-display)] text-4xl font-bold uppercase leading-[0.95] tracking-[-0.025em] sm:text-5xl">
-              {locale === "fr"
-                ? "Opportunités réelles du moment"
-                : locale === "ar"
-                  ? "أحدث الفرص المتاحة الآن"
-                  : "Live Jobs Right Now"}
-            </h2>
+      {/* 02 · LIVE JOBS (3D Curved TiltedGridHero + See All Button) */}
+      <section className="relative bg-[#F8F7F4]">
+        <TiltedGridHero
+          images={JOB_COVER_IMAGES.map((src, idx) => ({
+            src,
+            alt: liveJobs[idx]?.title ?? "Live career opportunity",
+          }))}
+          tileHeight={30}
+          aspectRatio={16 / 10}
+          axis={54}
+          curve={78}
+          speed={4}
+          className="h-[100svh] w-full bg-[#F8F7F4]"
+        >
+          <div className="relative z-10 flex h-full flex-col items-center justify-between px-5 py-16 text-center sm:px-10">
+            <div className="max-w-3xl">
+              <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#0F766E]">
+                01 ·{" "}
+                {locale === "fr"
+                  ? "OFFRES EN DIRECT · TUNISIE & REMOTE"
+                  : locale === "ar"
+                    ? "فرص حقيقية مباشرة · تونس وعن بُعد"
+                    : "LIVE OPPORTUNITIES · TUNISIA & REMOTE"}
+              </p>
+              <h2 className="mt-3 font-[family-name:var(--font-display)] text-5xl font-bold uppercase leading-[0.94] tracking-[-0.03em] text-[#111315] sm:text-6xl">
+                {locale === "fr"
+                  ? "Opportunités du moment"
+                  : locale === "ar"
+                    ? "أحدث الفرص المتاحة الآن"
+                    : "Live Jobs Right Now"}
+              </h2>
+            </div>
+
+            <div className="flex flex-col items-center gap-5">
+              <p className="max-w-xl text-sm leading-relaxed text-[#111315]/75 sm:text-base">
+                {locale === "fr"
+                  ? "Des offres d'emploi, stages et PFE en Tunisie et en télétravail — mises à jour en continu et accessibles en un clic."
+                  : locale === "ar"
+                    ? "وظائف وفرص تربص ومشاريع تخرج في تونس وعن بُعد — متجددة باستمرار وبرابط تقديم مباشر."
+                    : "Jobs, internships, and PFE roles across Tunisia and remote teams — refreshed continuously with direct apply links."}
+              </p>
+              <Link
+                href="/internships"
+                className="inline-flex min-h-12 items-center gap-2 bg-[#111315] px-8 text-xs font-bold uppercase tracking-[0.1em] text-[#F8F7F4] transition-colors hover:bg-[#0F766E]"
+              >
+                <span>
+                  {locale === "fr"
+                    ? `Voir toutes les offres (${totalLiveJobs})`
+                    : locale === "ar"
+                      ? `عرض كل الفرص (${totalLiveJobs})`
+                      : `See All Jobs (${totalLiveJobs})`}
+                </span>
+                <ArrowRight className="h-4 w-4 rtl:rotate-180" />
+              </Link>
+            </div>
           </div>
-
-          <Link
-            href="/internships"
-            className="inline-flex min-h-11 items-center gap-2 border border-[#111315] bg-[#111315] px-5 text-xs font-bold uppercase tracking-wider text-[#F8F7F4] transition-colors hover:bg-[#0F766E] hover:border-[#0F766E]"
-          >
-            <span>
-              {locale === "fr"
-                ? `Voir les ${totalLiveJobs} offres`
-                : locale === "ar"
-                  ? `عرض كل الفرص (${totalLiveJobs})`
-                  : `View all ${totalLiveJobs} live jobs`}
-            </span>
-            <ArrowRight className="h-4 w-4 rtl:rotate-180" />
-          </Link>
-        </div>
-
-        {liveJobs.length > 0 ? (
-          <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {liveJobs.map((job, idx) => {
-              const coverImg = JOB_COVER_IMAGES[idx % JOB_COVER_IMAGES.length]!;
-              const initials = job.companyName.slice(0, 2).toUpperCase();
-              const applyHref = job.externalUrl || "/internships";
-              const isExternal = Boolean(job.externalUrl);
-
-              return (
-                <article
-                  key={job.id}
-                  className="group flex flex-col overflow-hidden border border-[#111315]/15 bg-[#FFFFFF] transition-all duration-300 hover:-translate-y-1 hover:border-[#111315] hover:shadow-[0_20px_40px_-24px_rgba(20,18,16,0.35)]"
-                >
-                  {/* Editorial Photo Header */}
-                  <div className="relative h-44 w-full overflow-hidden bg-[#111315]">
-                    <Image
-                      src={coverImg}
-                      alt={job.title}
-                      fill
-                      className="object-cover transition-transform duration-500 group-hover:scale-105"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#111315]/90 via-[#111315]/30 to-transparent" />
-
-                    <div className="absolute inset-x-4 top-4 flex items-center justify-between gap-2">
-                      <span className="bg-[#0F766E] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-[#F8F7F4]">
-                        {formatCategoryLabel(job.category)}
-                      </span>
-                      <span className="inline-flex items-center gap-1 border border-white/25 bg-[#111315]/70 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#F8F7F4] backdrop-blur-sm">
-                        {job.workMode === "remote" ? (
-                          <Globe className="h-3 w-3 text-[#0F766E]" />
-                        ) : (
-                          <MapPin className="h-3 w-3 text-[#0F766E]" />
-                        )}
-                        {job.isTunisia ? "Tunisia" : job.workMode}
-                      </span>
-                    </div>
-
-                    <div className="absolute inset-x-4 bottom-3 flex items-center gap-2.5">
-                      <span className="flex h-8 w-8 shrink-0 items-center justify-center bg-[#F8F7F4] font-mono text-[11px] font-bold text-[#111315]">
-                        {initials}
-                      </span>
-                      <div className="min-w-0 text-[#F8F7F4]">
-                        <p className="truncate text-xs font-bold">{job.companyName}</p>
-                        <p className="truncate text-[10px] text-[#F8F7F4]/75">
-                          {job.city}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Card Body */}
-                  <div className="flex flex-1 flex-col justify-between p-5">
-                    <div>
-                      <h3 className="line-clamp-2 font-[family-name:var(--font-display)] text-2xl font-bold uppercase leading-[1.05] tracking-[-0.015em] text-[#111315]">
-                        {job.title}
-                      </h3>
-                      <p className="mt-2 inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-[#111315]/55">
-                        <Building2 className="h-3 w-3 text-[#0F766E]" />
-                        via {job.sourceName}
-                      </p>
-                    </div>
-
-                    <div className="mt-5 flex items-center justify-between border-t border-[#111315]/10 pt-4">
-                      <span className="text-[11px] font-bold uppercase tracking-wider text-[#0F766E]">
-                        Verified Source
-                      </span>
-                      {isExternal ? (
-                        <a
-                          href={applyHref}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="inline-flex items-center gap-1 text-xs font-bold uppercase tracking-wider text-[#111315] transition-colors hover:text-[#0F766E]"
-                        >
-                          <span>Apply Direct</span>
-                          <ArrowUpRight className="h-3.5 w-3.5" />
-                        </a>
-                      ) : (
-                        <Link
-                          href="/internships"
-                          className="inline-flex items-center gap-1 text-xs font-bold uppercase tracking-wider text-[#111315] transition-colors hover:text-[#0F766E]"
-                        >
-                          <span>View Offer</span>
-                          <ArrowRight className="h-3.5 w-3.5" />
-                        </Link>
-                      )}
-                    </div>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-        ) : (
-          <div className="mt-8 border border-[#111315]/15 bg-[#FFFFFF] p-8 text-center text-sm text-[#111315]/70">
-            Live opportunities are syncing — visit{" "}
-            <Link href="/internships" className="font-bold underline">
-              /internships
-            </Link>{" "}
-            to explore available offers.
-          </div>
-        )}
+        </TiltedGridHero>
       </section>
 
       {/* 03 · THE 3 CAREER DOMAINS (Museum-Grade Editorial Photo Cards!) */}
       <section className="flex min-h-[100svh] flex-col justify-center border-y border-[#111315]/15 bg-[#111315] py-20 text-[#F8F7F4]">
         <div className="mx-auto w-full max-w-[1440px] px-5 sm:px-10 lg:px-14">
-          <div className="flex flex-wrap items-end justify-between gap-4 pb-10">
+          <div className="flex flex-col items-center gap-4 pb-10 text-center">
             <div>
               <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#0F766E]">
                 02 ·{" "}
@@ -614,21 +554,23 @@ export function SkordHomeView({
         id="how-it-works"
         className="mx-auto flex min-h-[100svh] max-w-[1440px] flex-col justify-center px-5 py-20 sm:px-10 lg:px-14"
       >
-        <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#0F766E]">
-          03 ·{" "}
-          {locale === "fr"
-            ? "COMMENT ÇA MARCHE"
-            : locale === "ar"
-              ? "كيف تعمل المنصة"
-              : "HOW IT WORKS"}
-        </p>
-        <h2 className="mt-2 font-[family-name:var(--font-display)] text-4xl font-bold uppercase leading-[0.95] tracking-[-0.025em] sm:text-5xl">
-          {locale === "fr"
-            ? "Simple. Transparent. Réel."
-            : locale === "ar"
-              ? "بسيط. شفاف. حقيقي."
-              : "Simple. Fair. Real."}
-        </h2>
+        <div className="text-center">
+          <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#0F766E]">
+            03 ·{" "}
+            {locale === "fr"
+              ? "COMMENT ÇA MARCHE"
+              : locale === "ar"
+                ? "كيف تعمل المنصة"
+                : "HOW IT WORKS"}
+          </p>
+          <h2 className="mt-2 font-[family-name:var(--font-display)] text-4xl font-bold uppercase leading-[0.95] tracking-[-0.025em] sm:text-5xl">
+            {locale === "fr"
+              ? "Simple. Transparent. Réel."
+              : locale === "ar"
+                ? "بسيط. شفاف. حقيقي."
+                : "Simple. Fair. Real."}
+          </h2>
+        </div>
 
         <div className="mt-10 grid gap-6 md:grid-cols-3">
           {steps.map((s) => {
@@ -695,7 +637,7 @@ export function SkordHomeView({
                 href="/"
                 className="font-[family-name:var(--font-display)] text-3xl font-bold lowercase tracking-[-0.03em] text-[#F8F7F4]"
               >
-                path<span className="text-[#0F766E]">/</span>student
+                skill<span className="text-[#0F766E]"> </span>bridge
               </Link>
               <p className="max-w-sm text-sm leading-relaxed text-[#F8F7F4]/70">
                 {locale === "fr"
@@ -809,7 +751,7 @@ export function SkordHomeView({
           </div>
 
           <div className="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-6 text-xs text-[#F8F7F4]/55">
-            <p>© {new Date().getFullYear()} PathStudent. All rights reserved.</p>
+            <p>© {new Date().getFullYear()} Skill Bridge. All rights reserved.</p>
             <p>Built for students, graduates & employers in Tunisia.</p>
           </div>
         </div>
