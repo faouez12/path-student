@@ -151,6 +151,7 @@ export function TrackLandingView({
         </div>
 
         <RoadmapDetailView
+          key={activeEntry.slug}
           locale={locale}
           entry={activeEntry}
           copy={detailCopy}

@@ -1,35 +1,30 @@
 "use client";
 
-import { CheckCircle2, Settings, Target } from "lucide-react";
-import { useEffect, useState } from "react";
-import { Link } from "@/i18n/navigation";
-import { ApiClientError, apiFetch } from "@/lib/api";
-import { useSession } from "@/lib/auth-client";
+import {
+  Globe,
+  LogOut,
+  Settings,
+  ShieldCheck,
+  UserCircle2,
+} from "lucide-react";
+import { useState } from "react";
+import { Link, usePathname, useRouter } from "@/i18n/navigation";
+import { routing, type AppLocale } from "@/i18n/routing";
+import { signOut, useSession } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
 import type { SupportedLocale } from "@/server/i18n/locale";
 import type { SettingsCopy } from "../copy";
 
-type JobItem = {
-  slug: string;
-  title: string;
-  salaryMinTnd: number;
-  salaryMaxTnd: number;
-  field: { slug: string; name: string };
-};
+const LOCALE_OPTIONS: Array<{ code: AppLocale; label: string }> = [
+  { code: "fr", label: "Français (FR)" },
+  { code: "en", label: "English (EN)" },
+  { code: "ar", label: "العربية (AR)" },
+];
 
-const LEVELS = [
-  "bac",
-  "l1",
-  "l2",
-  "l3",
-  "master_1",
-  "master_2",
-  "eng_1",
-  "eng_2",
-  "eng_3",
-  "graduate",
-] as const;
-
+/**
+ * Clean, real account settings page styled in Skørd colors:
+ * Account Identity, Language, Privacy Summary, Portfolio link, and Sign Out.
+ */
 export function StudentSettingsView({
   locale,
   copy,
@@ -38,95 +33,38 @@ export function StudentSettingsView({
   copy: SettingsCopy;
 }) {
   const { data: session, isPending } = useSession();
+  const router = useRouter();
+  const pathname = usePathname();
+  const [signingOut, setSigningOut] = useState(false);
 
-  const [country, setCountry] = useState("TN");
-  const [city, setCity] = useState("Tunis");
-  const [academicLevel, setAcademicLevel] = useState("l2");
-  const [savedOk, setSavedOk] = useState(false);
+  const user = session?.user as
+    | { name?: string; email?: string; role?: string }
+    | undefined;
 
-  const [activeGoal, setActiveGoal] = useState<{ slug: string; title: string } | null>(
-    null
-  );
-  const [jobsList, setJobsList] = useState<JobItem[]>([]);
-  const [upgradeRequired, setUpgradeRequired] = useState(false);
-  const [busy, setBusy] = useState(false);
-
-  useEffect(() => {
-    if (!session?.user) return;
-    let cancelled = false;
-    Promise.all([
-      apiFetch<{
-        profile: { country: string; city: string | null; academicLevel: string } | null;
-      }>(`/api/student/onboarding?locale=${locale}`),
-      apiFetch<{ dreamJob: { slug: string; title: string } | null }>(
-        `/api/student/goal?locale=${locale}`
-      ),
-      apiFetch<{ jobs: JobItem[] }>(`/api/jobs?locale=${locale}`),
-    ])
-      .then(([ob, goal, j]) => {
-        if (cancelled) return;
-        if (ob.profile) {
-          setCountry(ob.profile.country || "TN");
-          if (ob.profile.city) setCity(ob.profile.city);
-          if (ob.profile.academicLevel) setAcademicLevel(ob.profile.academicLevel);
-        }
-        setActiveGoal(goal.dreamJob);
-        setJobsList(j.jobs);
-      })
-      .catch(() => {});
-
-    return () => {
-      cancelled = true;
-    };
-  }, [locale, session?.user]);
-
-  async function handleSaveProfile(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    setSavedOk(false);
-    setBusy(true);
-    try {
-      await apiFetch(`/api/student/onboarding?locale=${locale}`, {
-        method: "PATCH",
-        body: JSON.stringify({
-          country: country.trim().toUpperCase(),
-          city: city.trim() || undefined,
-          academicLevel,
-          preferredLocale: locale,
-        }),
-      });
-      setSavedOk(true);
-    } finally {
-      setBusy(false);
-    }
+  function handleLanguageSwitch(nextLocale: AppLocale) {
+    if (nextLocale === locale) return;
+    router.replace(pathname, { locale: nextLocale });
   }
 
-  async function handleSwitchJob(jobSlug: string) {
-    setUpgradeRequired(false);
-    setBusy(true);
+  async function handleSignOut() {
+    setSigningOut(true);
     try {
-      const res = await apiFetch<{ dreamJob: { slug: string; title: string } }>(
-        `/api/student/goal?locale=${locale}`,
-        {
-          method: "POST",
-          body: JSON.stringify({ jobSlug }),
-        }
-      );
-      setActiveGoal(res.dreamJob);
-    } catch (err) {
-      if (err instanceof ApiClientError && err.status === 402) {
-        setUpgradeRequired(true);
-      }
+      await signOut();
+      router.push("/login");
     } finally {
-      setBusy(false);
+      setSigningOut(false);
     }
   }
 
   if (!isPending && !session?.user) {
     return (
-      <div className="py-10 text-center">
+      <div className="py-16 text-center">
+        <p className="mb-4 text-sm text-[#141210]/70">
+          Sign in to manage your account settings.
+        </p>
         <Link
           href="/login"
-          className="inline-flex min-h-11 items-center bg-[#141210] px-5 text-xs font-bold uppercase text-[#F6F2E5]"
+          className="inline-flex min-h-11 items-center bg-[#141210] px-6 text-xs font-bold uppercase tracking-wider text-[#F6F2E5] hover:bg-[#957D83]"
         >
           Sign in
         </Link>
@@ -135,154 +73,129 @@ export function StudentSettingsView({
   }
 
   return (
-    <div className="mx-auto max-w-4xl space-y-8">
+    <div className="mx-auto max-w-3xl space-y-6">
       <header className="border-b border-[#141210]/15 pb-5">
         <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.12em] text-[#957D83]">
           <Settings className="h-4 w-4" aria-hidden="true" />
           <span>{copy.eyebrow}</span>
         </div>
         <h1 className="mt-2 font-[family-name:var(--font-display)] text-4xl font-bold uppercase text-[#141210]">
-          {copy.title}
+          Account Settings
         </h1>
-        <p className="mt-1.5 text-sm text-[#141210]/70">{copy.subtitle}</p>
+        <p className="mt-1 text-sm text-[#141210]/70">
+          Manage your account identity, preferred language, privacy, and active session.
+        </p>
       </header>
 
-      <div className="grid gap-8 lg:grid-cols-12">
-        {/* Profile Form */}
-        <form
-          onSubmit={handleSaveProfile}
-          className="space-y-4 border border-[#141210]/15 bg-[#FCF9F0] p-6 lg:col-span-5"
-        >
-          <h2 className="font-[family-name:var(--font-display)] text-2xl font-bold uppercase text-[#141210]">
-            {copy.profileHeading}
+      {/* 1. Account Identity */}
+      <section className="space-y-4 border border-[#141210]/15 bg-[#FCF9F0] p-6">
+        <div className="flex items-center gap-2 border-b border-[#141210]/10 pb-3">
+          <UserCircle2 className="h-4 w-4 text-[#957D83]" aria-hidden="true" />
+          <h2 className="text-xs font-bold uppercase tracking-wider text-[#141210]">
+            01 · Account Identity
           </h2>
+        </div>
 
-          {savedOk && (
-            <div className="flex items-center gap-2 border border-[#957D83] bg-[#957D83]/15 px-3 py-2 text-xs font-bold text-[#141210]">
-              <CheckCircle2 className="h-4 w-4 text-[#957D83]" aria-hidden="true" />
-              <span>{copy.savedNotice}</span>
-            </div>
-          )}
-
+        <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label className="mb-1 block text-xs font-bold uppercase text-[#141210]/75">
-              {copy.countryLabel}
-            </label>
-            <select
-              value={country}
-              onChange={(e) => setCountry(e.target.value)}
-              className="min-h-11 w-full border border-[#141210]/20 bg-white px-3 text-sm text-[#141210]"
-            >
-              <option value="TN">Tunisia (TN)</option>
-              <option value="FR">France (FR)</option>
-              <option value="MA">Morocco (MA)</option>
-              <option value="REM">Remote / International</option>
-            </select>
+            <p className="text-[11px] font-bold uppercase tracking-wider text-[#141210]/55">
+              Full Name
+            </p>
+            <p className="mt-1 border border-[#141210]/15 bg-white px-3.5 py-2.5 text-sm font-semibold text-[#141210]">
+              {user?.name || "—"}
+            </p>
           </div>
-
           <div>
-            <label className="mb-1 block text-xs font-bold uppercase text-[#141210]/75">
-              {copy.cityLabel}
-            </label>
-            <input
-              type="text"
-              value={city}
-              onChange={(e) => setCity(e.target.value)}
-              className="min-h-11 w-full border border-[#141210]/20 bg-white px-3 text-sm text-[#141210]"
-            />
+            <p className="text-[11px] font-bold uppercase tracking-wider text-[#141210]/55">
+              Email Address
+            </p>
+            <p className="mt-1 border border-[#141210]/15 bg-white px-3.5 py-2.5 text-sm font-semibold text-[#141210]">
+              {user?.email || "—"}
+            </p>
           </div>
+        </div>
 
-          <div>
-            <label className="mb-1 block text-xs font-bold uppercase text-[#141210]/75">
-              {copy.levelLabel}
-            </label>
-            <select
-              value={academicLevel}
-              onChange={(e) => setAcademicLevel(e.target.value)}
-              className="min-h-11 w-full border border-[#141210]/20 bg-white px-3 text-sm text-[#141210]"
-            >
-              {LEVELS.map((lvl) => (
-                <option key={lvl} value={lvl}>
-                  {copy.levels[lvl] ?? lvl}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <button
-            type="submit"
-            disabled={busy}
-            className="min-h-11 w-full cursor-pointer bg-[#141210] px-4 text-xs font-bold uppercase tracking-wider text-[#F6F2E5] hover:bg-[#957D83]"
-          >
-            {copy.saveProfileBtn}
-          </button>
-        </form>
-
-        {/* Target Jobs Switcher / Adder */}
-        <section className="space-y-4 border border-[#141210]/15 bg-[#FCF9F0] p-6 lg:col-span-7">
-          <h2 className="font-[family-name:var(--font-display)] text-2xl font-bold uppercase text-[#141210]">
-            {copy.jobsHeading}
-          </h2>
-          <p className="text-xs font-bold uppercase text-[#957D83]">
-            {activeGoal
-              ? copy.currentGoalTemplate.replace("{title}", activeGoal.title)
-              : copy.noGoalLabel}
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+          <p className="text-xs text-[#141210]/65">
+            Want to edit your education, governorate, languages, formations, or CV?
           </p>
+          <Link
+            href="/portfolio"
+            className="inline-flex min-h-9 items-center border border-[#141210] bg-white px-4 text-xs font-bold uppercase tracking-wider text-[#141210] hover:bg-[#141210] hover:text-[#F6F2E5]"
+          >
+            Open Portfolio Wizard
+          </Link>
+        </div>
+      </section>
 
-          {upgradeRequired && (
-            <div className="flex flex-wrap items-center justify-between gap-2 border border-[#141210] bg-[#141210] p-4 text-xs text-[#F6F2E5]">
-              <span>{copy.upgradeNotice}</span>
-              <Link
-                href="/pricing"
-                className="bg-[#957D83] px-3 py-1.5 font-bold uppercase text-[#F6F2E5]"
-              >
-                {copy.upgradeCta}
-              </Link>
-            </div>
-          )}
+      {/* 2. Language Preferences */}
+      <section className="space-y-4 border border-[#141210]/15 bg-[#FCF9F0] p-6">
+        <div className="flex items-center gap-2 border-b border-[#141210]/10 pb-3">
+          <Globe className="h-4 w-4 text-[#957D83]" aria-hidden="true" />
+          <h2 className="text-xs font-bold uppercase tracking-wider text-[#141210]">
+            02 · Language Preference
+          </h2>
+        </div>
 
-          <div className="grid gap-2.5 sm:grid-cols-2">
-            {jobsList.map((job) => {
-              const isCurrent = activeGoal?.slug === job.slug;
+        <div className="flex flex-wrap gap-2">
+          {LOCALE_OPTIONS.filter((o) => routing.locales.includes(o.code)).map(
+            (opt) => {
+              const active = opt.code === locale;
               return (
-                <div
-                  key={job.slug}
+                <button
+                  key={opt.code}
+                  type="button"
+                  onClick={() => handleLanguageSwitch(opt.code)}
                   className={cn(
-                    "flex flex-col justify-between border p-3.5",
-                    isCurrent
-                      ? "border-[#141210] bg-white"
-                      : "border-[#141210]/15 bg-[#F6F2E5]"
+                    "cursor-pointer border px-4 py-2.5 text-xs font-bold uppercase tracking-wider transition-colors",
+                    active
+                      ? "border-[#141210] bg-[#141210] text-[#F6F2E5]"
+                      : "border-[#141210]/20 bg-white text-[#141210] hover:border-[#957D83]"
                   )}
                 >
-                  <div>
-                    <span className="font-mono text-[10px] font-bold uppercase text-[#957D83]">
-                      {job.field.name} · {job.salaryMinTnd}–{job.salaryMaxTnd} TND
-                    </span>
-                    <p className="mt-1 font-bold text-[#141210] text-sm">
-                      {job.title}
-                    </p>
-                  </div>
-
-                  <button
-                    type="button"
-                    disabled={isCurrent || busy}
-                    onClick={() => handleSwitchJob(job.slug)}
-                    className={cn(
-                      "mt-3 inline-flex min-h-9 cursor-pointer items-center justify-center gap-1 text-xs font-bold uppercase",
-                      isCurrent
-                        ? "bg-[#957D83] text-[#F6F2E5]"
-                        : "bg-[#141210] text-[#F6F2E5] hover:bg-[#957D83]"
-                    )}
-                  >
-                    <Target className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>{isCurrent ? copy.activeGoalTag : copy.switchJobBtn}</span>
-                  </button>
-                </div>
+                  {opt.label}
+                </button>
               );
-            })}
-          </div>
-        </section>
-      </div>
+            }
+          )}
+        </div>
+      </section>
+
+      {/* 3. Privacy & Data Protection */}
+      <section className="space-y-3 border border-[#141210]/15 bg-[#FCF9F0] p-6">
+        <div className="flex items-center gap-2 border-b border-[#141210]/10 pb-3">
+          <ShieldCheck className="h-4 w-4 text-[#957D83]" aria-hidden="true" />
+          <h2 className="text-xs font-bold uppercase tracking-wider text-[#141210]">
+            03 · Privacy & AI Fairness
+          </h2>
+        </div>
+
+        <p className="text-xs leading-relaxed text-[#141210]/75">
+          We never collect your CIN, street address, age, gender, or religion. AI opportunity matching only evaluates your declared and verified skills, education, languages, projects, and location preferences — and never auto-applies on your behalf.
+        </p>
+      </section>
+
+      {/* 4. Session & Sign Out */}
+      <section className="flex flex-wrap items-center justify-between gap-4 border border-[#141210]/15 bg-[#FCF9F0] p-6">
+        <div>
+          <h2 className="text-xs font-bold uppercase tracking-wider text-[#141210]">
+            04 · Active Session
+          </h2>
+          <p className="mt-1 text-xs text-[#141210]/65">
+            Signed in as <span className="font-semibold">{user?.email}</span>
+          </p>
+        </div>
+
+        <button
+          type="button"
+          disabled={signingOut}
+          onClick={handleSignOut}
+          className="inline-flex min-h-10 cursor-pointer items-center gap-2 border border-rose-300 bg-rose-50 px-5 text-xs font-bold uppercase tracking-wider text-rose-800 hover:bg-rose-700 hover:text-white disabled:opacity-60"
+        >
+          <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>{signingOut ? "Signing out..." : "Sign Out"}</span>
+        </button>
+      </section>
     </div>
   );
 }

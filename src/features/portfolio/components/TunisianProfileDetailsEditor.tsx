@@ -120,6 +120,49 @@ export function TunisianProfileDetailsEditor({
 
   const sectionDoneByKey = new Map(completion.sections.map((s) => [s.key, s.done]));
 
+  function validateStep(stepIndex: number): string | null {
+    if (stepIndex === 0) {
+      if (!governorate.trim()) return "Veuillez sélectionner votre gouvernorat.";
+      if (!university.trim()) return "Veuillez renseigner votre établissement / université.";
+      if (!specialty.trim()) return "Veuillez renseigner votre spécialité / filière.";
+    }
+    if (stepIndex === 1) {
+      if (preferredContractTypes.length === 0) {
+        return "Veuillez sélectionner au moins un type de contrat souhaité.";
+      }
+    }
+    if (stepIndex === 2) {
+      if (languages.length === 0) {
+        return "Veuillez ajouter au moins une langue maîtrisée.";
+      }
+    }
+    if (stepIndex === 4) {
+      const urlCheck = (v: string) =>
+        !v.trim() || /^https?:\/\/.+/i.test(v.trim());
+      if (!urlCheck(githubUrl)) return "Le lien GitHub doit commencer par https://";
+      if (!urlCheck(linkedinUrl)) return "Le lien LinkedIn doit commencer par https://";
+    }
+    return null;
+  }
+
+  function handleStepJump(targetStep: number) {
+    if (targetStep <= step) {
+      setErrMsg(null);
+      setStep(targetStep);
+      return;
+    }
+    for (let i = step; i < targetStep; i += 1) {
+      const validationError = validateStep(i);
+      if (validationError) {
+        setStep(i);
+        setErrMsg(validationError);
+        return;
+      }
+    }
+    setErrMsg(null);
+    setStep(targetStep);
+  }
+
   function toggleContract(id: string) {
     setPreferredContractTypes((prev) =>
       prev.includes(id) ? prev.filter((c) => c !== id) : [...prev, id]
@@ -162,6 +205,11 @@ export function TunisianProfileDetailsEditor({
   }
 
   async function handleSave(advance?: boolean) {
+    const validationError = validateStep(step);
+    if (validationError) {
+      setErrMsg(validationError);
+      return;
+    }
     setSaving(true);
     setErrMsg(null);
     setSavedMsg(null);
@@ -249,7 +297,7 @@ export function TunisianProfileDetailsEditor({
                 <button
                   key={ws.key}
                   type="button"
-                  onClick={() => setStep(ws.id)}
+                  onClick={() => handleStepJump(ws.id)}
                   className={cn(
                     "flex cursor-pointer items-center gap-2 border-b-2 px-3 py-3 text-start transition-colors sm:justify-center",
                     isActive
@@ -294,7 +342,9 @@ export function TunisianProfileDetailsEditor({
 
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div>
-                    <label className={labelClass}>Gouvernorat de résidence</label>
+                    <label className={labelClass}>
+                      Gouvernorat de résidence <span className="text-red-600">*</span>
+                    </label>
                     <select
                       value={governorate}
                       onChange={(e) => setGovernorate(e.target.value)}
@@ -346,7 +396,9 @@ export function TunisianProfileDetailsEditor({
                   </div>
 
                   <div>
-                    <label className={labelClass}>Établissement / Université</label>
+                    <label className={labelClass}>
+                      Établissement / Université <span className="text-red-600">*</span>
+                    </label>
                     <input
                       value={university}
                       onChange={(e) => setUniversity(e.target.value)}
@@ -356,7 +408,9 @@ export function TunisianProfileDetailsEditor({
                   </div>
 
                   <div>
-                    <label className={labelClass}>Spécialité / Filière</label>
+                    <label className={labelClass}>
+                      Spécialité / Filière <span className="text-red-600">*</span>
+                    </label>
                     <input
                       value={specialty}
                       onChange={(e) => setSpecialty(e.target.value)}
@@ -391,7 +445,9 @@ export function TunisianProfileDetailsEditor({
                 </div>
 
                 <div>
-                  <p className={labelClass}>Types de contrats recherchés</p>
+                  <p className={labelClass}>
+                    Types de contrats recherchés <span className="text-red-600">*</span>
+                  </p>
                   <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
                     {CONTRACT_TYPE_OPTIONS.map((opt) => {
                       const active = preferredContractTypes.includes(opt.id);
@@ -458,7 +514,9 @@ export function TunisianProfileDetailsEditor({
 
                 {/* Languages */}
                 <div className="space-y-3 border border-[#141210]/15 bg-white p-4">
-                  <p className={labelClass}>Langues maîtrisées</p>
+                  <p className={labelClass}>
+                    Langues maîtrisées <span className="text-red-600">*</span>
+                  </p>
                   {languages.length > 0 && (
                     <div className="flex flex-wrap gap-2">
                       {languages.map((lang) => (

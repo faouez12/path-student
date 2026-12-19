@@ -1,12 +1,13 @@
 "use client";
 
-import { ArrowRight, Bookmark, PlayCircle, Search, Sparkles } from "lucide-react";
-import { useMemo, useState } from "react";
+import { ArrowRight, BarChart3, Briefcase, Code2, PlayCircle } from "lucide-react";
 import { Link } from "@/i18n/navigation";
-import { cn } from "@/lib/utils";
 import type { ItJobCardItem } from "@/features/landing/data";
-import { type RoadmapDirectoryCategory } from "@/features/landing/it-roadmaps-data";
-import { ALL_ROADMAP_CATALOG } from "@/features/roadmaps/catalog";
+import {
+  ECONOMICS_ROADMAP_CATALOG,
+  IT_ROADMAP_CATALOG,
+  MANAGEMENT_ROADMAP_CATALOG,
+} from "@/features/roadmaps/catalog";
 
 export type DirectoryCopy = {
   title: string;
@@ -28,312 +29,185 @@ export type DirectoryCopy = {
   salaryUnit: string;
 };
 
+function countVideos(catalog: typeof IT_ROADMAP_CATALOG): number {
+  return catalog.reduce(
+    (sum, entry) =>
+      sum +
+      entry.stages.reduce(
+        (sSum, st) =>
+          sSum + 1 + st.branches.reduce((bSum, b) => bSum + b.topics.length, 0),
+        0
+      ),
+    0
+  );
+}
+
 /**
- * Skørd-styled IT Roadmaps Directory on Warm Bone Cream (#F6F2E5):
- * Zero left sidebar, condensed uppercase headers, category pills, and freeCodeCamp roadmap cards.
+ * Clean 3-Domain Card Hub for /roadmaps:
+ * Pick IT, Management, or Economics & Finance -> opens the clean visual roadmap first (videos open on click).
  */
 export function RoadmapsDirectoryView({
   locale,
-  itJobs,
-  copy,
 }: {
   locale: "fr" | "ar" | "en";
   itJobs: ItJobCardItem[];
   copy: DirectoryCopy;
 }) {
-  const [selectedCategory, setSelectedCategory] = useState<
-    "all" | RoadmapDirectoryCategory
-  >("all");
-  const [query, setQuery] = useState("");
-  const [bookmarked, setBookmarked] = useState<string[]>(["frontend-developer"]);
-
-  const categories: Array<{
-    id: "all" | RoadmapDirectoryCategory;
-    label: string;
-    count: number;
-  }> = useMemo(
-    () => [
-      { id: "all", label: copy.catAll, count: ALL_ROADMAP_CATALOG.length },
-      {
-        id: "beginners",
-        label: copy.catBeginners,
-        count: ALL_ROADMAP_CATALOG.filter((e) => e.category === "beginners").length,
+  const domains = [
+    {
+      slug: "it",
+      href: "/tracks/it",
+      icon: Code2,
+      tag: "freeCodeCamp",
+      roadmapCount: IT_ROADMAP_CATALOG.length,
+      videoCount: countVideos(IT_ROADMAP_CATALOG),
+      title: {
+        fr: "Informatique & Logiciel",
+        en: "IT & Software Engineering",
+        ar: "تكنولوجيا المعلومات والبرمجة",
       },
-      {
-        id: "web",
-        label: copy.catWeb,
-        count: ALL_ROADMAP_CATALOG.filter((e) => e.category === "web").length,
+      description: {
+        fr: "Frontend, Backend, Fullstack, Data, Cybersécurité & DevOps — parcourez la roadmap A–Z et cliquez sur chaque titre pour ouvrir le cours vidéo.",
+        en: "Frontend, Backend, Fullstack, Data, Cybersecurity & DevOps — explore the clean A–Z roadmap and click any topic to stream its video.",
+        ar: "تطوير الويب، البيانات، الأمن السيبراني، وDevOps — تصفّح الخريطة الكاملة واضغط على أي عنوان لفتح الدرس بالفيديو.",
       },
-      {
-        id: "backend",
-        label: copy.catBackend,
-        count: ALL_ROADMAP_CATALOG.filter((e) => e.category === "backend").length,
+      highlights: ["Frontend", "Backend", "Fullstack", "Data & AI", "Cybersecurity"],
+    },
+    {
+      slug: "management",
+      href: "/tracks/management",
+      icon: Briefcase,
+      tag: "Simplilearn",
+      roadmapCount: MANAGEMENT_ROADMAP_CATALOG.length,
+      videoCount: countVideos(MANAGEMENT_ROADMAP_CATALOG),
+      title: {
+        fr: "Management & Gestion",
+        en: "Management & Operations",
+        ar: "الإدارة وتسيير المشاريع",
       },
-      {
-        id: "data",
-        label: copy.catData,
-        count: ALL_ROADMAP_CATALOG.filter((e) => e.category === "data").length,
+      description: {
+        fr: "Gestion de projet (Agile, Scrum, PMP), Marketing Digital, SEO, Product Management, Supply Chain et Lean Six Sigma.",
+        en: "Project Management (Agile, Scrum, PMP), Digital Marketing, SEO, Product Management, Supply Chain & Lean Six Sigma.",
+        ar: "إدارة المشاريع (أجايل، سكرام، PMP)، التسويق الرقمي، إدارة المنتجات، وسلسلة الإمداد والجودة.",
       },
-      {
-        id: "security",
-        label: copy.catSecurity,
-        count: ALL_ROADMAP_CATALOG.filter((e) => e.category === "security").length,
+      highlights: ["Agile & Scrum", "PMP", "Digital Marketing", "Product", "Supply Chain"],
+    },
+    {
+      slug: "economics",
+      href: "/tracks/economics",
+      icon: BarChart3,
+      tag: "CrashCourse · Accounting Stuff · Tony Bell",
+      roadmapCount: ECONOMICS_ROADMAP_CATALOG.length,
+      videoCount: countVideos(ECONOMICS_ROADMAP_CATALOG),
+      title: {
+        fr: "Économie, Finance & Comptabilité",
+        en: "Economics, Finance & Accounting",
+        ar: "الاقتصاد والمالية والمحاسبة",
       },
-      {
-        id: "skills",
-        label: copy.catSkills,
-        count: ALL_ROADMAP_CATALOG.filter((e) => e.category === "skills").length,
+      description: {
+        fr: "Microéconomie, Macroéconomie, politique monétaire, états financiers, comptabilité générale, Excel & Power BI.",
+        en: "Micro & Macroeconomics, monetary policy, financial statements, accounting, Excel & Power BI dashboards.",
+        ar: "الاقتصاد الجزئي والكلي، السياسة النقدية، القوائم المالية، المحاسبة، وExcel و Power BI.",
       },
-      {
-        id: "management",
-        label: locale === "fr" ? "Management" : locale === "ar" ? "الإدارة" : "Management",
-        count: ALL_ROADMAP_CATALOG.filter((e) => e.category === "management").length,
-      },
-      {
-        id: "economics",
-        label:
-          locale === "fr"
-            ? "Économie & Finance"
-            : locale === "ar"
-              ? "الاقتصاد والمالية"
-              : "Economics & Finance",
-        count: ALL_ROADMAP_CATALOG.filter((e) => e.category === "economics").length,
-      },
-    ],
-    [copy, locale]
-  );
+      highlights: ["Macro & Micro", "Balance Sheet", "Cash Flow", "Power BI", "Excel"],
+    },
+  ];
 
-  const normalizedQuery = query.trim().toLowerCase();
+  const heading =
+    locale === "fr"
+      ? "Choisissez votre domaine"
+      : locale === "ar"
+        ? "اختر مجالك"
+        : "Choose your domain";
 
-  const filtered = useMemo(() => {
-    return ALL_ROADMAP_CATALOG.filter((entry) => {
-      const catOk =
-        selectedCategory === "all" || entry.category === selectedCategory;
-      if (!catOk) return false;
-      if (!normalizedQuery) return true;
-      const tFr = entry.title.fr.toLowerCase();
-      const tEn = entry.title.en.toLowerCase();
-      const tAr = entry.title.ar.toLowerCase();
-      return (
-        tFr.includes(normalizedQuery) ||
-        tEn.includes(normalizedQuery) ||
-        tAr.includes(normalizedQuery) ||
-        entry.slug.includes(normalizedQuery)
-      );
-    });
-  }, [normalizedQuery, selectedCategory]);
-
-  const featuredItems = filtered.filter((e) => e.isFeatured);
-  const roleItems = filtered.filter((e) => e.kind === "role");
-  const skillItems = filtered.filter((e) => e.kind === "skill");
-
-  function toggleBookmark(e: React.MouseEvent, slug: string) {
-    e.preventDefault();
-    e.stopPropagation();
-    setBookmarked((prev) =>
-      prev.includes(slug) ? prev.filter((s) => s !== slug) : [...prev, slug]
-    );
-  }
-
-  function countVideos(slug: string): number {
-    const entry = ALL_ROADMAP_CATALOG.find((e) => e.slug === slug);
-    if (!entry) return 0;
-    return entry.stages.reduce(
-      (sum, s) =>
-        sum + 1 + s.branches.reduce((bSum, b) => bSum + b.topics.length, 0),
-      0
-    );
-  }
-
-  function renderCard(slug: string, titleText: string, subtitleHint?: string) {
-    const isSaved = bookmarked.includes(slug);
-    const videosCount = countVideos(slug);
-    return (
-      <Link
-        key={slug}
-        href={`/roadmaps/${slug}`}
-        className="group flex items-center justify-between gap-3 border border-[#141210]/15 bg-[#FCF9F0] px-4 py-4 transition-colors hover:border-[#141210] hover:bg-white"
-      >
-        <div className="min-w-0">
-          <div className="flex items-center gap-2">
-            <PlayCircle className="h-4 w-4 shrink-0 text-[#957D83]" aria-hidden="true" />
-            <p className="truncate font-[family-name:var(--font-display)] text-xl font-bold uppercase tracking-[-0.01em] text-[#141210]">
-              {titleText}
-            </p>
-          </div>
-          <p className="mt-1 font-mono text-[11px] text-[#141210]/60">
-            {videosCount} freeCodeCamp lessons{subtitleHint ? ` · ${subtitleHint}` : ""}
-          </p>
-        </div>
-
-        <button
-          type="button"
-          onClick={(e) => toggleBookmark(e, slug)}
-          aria-label={`Bookmark ${titleText}`}
-          className="cursor-pointer p-1 text-[#141210]/35 transition-colors hover:text-[#141210]"
-        >
-          <Bookmark
-            className={cn(
-              "h-4 w-4",
-              isSaved ? "fill-[#141210] text-[#141210]" : ""
-            )}
-          />
-        </button>
-      </Link>
-    );
-  }
+  const subheading =
+    locale === "fr"
+      ? "Ouvrez d'abord la roadmap claire et structurée. Les vidéos s'affichent uniquement quand vous cliquez sur un titre."
+      : locale === "ar"
+        ? "افتح خريطة الطريق الواضحة أولاً. تظهر الفيديوهات فقط عند الضغط على أي عنوان."
+        : "Start with the clean, structured roadmap first. Videos open smoothly only when you click a topic title.";
 
   return (
     <div className="space-y-8">
-      {/* Editorial Header */}
-      <header className="flex flex-col justify-between gap-5 border-b border-[#141210]/15 pb-6 lg:flex-row lg:items-end">
-        <div>
-          <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#957D83]">
-            IT Roadmaps · freeCodeCamp In-Page Streams
-          </p>
-          <h1 className="mt-2 font-[family-name:var(--font-display)] text-4xl font-bold uppercase leading-[0.95] tracking-[-0.025em] text-[#141210] sm:text-6xl">
-            {copy.title}
-          </h1>
-          <p className="mt-2 max-w-2xl text-sm text-[#141210]/70 sm:text-base">
-            {copy.subtitle}
-          </p>
-        </div>
-
-        <div className="relative w-full lg:w-72">
-          <Search
-            className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#141210]/45"
-            aria-hidden="true"
-          />
-          <input
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder={copy.searchPlaceholder}
-            className="h-11 w-full border border-[#141210]/20 bg-[#FCF9F0] pe-3 ps-9 text-xs font-medium text-[#141210] placeholder:text-[#141210]/45 focus:border-[#141210] focus:outline-none"
-          />
-        </div>
+      <header className="border-b border-[#141210]/15 pb-6">
+        <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#957D83]">
+          {locale === "fr"
+            ? "PARCOURS A–Z · 3 DOMAINES"
+            : locale === "ar"
+              ? "مسارات A–Z · 3 مجالات"
+              : "A–Z ROADMAPS · 3 DOMAINS"}
+        </p>
+        <h1 className="mt-2 font-[family-name:var(--font-display)] text-4xl font-bold uppercase leading-[0.95] tracking-[-0.025em] text-[#141210] sm:text-6xl">
+          {heading}
+        </h1>
+        <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#141210]/75 sm:text-base">
+          {subheading}
+        </p>
       </header>
 
-      {/* Top Filter Strip (Zero Left Sidebar) */}
-      <div className="flex flex-wrap gap-2">
-        {categories.map((cat) => {
-          const isActive = cat.id === selectedCategory;
+      <section className="grid gap-6 lg:grid-cols-3">
+        {domains.map((domain, idx) => {
+          const Icon = domain.icon;
           return (
-            <button
-              key={cat.id}
-              type="button"
-              onClick={() => setSelectedCategory(cat.id)}
-              className={cn(
-                "inline-flex min-h-9 cursor-pointer items-center gap-2 border px-3.5 text-xs font-bold uppercase tracking-wider transition-colors",
-                isActive
-                  ? "border-[#141210] bg-[#141210] text-[#F6F2E5]"
-                  : "border-[#141210]/20 bg-[#FCF9F0] text-[#141210] hover:border-[#141210]"
-              )}
+            <Link
+              key={domain.slug}
+              href={domain.href}
+              className="group flex flex-col justify-between border border-[#141210]/20 bg-[#FCF9F0] p-7 transition-all hover:border-[#141210] hover:bg-[#141210] hover:text-[#F6F2E5]"
             >
-              <span>{cat.label}</span>
-              <span className="font-mono text-[11px] opacity-65">{cat.count}</span>
-            </button>
+              <div>
+                <div className="flex items-center justify-between">
+                  <span className="flex h-12 w-12 items-center justify-center border border-[#141210]/20 bg-[#F6F2E5] text-[#141210] group-hover:border-[#957D83] group-hover:bg-[#957D83] group-hover:text-[#F6F2E5]">
+                    <Icon className="h-6 w-6" aria-hidden="true" />
+                  </span>
+                  <span className="font-mono text-xs font-bold text-[#957D83]">
+                    0{idx + 1}
+                  </span>
+                </div>
+
+                <p className="mt-5 text-[11px] font-bold uppercase tracking-[0.1em] text-[#957D83]">
+                  {domain.tag}
+                </p>
+
+                <h2 className="mt-2 font-[family-name:var(--font-display)] text-3xl font-bold uppercase leading-[1.0] tracking-[-0.02em] text-[#141210] group-hover:text-[#F6F2E5]">
+                  {domain.title[locale]}
+                </h2>
+
+                <p className="mt-3 text-sm leading-relaxed text-[#141210]/75 group-hover:text-[#F6F2E5]/80">
+                  {domain.description[locale]}
+                </p>
+
+                <div className="mt-5 flex flex-wrap gap-1.5">
+                  {domain.highlights.map((chip) => (
+                    <span
+                      key={chip}
+                      className="border border-[#141210]/15 bg-[#F6F2E5] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-[#141210] group-hover:border-white/20 group-hover:bg-white/10 group-hover:text-[#F6F2E5]"
+                    >
+                      {chip}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              <div className="mt-8 flex items-center justify-between border-t border-[#141210]/15 pt-4 group-hover:border-white/15">
+                <span className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-[#141210]/70 group-hover:text-[#F6F2E5]/75">
+                  <PlayCircle className="h-3.5 w-3.5 text-[#957D83]" aria-hidden="true" />
+                  {domain.roadmapCount} paths · {domain.videoCount} videos
+                </span>
+                <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#141210] group-hover:text-[#957D83]">
+                  <span>
+                    {locale === "fr"
+                      ? "Ouvrir"
+                      : locale === "ar"
+                        ? "افتح المسار"
+                        : "Explore"}
+                  </span>
+                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1 rtl:rotate-180" />
+                </span>
+              </div>
+            </Link>
           );
         })}
-      </div>
-
-      {filtered.length === 0 ? (
-        <div className="border border-dashed border-[#141210]/25 bg-[#FCF9F0] py-16 text-center text-sm text-[#141210]/65">
-          {copy.emptySearch}
-        </div>
-      ) : (
-        <div className="space-y-10">
-          {featuredItems.length > 0 && (
-            <section>
-              <h2 className="mb-3 text-xs font-bold uppercase tracking-[0.12em] text-[#957D83]">
-                {copy.groupFeatured}
-              </h2>
-              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                {featuredItems.map((item) => {
-                  const jobMeta = itJobs.find((j) => j.slug === item.slug);
-                  return renderCard(
-                    item.slug,
-                    item.title[locale] ?? item.title.en,
-                    jobMeta
-                      ? `${jobMeta.salaryMinTnd}–${jobMeta.salaryMaxTnd} ${copy.salaryUnit}`
-                      : undefined
-                  );
-                })}
-              </div>
-            </section>
-          )}
-
-          {roleItems.length > 0 && (
-            <section>
-              <h2 className="mb-3 text-xs font-bold uppercase tracking-[0.12em] text-[#957D83]">
-                {copy.groupRoles}
-              </h2>
-              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                {roleItems.slice(0, 3).map((item) => {
-                  const jobMeta = itJobs.find((j) => j.slug === item.slug);
-                  return renderCard(
-                    item.slug,
-                    item.title[locale] ?? item.title.en,
-                    jobMeta
-                      ? `${jobMeta.salaryMinTnd}–${jobMeta.salaryMaxTnd} ${copy.salaryUnit}`
-                      : undefined
-                  );
-                })}
-              </div>
-
-              {/* Skørd Mauve Accent Bar */}
-              <Link
-                href="/signup"
-                className="my-5 flex items-center justify-between gap-3 bg-[#957D83] px-5 py-4 text-xs font-semibold text-[#F6F2E5] transition-opacity hover:opacity-95"
-              >
-                <span className="flex items-center gap-2.5">
-                  <Sparkles className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  <span>
-                    <strong className="uppercase">{copy.aiBannerPrefix}</strong>{" "}
-                    <span className="text-[#F6F2E5]/85">{copy.aiBannerCta}</span>
-                  </span>
-                </span>
-                <ArrowRight
-                  className="h-4 w-4 shrink-0 rtl:rotate-180"
-                  aria-hidden="true"
-                />
-              </Link>
-
-              {roleItems.length > 3 && (
-                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                  {roleItems.slice(3).map((item) => {
-                    const jobMeta = itJobs.find((j) => j.slug === item.slug);
-                    return renderCard(
-                      item.slug,
-                      item.title[locale] ?? item.title.en,
-                      jobMeta
-                        ? `${jobMeta.salaryMinTnd}–${jobMeta.salaryMaxTnd} ${copy.salaryUnit}`
-                        : undefined
-                    );
-                  })}
-                </div>
-              )}
-            </section>
-          )}
-
-          {skillItems.length > 0 && (
-            <section>
-              <h2 className="mb-3 text-xs font-bold uppercase tracking-[0.12em] text-[#957D83]">
-                {copy.groupSkills}
-              </h2>
-              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                {skillItems.map((item) =>
-                  renderCard(
-                    item.slug,
-                    item.title[locale] ?? item.title.en,
-                    "freeCodeCamp"
-                  )
-                )}
-              </div>
-            </section>
-          )}
-        </div>
-      )}
+      </section>
     </div>
   );
 }

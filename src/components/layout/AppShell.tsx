@@ -15,19 +15,13 @@ import {
   X,
 } from "lucide-react";
 import { useLocale } from "next-intl";
-import { type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, useState } from "react";
 import { AccountMenuControl } from "@/components/layout/AccountMenuControl";
 import { NotificationBell } from "@/components/layout/NotificationBell";
-import { apiFetch } from "@/lib/api";
 import { useSession } from "@/lib/auth-client";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { routing, type AppLocale } from "@/i18n/routing";
 import { cn } from "@/lib/utils";
-
-type ReadinessSummary = {
-  readinessPct: number;
-  dreamJob: { title: string } | null;
-};
 
 const LOCALE_LABELS: Record<AppLocale, string> = {
   fr: "FR",
@@ -36,40 +30,20 @@ const LOCALE_LABELS: Record<AppLocale, string> = {
 };
 
 /**
- * Authenticated Skørd-styled top navigation shell (no left sidebar):
- * Smoked glass floating top bar + Readiness % indicator + NotificationBell + FR/AR/EN + Bone Cream canvas.
+ * Authenticated Skørd LEFT sidebar shell (keeps public top navbar untouched):
+ * Clean student workspace without Dashboard tracker, Quests, AI Examiner, or Goal % pill.
  */
 export function AppShell({ children }: { children: ReactNode }) {
   const activeLocale = useLocale() as AppLocale;
   const router = useRouter();
   const pathname = usePathname();
   const { data: session } = useSession();
-
   const [menuOpen, setMenuOpen] = useState(false);
-  const [readiness, setReadiness] = useState<ReadinessSummary | null>(null);
 
   const user = session?.user as
     | { name?: string; role?: string }
     | undefined;
   const role = user?.role ?? "student";
-
-  useEffect(() => {
-    if (role !== "student" || !session?.user) return;
-    let cancelled = false;
-    const loadReadiness = () => {
-      apiFetch<ReadinessSummary>(`/api/student/readiness?locale=${activeLocale}`)
-        .then((res) => {
-          if (!cancelled) setReadiness(res);
-        })
-        .catch(() => {});
-    };
-    loadReadiness();
-    window.addEventListener("pathstudent:goal-updated", loadReadiness);
-    return () => {
-      cancelled = true;
-      window.removeEventListener("pathstudent:goal-updated", loadReadiness);
-    };
-  }, [activeLocale, role, session?.user]);
 
   function handleLocaleChange(nextLocale: AppLocale) {
     if (nextLocale === activeLocale) return;
@@ -80,99 +54,85 @@ export function AppShell({ children }: { children: ReactNode }) {
   const navLinks =
     role === "company"
       ? [
-          { label: "Dashboard", href: "/company", icon: LayoutDashboard },
+          { label: "Company Hub", href: "/company", icon: LayoutDashboard },
           { label: "Offers", href: "/company/offers", icon: Briefcase },
           { label: "Candidates", href: "/company/candidates", icon: Users },
           { label: "Pipeline", href: "/company/pipeline", icon: Swords },
         ]
       : role === "mentor"
-      ? [
-          { label: "Review Queue", href: "/mentor", icon: Shield },
-          { label: "Q&A Inbox", href: "/mentor/questions", icon: Sparkles },
-          { label: "Earnings", href: "/mentor/earnings", icon: Briefcase },
-        ]
-      : role === "university_admin"
-      ? [
-          { label: "Analytics", href: "/university", icon: LayoutDashboard },
-          { label: "Students", href: "/university/students", icon: Users },
-        ]
-      : role === "admin"
-      ? [
-          { label: "Overview", href: "/admin", icon: LayoutDashboard },
-          { label: "Content CMS", href: "/admin/content", icon: Map },
-          { label: "Users", href: "/admin/users", icon: Users },
-        ]
-      : [
-          { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
-          { label: "Jobs", href: "/jobs", icon: Compass },
-          { label: "Roadmaps", href: "/roadmaps", icon: Map },
-          { label: "Quests", href: "/quests", icon: Swords },
-          { label: "AI Examiner", href: "/examiner", icon: Sparkles },
-          { label: "Internships", href: "/internships", icon: Briefcase },
-          { label: "Portfolio", href: "/portfolio", icon: FolderGit2 },
-          { label: "Settings", href: "/settings", icon: Settings },
-        ];
+        ? [
+            { label: "Review Queue", href: "/mentor", icon: Shield },
+            { label: "Q&A Inbox", href: "/mentor/questions", icon: Sparkles },
+            { label: "Earnings", href: "/mentor/earnings", icon: Briefcase },
+          ]
+        : role === "university_admin"
+          ? [
+              { label: "Analytics", href: "/university", icon: LayoutDashboard },
+              { label: "Students", href: "/university/students", icon: Users },
+            ]
+          : role === "admin"
+            ? [
+                { label: "Overview", href: "/admin", icon: LayoutDashboard },
+                { label: "Content CMS", href: "/admin/content", icon: Map },
+                { label: "Users", href: "/admin/users", icon: Users },
+              ]
+            : [
+                { label: "Internships", href: "/internships", icon: Briefcase },
+                { label: "Jobs", href: "/jobs", icon: Compass },
+                { label: "Roadmaps", href: "/roadmaps", icon: Map },
+                { label: "Portfolio", href: "/portfolio", icon: FolderGit2 },
+                { label: "Settings", href: "/settings", icon: Settings },
+              ];
 
   return (
-    <div className="min-h-screen bg-[#F6F2E5] pb-16 text-[#141210] lg:pb-12">
-      {/* Top Smoked Glass Skørd Navigation Bar (Zero Left Sidebar) */}
-      <header className="sticky top-0 z-40 border-b border-white/10 bg-[#141210]/90 text-[#F6F2E5] backdrop-blur-xl">
-        <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-8">
-          <div className="flex items-center gap-6">
-            <Link
-              href="/"
-              className="font-[family-name:var(--font-display)] text-2xl font-bold lowercase tracking-[-0.03em] text-[#F6F2E5] hover:opacity-85"
-            >
-              path<span className="text-[#957D83]">/</span>student
-            </Link>
+    <div className="flex min-h-screen flex-col bg-[#F6F2E5] text-[#141210] lg:flex-row">
+      {/* Desktop Fixed Left Sidebar */}
+      <aside className="hidden w-64 shrink-0 flex-col justify-between border-e border-white/10 bg-[#141210] text-[#F6F2E5] lg:sticky lg:top-0 lg:flex lg:h-screen">
+        <div className="flex flex-col p-5">
+          <Link
+            href="/"
+            className="mb-8 font-[family-name:var(--font-display)] text-2xl font-bold lowercase tracking-[-0.03em] text-[#F6F2E5] hover:opacity-85"
+          >
+            path<span className="text-[#957D83]">/</span>student
+          </Link>
 
-            <nav aria-label="Portal Navigation" className="hidden items-center gap-1 lg:flex">
-              {navLinks.map((item) => {
-                const isActive =
-                  pathname === item.href || pathname.startsWith(`${item.href}/`);
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    className={cn(
-                      "px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.06em] transition-colors",
-                      isActive
-                        ? "bg-[#957D83] text-[#F6F2E5]"
-                        : "text-[#F6F2E5]/70 hover:text-[#F6F2E5]"
-                    )}
-                  >
-                    {item.label}
-                  </Link>
-                );
-              })}
-            </nav>
-          </div>
+          <nav aria-label="Workspace Navigation" className="space-y-1.5">
+            {navLinks.map((item) => {
+              const Icon = item.icon;
+              const isActive =
+                pathname === item.href || pathname.startsWith(`${item.href}/`);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={cn(
+                    "flex items-center gap-3 px-3.5 py-2.5 text-xs font-bold uppercase tracking-[0.08em] transition-colors",
+                    isActive
+                      ? "bg-[#957D83] text-[#F6F2E5]"
+                      : "text-[#F6F2E5]/70 hover:bg-white/5 hover:text-[#F6F2E5]"
+                  )}
+                >
+                  <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>{item.label}</span>
+                </Link>
+              );
+            })}
+          </nav>
+        </div>
 
-          <div className="flex items-center gap-3">
-            {role === "student" && readiness && (
-              <Link
-                href="/gaps"
-                className="hidden items-center gap-2 border border-white/15 bg-white/5 px-3 py-1 text-xs sm:inline-flex"
-              >
-                <span className="max-w-[120px] truncate text-[#F6F2E5]/75">
-                  {readiness.dreamJob?.title ?? "Goal"}
-                </span>
-                <span className="font-mono font-bold text-[#957D83]">
-                  {readiness.readinessPct}%
-                </span>
-              </Link>
-            )}
-
-            <div className="hidden items-center gap-1 border-e border-white/15 pe-3 text-[11px] font-semibold sm:flex">
+        {/* Sidebar Footer: Language, Notifications & Account */}
+        <div className="space-y-4 border-t border-white/10 p-5">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-1 text-[11px] font-semibold">
               {routing.locales.map((locale) => (
                 <button
                   key={locale}
                   type="button"
                   onClick={() => handleLocaleChange(locale)}
                   className={cn(
-                    "cursor-pointer px-1.5 py-0.5",
+                    "cursor-pointer px-2 py-1",
                     locale === activeLocale
-                      ? "text-[#F6F2E5] underline underline-offset-4"
+                      ? "bg-white/10 text-[#F6F2E5]"
                       : "text-[#F6F2E5]/50 hover:text-[#F6F2E5]"
                   )}
                 >
@@ -180,95 +140,108 @@ export function AppShell({ children }: { children: ReactNode }) {
                 </button>
               ))}
             </div>
-
             <NotificationBell
               emptyLabel="No notifications yet."
               markAllLabel="Mark all read"
             />
+          </div>
 
+          <div className="flex items-center justify-between border-t border-white/10 pt-3">
+            <span className="truncate text-xs text-[#F6F2E5]/70">
+              {user?.name || "Account"}
+            </span>
             <AccountMenuControl variant="inline" />
-
-            <button
-              type="button"
-              aria-label="Menu"
-              aria-expanded={menuOpen}
-              onClick={() => setMenuOpen((o) => !o)}
-              className="flex h-9 w-9 cursor-pointer items-center justify-center border border-white/15 text-[#F6F2E5] lg:hidden"
-            >
-              {menuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
-            </button>
           </div>
         </div>
+      </aside>
 
-        {/* Mobile Dropdown Panel */}
-        {menuOpen && (
-          <div className="border-t border-white/10 bg-[#141210] px-4 py-4 lg:hidden">
-            <div className="mb-3 flex items-center justify-between border-b border-white/10 pb-3">
-              <div className="flex gap-2">
-                {routing.locales.map((locale) => (
-                  <button
-                    key={locale}
-                    type="button"
-                    onClick={() => handleLocaleChange(locale)}
-                    className={cn(
-                      "cursor-pointer px-2 py-1 text-xs font-bold",
-                      locale === activeLocale
-                        ? "bg-[#957D83] text-[#F6F2E5]"
-                        : "text-[#F6F2E5]/60"
-                    )}
-                  >
-                    {LOCALE_LABELS[locale]}
-                  </button>
-                ))}
-              </div>
-            </div>
-            <div className="grid grid-cols-2 gap-2">
-              {navLinks.map((item) => {
-                const Icon = item.icon;
-                const active =
-                  pathname === item.href || pathname.startsWith(`${item.href}/`);
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    onClick={() => setMenuOpen(false)}
-                    className={cn(
-                      "flex min-h-10 items-center gap-2 px-3 text-xs font-bold uppercase tracking-wider",
-                      active
-                        ? "bg-[#957D83] text-[#F6F2E5]"
-                        : "border border-white/10 text-[#F6F2E5]/80"
-                    )}
-                  >
-                    <Icon className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>{item.label}</span>
-                  </Link>
-                );
-              })}
-            </div>
-          </div>
-        )}
+      {/* Mobile Compact Header */}
+      <header className="sticky top-0 z-40 flex h-14 items-center justify-between border-b border-white/10 bg-[#141210]/95 px-4 text-[#F6F2E5] backdrop-blur-xl lg:hidden">
+        <Link
+          href="/"
+          className="font-[family-name:var(--font-display)] text-xl font-bold lowercase tracking-[-0.03em] text-[#F6F2E5]"
+        >
+          path<span className="text-[#957D83]">/</span>student
+        </Link>
+        <div className="flex items-center gap-2">
+          <NotificationBell
+            emptyLabel="No notifications yet."
+            markAllLabel="Mark all read"
+          />
+          <AccountMenuControl variant="inline" />
+          <button
+            type="button"
+            aria-label="Menu"
+            aria-expanded={menuOpen}
+            onClick={() => setMenuOpen((o) => !o)}
+            className="flex h-9 w-9 cursor-pointer items-center justify-center border border-white/15 text-[#F6F2E5]"
+          >
+            {menuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+          </button>
+        </div>
       </header>
 
-      {/* Full-Width Warm Bone Cream Content Stage */}
-      <main className="mx-auto w-full max-w-[1440px] px-4 py-8 sm:px-8 lg:px-12">
-        {children}
+      {/* Mobile Slide-Down Drawer */}
+      {menuOpen && (
+        <div className="border-b border-white/10 bg-[#141210] px-4 py-4 text-[#F6F2E5] lg:hidden">
+          <div className="mb-3 flex gap-2 border-b border-white/10 pb-3">
+            {routing.locales.map((locale) => (
+              <button
+                key={locale}
+                type="button"
+                onClick={() => handleLocaleChange(locale)}
+                className={cn(
+                  "cursor-pointer px-2.5 py-1 text-xs font-bold",
+                  locale === activeLocale
+                    ? "bg-[#957D83] text-[#F6F2E5]"
+                    : "text-[#F6F2E5]/60"
+                )}
+              >
+                {LOCALE_LABELS[locale]}
+              </button>
+            ))}
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            {navLinks.map((item) => {
+              const Icon = item.icon;
+              const active =
+                pathname === item.href || pathname.startsWith(`${item.href}/`);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setMenuOpen(false)}
+                  className={cn(
+                    "flex min-h-10 items-center gap-2 px-3 text-xs font-bold uppercase tracking-wider",
+                    active
+                      ? "bg-[#957D83] text-[#F6F2E5]"
+                      : "border border-white/10 text-[#F6F2E5]/80"
+                  )}
+                >
+                  <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>{item.label}</span>
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* Main Content Stage */}
+      <main className="min-w-0 flex-1 px-4 py-8 pb-20 sm:px-8 lg:px-10 lg:pb-10">
+        <div className="mx-auto max-w-[1280px]">{children}</div>
       </main>
 
-      {/* Mobile Bottom Nav */}
+      {/* Clean 5-Tab Mobile Bottom Nav */}
       {role === "student" && (
         <nav
           aria-label="Mobile Bottom Navigation"
           className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-white/10 bg-[#141210]/95 py-1.5 text-[#F6F2E5] backdrop-blur-md lg:hidden"
         >
-          {[
-            { label: "Home", href: "/dashboard", icon: LayoutDashboard },
-            { label: "Roadmaps", href: "/roadmaps", icon: Map },
-            { label: "Quests", href: "/quests", icon: Swords },
-            { label: "AI", href: "/examiner", icon: Sparkles },
-            { label: "Jobs", href: "/jobs", icon: Compass },
-          ].map((tab) => {
+          {navLinks.map((tab) => {
             const Icon = tab.icon;
-            const active = pathname === tab.href;
+            const active =
+              pathname === tab.href || pathname.startsWith(`${tab.href}/`);
             return (
               <Link
                 key={tab.href}

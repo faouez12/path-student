@@ -8,6 +8,7 @@ import {
   Share2,
   ShieldCheck,
   Sparkles,
+  X,
 } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
 import { Link } from "@/i18n/navigation";
@@ -69,33 +70,25 @@ export function RoadmapDetailView({
 }) {
   const title = entry.title[locale] ?? entry.title.en;
   const subtitle = entry.subtitle[locale] ?? entry.subtitle.en;
-  const featuredCourseLabel =
-    entry.featuredCourseLabel[locale] ?? entry.featuredCourseLabel.en;
 
   const [saved, setSaved] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
   const [completedIds, setCompletedIds] = useState<string[]>([]);
   const [pulseVideo, setPulseVideo] = useState(false);
   const videoTheaterRef = useRef<HTMLElement | null>(null);
-  const [activeNode, setActiveNode] = useState<ActiveVideoNode>({
-    id: `${entry.slug}-featured`,
-    title: featuredCourseLabel,
-    summary: subtitle,
-    durationLabel: featuredCourseLabel,
-    youtubeId: entry.featuredYoutubeId,
-    kind: "video",
-  });
+  // Start CLEAN: NO video player visible until the user clicks a roadmap title/node!
+  const [activeNode, setActiveNode] = useState<ActiveVideoNode | null>(null);
 
   function selectVideoNode(node: ActiveVideoNode) {
     setActiveNode(node);
     setPulseVideo(true);
     window.setTimeout(() => setPulseVideo(false), 650);
-    if (videoTheaterRef.current) {
-      videoTheaterRef.current.scrollIntoView({
+    window.setTimeout(() => {
+      videoTheaterRef.current?.scrollIntoView({
         behavior: "smooth",
         block: "start",
       });
-    }
+    }, 40);
   }
 
   const totalNodes = useMemo(
@@ -213,82 +206,94 @@ export function RoadmapDetailView({
         </div>
       </header>
 
-      {/* BUILT-IN STREAMING VIDEO THEATER (Always Visible & Smooth-Scrolls on Click!) */}
-      <section
-        ref={videoTheaterRef}
-        className={cn(
-          "scroll-mt-24 grid gap-6 border bg-[#FCF9F0] p-5 transition-all duration-300 sm:p-7 lg:grid-cols-12",
-          pulseVideo
-            ? "border-[#957D83] ring-2 ring-[#957D83]/45"
-            : "border-[#141210]/15"
-        )}
-      >
-        <div className="lg:col-span-7">
-          <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.12em] text-[#957D83]">
-            {copy.drawerVideoHeading} · {activeNode.durationLabel}
-          </p>
-          <div className="aspect-video w-full overflow-hidden border border-[#141210] bg-[#141210]">
-            <iframe
-              key={activeNode.youtubeId}
-              src={buildStreamingEmbedUrl(activeNode.youtubeId)}
-              title={activeNode.title}
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-              allowFullScreen
-              className="h-full w-full"
-            />
-          </div>
-        </div>
-
-        <div className="flex flex-col justify-between gap-4 lg:col-span-5">
-          <div>
-            <span className="inline-flex items-center gap-1.5 border border-[#141210]/20 bg-[#F6F2E5] px-2.5 py-1 font-mono text-[11px] font-bold uppercase text-[#141210]">
-              <Play className="h-3 w-3 fill-current text-[#957D83]" aria-hidden="true" />
-              {activeNode.durationLabel}
-            </span>
-            <h2 className="mt-3 font-[family-name:var(--font-display)] text-3xl font-bold uppercase leading-[1.0] tracking-[-0.02em] text-[#141210]">
-              {activeNode.title}
-            </h2>
-
-            <div className="mt-4 border-t border-[#141210]/15 pt-4">
-              <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#957D83]">
-                <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-                <span>{copy.drawerWhyHeading}</span>
+      {/* VIDEO THEATER — Hidden on Load; Smoothly Appears & Scrolls When Any Title Is Clicked */}
+      {activeNode && (
+        <section
+          ref={videoTheaterRef}
+          className={cn(
+            "scroll-mt-8 grid gap-6 border bg-[#FCF9F0] p-5 transition-all duration-300 sm:p-7 lg:grid-cols-12",
+            pulseVideo
+              ? "border-[#957D83] ring-2 ring-[#957D83]/45"
+              : "border-[#141210]/15"
+          )}
+        >
+          <div className="lg:col-span-7">
+            <div className="mb-2 flex items-center justify-between gap-2">
+              <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#957D83]">
+                {copy.drawerVideoHeading} · {activeNode.durationLabel}
               </p>
-              <p className="mt-2 text-sm leading-relaxed text-[#141210]/75">
-                {activeNode.summary}
-              </p>
+              <button
+                type="button"
+                onClick={() => setActiveNode(null)}
+                className="inline-flex cursor-pointer items-center gap-1 border border-[#141210]/20 bg-white px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-[#141210] hover:bg-[#141210] hover:text-[#F6F2E5]"
+              >
+                <X className="h-3 w-3" aria-hidden="true" />
+                <span>Close Video</span>
+              </button>
+            </div>
+            <div className="aspect-video w-full overflow-hidden border border-[#141210] bg-[#141210]">
+              <iframe
+                key={activeNode.youtubeId}
+                src={buildStreamingEmbedUrl(activeNode.youtubeId)}
+                title={activeNode.title}
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
+                className="h-full w-full"
+              />
             </div>
           </div>
 
-          <div className="grid gap-2.5 sm:grid-cols-2">
-            <button
-              type="button"
-              onClick={() => toggleCompleted(activeNode.id)}
-              className={cn(
-                "flex min-h-11 cursor-pointer items-center justify-center gap-2 border text-xs font-bold uppercase tracking-wider transition-colors",
-                completedIds.includes(activeNode.id)
-                  ? "border-[#957D83] bg-[#957D83] text-[#F6F2E5]"
-                  : "border-[#141210] bg-white text-[#141210] hover:bg-[#141210] hover:text-[#F6F2E5]"
-              )}
-            >
-              <Check className="h-4 w-4" aria-hidden="true" />
-              <span>
-                {completedIds.includes(activeNode.id)
-                  ? copy.drawerMarkedDone
-                  : copy.drawerMarkDone}
+          <div className="flex flex-col justify-between gap-4 lg:col-span-5">
+            <div>
+              <span className="inline-flex items-center gap-1.5 border border-[#141210]/20 bg-[#F6F2E5] px-2.5 py-1 font-mono text-[11px] font-bold uppercase text-[#141210]">
+                <Play className="h-3 w-3 fill-current text-[#957D83]" aria-hidden="true" />
+                {activeNode.durationLabel}
               </span>
-            </button>
+              <h2 className="mt-3 font-[family-name:var(--font-display)] text-3xl font-bold uppercase leading-[1.0] tracking-[-0.02em] text-[#141210]">
+                {activeNode.title}
+              </h2>
 
-            <Link
-              href="/quests"
-              className="flex min-h-11 items-center justify-center gap-2 bg-[#141210] px-4 text-xs font-bold uppercase tracking-wider text-[#F6F2E5] transition-colors hover:bg-[#957D83]"
-            >
-              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>{copy.drawerStartQuest}</span>
-            </Link>
+              <div className="mt-4 border-t border-[#141210]/15 pt-4">
+                <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#957D83]">
+                  <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+                  <span>{copy.drawerWhyHeading}</span>
+                </p>
+                <p className="mt-2 text-sm leading-relaxed text-[#141210]/75">
+                  {activeNode.summary}
+                </p>
+              </div>
+            </div>
+
+            <div className="grid gap-2.5 sm:grid-cols-2">
+              <button
+                type="button"
+                onClick={() => toggleCompleted(activeNode.id)}
+                className={cn(
+                  "flex min-h-11 cursor-pointer items-center justify-center gap-2 border text-xs font-bold uppercase tracking-wider transition-colors",
+                  completedIds.includes(activeNode.id)
+                    ? "border-[#957D83] bg-[#957D83] text-[#F6F2E5]"
+                    : "border-[#141210] bg-white text-[#141210] hover:bg-[#141210] hover:text-[#F6F2E5]"
+                )}
+              >
+                <Check className="h-4 w-4" aria-hidden="true" />
+                <span>
+                  {completedIds.includes(activeNode.id)
+                    ? copy.drawerMarkedDone
+                    : copy.drawerMarkDone}
+                </span>
+              </button>
+
+              <Link
+                href="/internships"
+                className="flex min-h-11 items-center justify-center gap-2 bg-[#141210] px-4 text-xs font-bold uppercase tracking-wider text-[#F6F2E5] transition-colors hover:bg-[#957D83]"
+              >
+                <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Find Matches</span>
+              </Link>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* INTERACTIVE SYMMETRIC ROADMAP SPINE (Click any node to stream its freeCodeCamp video!) */}
       <section className="space-y-6">
@@ -311,7 +316,7 @@ export function RoadmapDetailView({
         <div className="relative space-y-10 before:hidden lg:before:absolute lg:before:top-0 lg:before:bottom-0 lg:before:left-1/2 lg:before:block lg:before:w-px lg:before:-translate-x-1/2 lg:before:bg-[#141210]/20">
           {entry.stages.map((stage, stageIdx) => {
             const coreDone = completedIds.includes(stage.id);
-            const coreActive = activeNode.id === stage.id;
+            const coreActive = activeNode?.id === stage.id;
             const coreTitle = stage.coreTitle[locale] ?? stage.coreTitle.en;
             const coreSummary = stage.coreSummary[locale] ?? stage.coreSummary.en;
 
@@ -347,7 +352,7 @@ export function RoadmapDetailView({
                         )}
                         {group.topics.map((topic) => {
                           const done = completedIds.includes(topic.id);
-                          const isSelected = activeNode.id === topic.id;
+                          const isSelected = activeNode?.id === topic.id;
                           const tTitle = topic.title[locale] ?? topic.title.en;
                           const tSummary =
                             topic.summary[locale] ?? topic.summary.en;
@@ -435,7 +440,7 @@ export function RoadmapDetailView({
                         )}
                         {group.topics.map((topic) => {
                           const done = completedIds.includes(topic.id);
-                          const isSelected = activeNode.id === topic.id;
+                          const isSelected = activeNode?.id === topic.id;
                           const tTitle = topic.title[locale] ?? topic.title.en;
                           const tSummary =
                             topic.summary[locale] ?? topic.summary.en;
