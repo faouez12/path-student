@@ -1,19 +1,20 @@
 "use client";
 
 import {
+  ArrowUpRight,
   Briefcase,
+  Building2,
   CheckCircle2,
-  Clock,
-  Lock,
+  Globe,
   MapPin,
   Search,
-  ShieldCheck,
   Sparkles,
 } from "lucide-react";
-import { useEffect, useState } from "react";
-import { Link, useRouter } from "@/i18n/navigation";
-import { ApiClientError, apiFetch } from "@/lib/api";
+import { useEffect, useMemo, useState } from "react";
+import { Link } from "@/i18n/navigation";
+import { apiFetch } from "@/lib/api";
 import { useSession } from "@/lib/auth-client";
+import { cn } from "@/lib/utils";
 import type { SupportedLocale } from "@/server/i18n/locale";
 
 export type InternshipsHubCopy = {
@@ -41,6 +42,8 @@ export type InternshipsHubCopy = {
 
 type InternshipOffer = {
   id: string;
+  category?: string;
+  externalUrl?: string | null;
   title: string;
   description: string;
   city: string;
@@ -48,342 +51,381 @@ type InternshipOffer = {
   durationMonths: number;
   isPaid: boolean;
   stipendTnd: number | null;
-  isSponsored: boolean;
-  minReadinessPct: number;
   field: { slug: string; name: string };
   company: { name: string; slug: string; isVerifiedPartner: boolean };
   matchScorePct: number | null;
   alreadyApplied: boolean;
-  canApply: boolean;
-  blockReason: "sign_in_required" | "readiness_too_low" | "upgrade_required" | null;
 };
 
-type ApplicationRow = {
+type RecommendationRow = {
   id: string;
-  stage: string;
-  matchScorePct: number | null;
-  readinessPctSnapshot: number;
-  appliedAt: string;
+  overallScore: number;
+  matchingSkills: string[];
+  missingSkills: string[];
+  reasons: string[];
+  concerns: string[];
   internshipId: string;
-  internshipTitle: string;
+  title: string;
   city: string;
-  workMode: string;
-  companyName: string;
+  workMode: "onsite" | "hybrid" | "remote";
+  category: string;
+  externalUrl: string | null;
+  companyName: string | null;
+  fallbackCompanyName: string;
 };
+
+type FilterTab = "all" | "tunisia" | "remote" | "pfe" | "matches";
+
+function cleanCityName(raw: string): string {
+  return (raw || "Remote").split("•")[0]?.trim() || "Remote";
+}
+
+function isTunisiaListing(city: string): boolean {
+  const lower = city.toLowerCase();
+  return lower.includes("tunisi") || lower.includes("tunis") || city.includes("تونس");
+}
+
+function categoryBadge(category?: string): string {
+  switch (category) {
+    case "pfe":
+      return "PFE";
+    case "internship":
+      return "Stage";
+    case "graduate":
+      return "Graduate";
+    case "apprenticeship":
+      return "Apprenticeship";
+    case "freelance":
+      return "Freelance";
+    default:
+      return "Full-Time";
+  }
+}
 
 /**
- * Skørd Student Internships Hub: live filtering, 70% readiness unlock & 1-click apply + pipeline tracker.
+ * 100% Unlocked Real Jobs & AI Matches Hub:
+ * Shows all live collected Tunisia & remote opportunities + personalized 6-factor AI recommendations.
  */
 export function InternshipsHubView({
   locale,
-  copy,
 }: {
   locale: SupportedLocale;
   copy: InternshipsHubCopy;
 }) {
-  const router = useRouter();
   const { data: session } = useSession();
+  const hasUser = Boolean(session?.user);
 
   const [offers, setOffers] = useState<InternshipOffer[]>([]);
-  const [applicationsList, setApplicationsList] = useState<ApplicationRow[]>([]);
+  const [recommendations, setRecommendations] = useState<RecommendationRow[]>([]);
+  const [activeTab, setActiveTab] = useState<FilterTab>("all");
   const [query, setQuery] = useState("");
-  const [workMode, setWorkMode] = useState("all");
-  const [paidOnly, setPaidOnly] = useState(false);
-
   const [loading, setLoading] = useState(true);
-  const [applyingId, setApplyingId] = useState<string | null>(null);
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [refreshTick, setRefreshTick] = useState(0);
-
-  const hasUser = Boolean(session?.user);
 
   useEffect(() => {
     let cancelled = false;
     const params = new URLSearchParams({ locale });
     if (query.trim()) params.set("q", query.trim());
-    if (workMode !== "all") params.set("workMode", workMode);
-    if (paidOnly) params.set("paid", "true");
 
     Promise.all([
       apiFetch<{ internships: InternshipOffer[] }>(
         `/api/internships?${params.toString()}`
       ),
       hasUser
-        ? apiFetch<{ applications: ApplicationRow[] }>(
-            `/api/student/applications`
-          ).catch(() => ({ applications: [] }))
-        : Promise.resolve({ applications: [] }),
+        ? apiFetch<{ recommendations: RecommendationRow[] }>(
+            `/api/student/recommendations`
+          ).catch(() => ({ recommendations: [] }))
+        : Promise.resolve({ recommendations: [] }),
     ])
-      .then(([offersRes, appsRes]) => {
+      .then(([offersRes, recsRes]) => {
         if (cancelled) return;
         setOffers(offersRes.internships);
-        setApplicationsList(appsRes.applications);
-        setErrorMsg(null);
+        setRecommendations(recsRes.recommendations ?? []);
         setLoading(false);
       })
-      .catch((err) => {
-        if (cancelled) return;
-        if (err instanceof ApiClientError && err.status === 401) {
-          router.push("/login");
-          return;
-        }
-        setErrorMsg(
-          err instanceof Error ? err.message : "Could not load internships."
-        );
-        setLoading(false);
+      .catch(() => {
+        if (!cancelled) setLoading(false);
       });
 
     return () => {
       cancelled = true;
     };
-  }, [hasUser, locale, paidOnly, query, refreshTick, router, workMode]);
+  }, [hasUser, locale, query]);
 
-  async function handleApply(offerId: string) {
-    setApplyingId(offerId);
-    setErrorMsg(null);
-    try {
-      await apiFetch(`/api/internships/${offerId}/apply?locale=${locale}`, {
-        method: "POST",
-      });
-      setRefreshTick((t) => t + 1);
-    } catch (err) {
-      if (err instanceof ApiClientError && err.status === 401) {
-        router.push("/login");
-        return;
+  const filteredOffers = useMemo(() => {
+    return offers.filter((offer) => {
+      const city = cleanCityName(offer.city);
+      if (activeTab === "tunisia") return isTunisiaListing(city);
+      if (activeTab === "remote") return offer.workMode === "remote";
+      if (activeTab === "pfe") {
+        return offer.category === "pfe" || offer.category === "internship";
       }
-      setErrorMsg(
-        err instanceof Error ? err.message : "Could not submit application."
-      );
-    } finally {
-      setApplyingId(null);
-    }
-  }
+      return true;
+    });
+  }, [activeTab, offers]);
+
+  const tabs: Array<{ id: FilterTab; label: string; count: number }> = [
+    { id: "all", label: "All Jobs", count: offers.length },
+    {
+      id: "tunisia",
+      label: "Tunisia",
+      count: offers.filter((o) => isTunisiaListing(cleanCityName(o.city))).length,
+    },
+    {
+      id: "remote",
+      label: "Remote",
+      count: offers.filter((o) => o.workMode === "remote").length,
+    },
+    {
+      id: "pfe",
+      label: "PFE & Stage",
+      count: offers.filter(
+        (o) => o.category === "pfe" || o.category === "internship"
+      ).length,
+    },
+    { id: "matches", label: "AI Matches", count: recommendations.length },
+  ];
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <header className="border-b border-[#141210]/15 pb-6">
-        <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#957D83]">
-          {copy.eyebrow}
-        </p>
-        <h1 className="mt-2 font-[family-name:var(--font-display)] text-4xl font-bold uppercase leading-[0.96] tracking-[-0.02em] text-[#141210] sm:text-5xl">
-          {copy.title}
-        </h1>
-        <p className="mt-2 max-w-3xl text-sm text-[#141210]/75">{copy.subtitle}</p>
+          <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#957D83]">
+            LIVE OPPORTUNITIES · TUNISIA & REMOTE
+          </p>
+          <div className="mt-2 flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <h1 className="font-[family-name:var(--font-display)] text-4xl font-bold uppercase leading-[0.95] tracking-[-0.02em] text-[#141210] sm:text-5xl">
+                Jobs
+              </h1>
+              <p className="mt-2 max-w-3xl text-sm text-[#141210]/75">
+                Explore live opportunities across Tunisia and worldwide remote teams, with direct employer links and AI match scoring.
+              </p>
+          </div>
+          <Link
+            href="/portfolio"
+            className="inline-flex min-h-10 items-center gap-2 border border-[#141210] bg-[#FCF9F0] px-4 text-xs font-bold uppercase tracking-wider text-[#141210] hover:bg-[#141210] hover:text-[#F6F2E5]"
+          >
+            <Sparkles className="h-3.5 w-3.5 text-[#957D83]" />
+            <span>Boost My Match Score</span>
+          </Link>
+        </div>
       </header>
 
-      {errorMsg && (
-        <div
-          role="alert"
-          className="border border-rose-300 bg-rose-50 px-4 py-3 text-xs font-semibold text-rose-800"
-        >
-          {errorMsg}
-        </div>
-      )}
-
-      {/* Search & Filters */}
-      <section className="grid gap-3 border border-[#141210]/15 bg-[#FCF9F0] p-4 md:grid-cols-12">
-        <label className="relative md:col-span-6">
+      {/* Search + Category Tabs */}
+      <section className="space-y-4 border border-[#141210]/15 bg-[#FCF9F0] p-4">
+        <div className="relative">
           <Search
-            className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#141210]/45"
+            className="pointer-events-none absolute start-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#141210]/45"
             aria-hidden="true"
           />
           <input
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder={copy.searchPlaceholder}
-            className="h-11 w-full border border-[#141210]/20 bg-white pe-3 ps-9 text-sm text-[#141210] focus:border-[#957D83] focus:outline-none"
+            placeholder="Search real jobs (React, Python, Finance, Marketing, PFE...)"
+            className="w-full border border-[#141210]/20 bg-white py-2.5 ps-10 pe-4 text-sm text-[#141210] outline-none focus:border-[#957D83]"
           />
-        </label>
-
-        <div className="md:col-span-3">
-          <select
-            value={workMode}
-            onChange={(e) => setWorkMode(e.target.value)}
-            className="h-11 w-full border border-[#141210]/20 bg-white px-3 text-sm font-semibold text-[#141210] focus:border-[#957D83] focus:outline-none"
-          >
-            <option value="all">{copy.allModes}</option>
-            <option value="remote">Remote</option>
-            <option value="hybrid">Hybrid</option>
-            <option value="onsite">On-site</option>
-          </select>
         </div>
 
-        <label className="flex cursor-pointer items-center gap-2.5 border border-[#141210]/20 bg-white px-3.5 text-xs font-bold uppercase tracking-wider text-[#141210] md:col-span-3">
-          <input
-            type="checkbox"
-            checked={paidOnly}
-            onChange={(e) => setPaidOnly(e.target.checked)}
-            className="h-4 w-4 accent-[#957D83]"
-          />
-          <span>{copy.paidOnly}</span>
-        </label>
+        <div className="flex flex-wrap gap-2">
+          {tabs.map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setActiveTab(tab.id)}
+              className={cn(
+                "cursor-pointer border px-3.5 py-2 text-xs font-bold uppercase tracking-wider transition-colors",
+                activeTab === tab.id
+                  ? "border-[#141210] bg-[#141210] text-[#F6F2E5]"
+                  : "border-[#141210]/20 bg-white text-[#141210] hover:border-[#957D83]"
+              )}
+            >
+              {tab.label}{" "}
+              <span className="ms-1 font-mono opacity-70">{tab.count}</span>
+            </button>
+          ))}
+        </div>
       </section>
 
-      {/* Main Content Split: Offers Grid + Applications Pipeline */}
-      <div className="grid gap-6 lg:grid-cols-12">
-        <section className="space-y-4 lg:col-span-8">
-          {loading ? (
-            <div className="grid gap-4 md:grid-cols-2">
-              {[1, 2, 3, 4].map((i) => (
-                <div
-                  key={i}
-                  className="h-52 animate-pulse border border-[#141210]/10 bg-[#FCF9F0]"
-                />
-              ))}
-            </div>
-          ) : offers.length === 0 ? (
-            <div className="border border-dashed border-[#957D83] bg-[#FCF9F0] p-8 text-center text-sm text-[#141210]/70">
-              {copy.emptyOffers}
-            </div>
-          ) : (
-            <div className="grid gap-4 md:grid-cols-2">
-              {offers.map((offer) => (
+      {loading ? (
+        <div className="grid gap-4 md:grid-cols-2">
+          {[1, 2, 3, 4].map((n) => (
+            <div
+              key={n}
+              className="h-44 animate-pulse border border-[#141210]/10 bg-[#FCF9F0]"
+            />
+          ))}
+        </div>
+      ) : activeTab === "matches" ? (
+        recommendations.length === 0 ? (
+          <div className="border border-[#141210]/15 bg-[#FCF9F0] p-10 text-center">
+            <Sparkles className="mx-auto h-7 w-7 text-[#957D83]" />
+            <p className="mt-3 text-sm font-semibold text-[#141210]">
+              {hasUser
+                ? "No personalized AI matches yet — complete your profile on Portfolio to unlock ranked matches."
+                : "Sign in to see your personalized 6-factor AI job matches."}
+            </p>
+            <Link
+              href={hasUser ? "/portfolio" : "/login"}
+              className="mt-4 inline-flex min-h-10 items-center bg-[#141210] px-5 text-xs font-bold uppercase tracking-wider text-[#F6F2E5] hover:bg-[#957D83]"
+            >
+              {hasUser ? "Complete Profile" : "Sign In"}
+            </Link>
+          </div>
+        ) : (
+          <div className="grid gap-5 md:grid-cols-2">
+            {recommendations.map((rec) => {
+              const company = rec.companyName || rec.fallbackCompanyName;
+              const city = cleanCityName(rec.city);
+              return (
                 <article
-                  key={offer.id}
-                  className="flex flex-col justify-between border border-[#141210]/20 bg-[#FCF9F0] p-5 transition-colors hover:border-[#141210] hover:bg-white"
+                  key={rec.id}
+                  className="flex flex-col justify-between border border-[#141210]/20 bg-[#FCF9F0] p-6"
                 >
                   <div>
-                    <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-bold uppercase tracking-wider">
-                      <span className="inline-flex items-center gap-1 text-[#957D83]">
-                        {offer.company.isVerifiedPartner && (
-                          <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-                        )}
-                        {offer.company.name}
+                    <div className="flex items-start justify-between gap-3">
+                      <span className="bg-[#957D83] px-2.5 py-1 font-mono text-xs font-bold text-[#F6F2E5]">
+                        {rec.overallScore}% Match
                       </span>
-                      {offer.matchScorePct !== null && (
-                        <span className="bg-[#141210] px-2 py-0.5 font-mono text-[#F6F2E5]">
-                          {copy.matchLabel}: {offer.matchScorePct}%
-                        </span>
-                      )}
+                      <span className="font-mono text-[11px] uppercase text-[#141210]/60">
+                        {categoryBadge(rec.category)} · {city}
+                      </span>
                     </div>
 
-                    <h2 className="mt-2.5 font-[family-name:var(--font-display)] text-2xl font-bold uppercase leading-tight text-[#141210]">
-                      {offer.title}
+                    <h2 className="mt-3 font-[family-name:var(--font-display)] text-2xl font-bold uppercase leading-[1.05] text-[#141210]">
+                      {rec.title}
                     </h2>
-                    <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-[#141210]/75">
-                      {offer.description}
+                    <p className="mt-1 inline-flex items-center gap-1.5 text-xs font-semibold text-[#141210]/70">
+                      <Building2 className="h-3.5 w-3.5 text-[#957D83]" />
+                      {company}
                     </p>
 
-                    <div className="mt-4 flex flex-wrap gap-1.5 text-[11px] font-mono">
-                      <span className="inline-flex items-center gap-1 border border-[#141210]/20 bg-[#F6F2E5] px-2 py-0.5 text-[#141210]">
-                        <MapPin className="h-3 w-3 text-[#957D83]" aria-hidden="true" />
-                        {offer.city} · {offer.workMode}
-                      </span>
-                      <span className="border border-[#141210]/20 bg-[#F6F2E5] px-2 py-0.5 text-[#141210]">
-                        {copy.durationMonthsTemplate.replace(
-                          "{m}",
-                          String(offer.durationMonths)
-                        )}
-                      </span>
-                      <span className="bg-[#957D83]/15 px-2 py-0.5 font-bold text-[#141210]">
-                        {offer.isPaid && offer.stipendTnd
-                          ? copy.paidLabelTemplate.replace(
-                              "{amount}",
-                              String(offer.stipendTnd)
-                            )
-                          : copy.unpaidLabel}
-                      </span>
-                    </div>
+                    {rec.reasons[0] && (
+                      <p className="mt-3 text-xs leading-relaxed text-[#141210]/75">
+                        {rec.reasons[0]}
+                      </p>
+                    )}
+
+                    {(rec.matchingSkills.length > 0 || rec.missingSkills.length > 0) && (
+                      <div className="mt-4 flex flex-wrap gap-1.5">
+                        {rec.matchingSkills.slice(0, 3).map((s) => (
+                          <span
+                            key={s}
+                            className="inline-flex items-center gap-1 border border-[#141210]/20 bg-[#141210] px-2 py-0.5 text-[10px] font-bold uppercase text-[#F6F2E5]"
+                          >
+                            <CheckCircle2 className="h-3 w-3 text-[#957D83]" />
+                            {s}
+                          </span>
+                        ))}
+                        {rec.missingSkills.slice(0, 2).map((s) => (
+                          <Link
+                            key={s}
+                            href="/roadmaps"
+                            className="border border-[#957D83]/50 bg-[#F6F2E5] px-2 py-0.5 text-[10px] font-bold uppercase text-[#141210] hover:bg-[#957D83] hover:text-[#F6F2E5]"
+                          >
+                            Learn: {s}
+                          </Link>
+                        ))}
+                      </div>
+                    )}
                   </div>
 
-                  <div className="mt-5 flex items-center justify-between gap-2 border-t border-[#141210]/10 pt-3">
-                    <span className="font-mono text-[11px] font-bold text-[#141210]/65">
-                      {copy.minReadinessTemplate.replace(
-                        "{pct}",
-                        String(offer.minReadinessPct)
-                      )}
-                    </span>
-
-                    {offer.alreadyApplied ? (
-                      <span className="inline-flex items-center gap-1 bg-[#957D83] px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-[#F6F2E5]">
-                        <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-                        {copy.appliedTag}
-                      </span>
-                    ) : offer.canApply ? (
-                      <button
-                        type="button"
-                        disabled={applyingId === offer.id}
-                        onClick={() => handleApply(offer.id)}
-                        className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 bg-[#141210] px-4 text-xs font-bold uppercase tracking-wider text-[#F6F2E5] transition-colors hover:bg-[#957D83] disabled:opacity-60"
+                  <div className="mt-5 flex items-center justify-end border-t border-[#141210]/10 pt-4">
+                    {rec.externalUrl ? (
+                      <a
+                        href={rec.externalUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex min-h-9 items-center gap-1.5 bg-[#141210] px-4 text-xs font-bold uppercase tracking-wider text-[#F6F2E5] hover:bg-[#957D83]"
                       >
-                        <Briefcase className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>
-                          {applyingId === offer.id ? copy.applying : copy.applyBtn}
-                        </span>
-                      </button>
-                    ) : offer.blockReason === "sign_in_required" ? (
-                      <Link
-                        href="/login"
-                        className="inline-flex items-center gap-1 border border-[#141210] px-3 py-1.5 text-xs font-bold uppercase text-[#141210]"
-                      >
-                        <Lock className="h-3 w-3" aria-hidden="true" />
-                        {copy.signInPrompt}
-                      </Link>
-                    ) : offer.blockReason === "upgrade_required" ? (
-                      <Link
-                        href="/pricing"
-                        className="inline-flex items-center gap-1 bg-[#957D83] px-3 py-1.5 text-[11px] font-bold uppercase text-[#F6F2E5]"
-                      >
-                        <Sparkles className="h-3 w-3" aria-hidden="true" />
-                        {copy.upgradeNeeded}
-                      </Link>
+                        <span>Apply Direct</span>
+                        <ArrowUpRight className="h-3.5 w-3.5" />
+                      </a>
                     ) : (
-                      <Link
-                        href="/quests"
-                        className="inline-flex items-center gap-1 border border-dashed border-[#957D83] px-3 py-1.5 text-[11px] font-bold uppercase text-[#957D83] hover:bg-[#957D83]/10"
-                      >
-                        <Lock className="h-3 w-3" aria-hidden="true" />
-                        {copy.readinessLockedTemplate.replace(
-                          "{pct}",
-                          String(offer.minReadinessPct)
-                        )}
-                      </Link>
+                      <span className="text-xs font-semibold text-[#957D83]">
+                        Recommended
+                      </span>
                     )}
                   </div>
                 </article>
-              ))}
-            </div>
-          )}
-        </section>
-
-        {/* Right Column: My Applications Pipeline */}
-        <aside className="border border-[#141210]/20 bg-[#FCF9F0] p-6 lg:col-span-4 lg:self-start">
-          <div className="flex items-center gap-2 border-b border-[#141210]/15 pb-3">
-            <Clock className="h-4 w-4 text-[#957D83]" aria-hidden="true" />
-            <h2 className="font-[family-name:var(--font-display)] text-2xl font-bold uppercase text-[#141210]">
-              {copy.applicationsHeading}
-            </h2>
+              );
+            })}
           </div>
-
-          {applicationsList.length === 0 ? (
-            <p className="mt-4 text-xs leading-relaxed text-[#141210]/70">
-              {copy.noApplications}
-            </p>
-          ) : (
-            <ul className="mt-4 space-y-3">
-              {applicationsList.map((app) => (
-                <li
-                  key={app.id}
-                  className="border border-[#141210]/15 bg-white p-3.5 text-xs"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-bold text-[#141210]">
-                      {app.internshipTitle}
+        )
+      ) : filteredOffers.length === 0 ? (
+        <div className="border border-[#141210]/15 bg-[#FCF9F0] p-10 text-center text-sm text-[#141210]/70">
+          No jobs match your current filter. Try clearing the search box or switching tabs.
+        </div>
+      ) : (
+        <div className="grid gap-5 md:grid-cols-2">
+          {filteredOffers.map((offer) => {
+            const city = cleanCityName(offer.city);
+            const tunisia = isTunisiaListing(city);
+            return (
+              <article
+                key={offer.id}
+                className="flex flex-col justify-between border border-[#141210]/15 bg-[#FCF9F0] p-6 transition-colors hover:border-[#141210]"
+              >
+                <div>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="bg-[#957D83] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#F6F2E5]">
+                      {categoryBadge(offer.category)}
                     </span>
-                    <span className="bg-[#957D83] px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-[#F6F2E5]">
-                      {app.stage}
+                    <span className="inline-flex items-center gap-1 font-mono text-[11px] uppercase text-[#141210]/65">
+                      {offer.workMode === "remote" ? (
+                        <Globe className="h-3.5 w-3.5 text-[#957D83]" />
+                      ) : (
+                        <MapPin className="h-3.5 w-3.5 text-[#957D83]" />
+                      )}
+                      {tunisia ? `Tunisia · ${city}` : `${offer.workMode} · ${city}`}
                     </span>
                   </div>
-                  <p className="mt-1 text-[11px] text-[#141210]/65">
-                    {app.companyName} · {app.city} · {app.readinessPctSnapshot}%
+
+                  <h2 className="mt-3 font-[family-name:var(--font-display)] text-2xl font-bold uppercase leading-[1.05] text-[#141210]">
+                    {offer.title}
+                  </h2>
+
+                  <p className="mt-1.5 inline-flex items-center gap-1.5 text-xs font-semibold text-[#141210]/70">
+                    <Briefcase className="h-3.5 w-3.5 text-[#957D83]" />
+                    <span>{offer.company.name}</span>
+                    {offer.company.isVerifiedPartner && (
+                      <span className="border border-[#957D83]/40 bg-[#F6F2E5] px-1.5 py-0.5 text-[9px] font-bold uppercase text-[#957D83]">
+                        Partner
+                      </span>
+                    )}
                   </p>
-                </li>
-              ))}
-            </ul>
-          )}
-        </aside>
-      </div>
+
+                  <p className="mt-3 line-clamp-2 text-xs leading-relaxed text-[#141210]/70">
+                    {offer.description}
+                  </p>
+                </div>
+
+                <div className="mt-5 flex items-center justify-between border-t border-[#141210]/10 pt-4">
+                  <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#141210]/55">
+                    {offer.field.name}
+                    {offer.matchScorePct !== null ? ` · ${offer.matchScorePct}% fit` : ""}
+                  </span>
+
+                  {offer.externalUrl ? (
+                    <a
+                      href={offer.externalUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex min-h-9 items-center gap-1.5 bg-[#141210] px-4 text-xs font-bold uppercase tracking-wider text-[#F6F2E5] transition-colors hover:bg-[#957D83]"
+                    >
+                      <span>Apply Direct</span>
+                      <ArrowUpRight className="h-3.5 w-3.5" />
+                    </a>
+                  ) : (
+                    <span className="inline-flex items-center gap-1 text-xs font-bold uppercase text-[#957D83]">
+                      Open
+                    </span>
+                  )}
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }

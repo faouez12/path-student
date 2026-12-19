@@ -18,7 +18,7 @@ export function getRoleDashboardHref(role?: string): string {
   if (role === "company") return "/company";
   if (role === "mentor") return "/mentor";
   if (role === "university_admin") return "/university";
-  return "/dashboard";
+  return "/internships";
 }
 
 function getInitials(name?: string | null, email?: string | null): string {
@@ -194,15 +194,17 @@ export function AccountMenuControl({
 
           {/* Role-Aware Quick Navigation */}
           <div className="space-y-0.5 py-1.5">
-            <Link
-              href={dashboardHref}
-              role="menuitem"
-              onClick={() => setMenuOpen(false)}
-              className="flex items-center gap-2.5 rounded-[8px] px-3 py-2 text-xs font-semibold text-[#F6F2E5]/90 transition-colors hover:bg-white/10 hover:text-[#F6F2E5]"
-            >
-              <LayoutDashboard className="h-4 w-4 text-[#957D83]" aria-hidden="true" />
-              <span>{t("dashboard")}</span>
-            </Link>
+            {role !== "student" && (
+              <Link
+                href={dashboardHref}
+                role="menuitem"
+                onClick={() => setMenuOpen(false)}
+                className="flex items-center gap-2.5 rounded-[8px] px-3 py-2 text-xs font-semibold text-[#F6F2E5]/90 transition-colors hover:bg-white/10 hover:text-[#F6F2E5]"
+              >
+                <LayoutDashboard className="h-4 w-4 text-[#957D83]" aria-hidden="true" />
+                <span>{t("dashboard")}</span>
+              </Link>
+            )}
 
             {role === "student" && (
               <>

@@ -2,10 +2,7 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
-import {
-  AccountMenuControl,
-  getRoleDashboardHref,
-} from "@/components/layout/AccountMenuControl";
+import { AccountMenuControl } from "@/components/layout/AccountMenuControl";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { routing, type AppLocale } from "@/i18n/routing";
 import { useSession } from "@/lib/auth-client";
@@ -43,15 +40,12 @@ const LOCALE_LABELS: Record<AppLocale, string> = {
  */
 export function SkordNavbar({ copy }: { copy: SkordNavbarCopy }) {
   const activeLocale = useLocale() as AppLocale;
-  const tAccount = useTranslations("accountMenu");
   const { data: session } = useSession();
   const router = useRouter();
   const pathname = usePathname();
 
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
-  const userRole = (session?.user as { role?: string } | undefined)?.role;
-  const dashboardHref = getRoleDashboardHref(userRole);
 
   useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
@@ -146,11 +140,11 @@ export function SkordNavbar({ copy }: { copy: SkordNavbarCopy }) {
                 {session?.user && (
                   <li>
                     <Link
-                      href={dashboardHref}
+                      href="/internships"
                       onClick={() => setOpen(false)}
                       className="block text-[#F6F2E5] underline decoration-[#957D83] decoration-2 underline-offset-4 transition-opacity hover:opacity-80"
                     >
-                      {tAccount("dashboard")}
+                      Jobs
                     </Link>
                   </li>
                 )}

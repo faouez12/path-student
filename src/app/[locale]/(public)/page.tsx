@@ -3,6 +3,8 @@ import { LandingView } from "@/features/landing/components/LandingView";
 import { getItHomeCatalog } from "@/features/landing/data";
 import { parseLocale } from "@/server/i18n/locale";
 
+export const instant = false;
+
 type LandingPageProps = {
   params: Promise<{ locale: string }>;
 };

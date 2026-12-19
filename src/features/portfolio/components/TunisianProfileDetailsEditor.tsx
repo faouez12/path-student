@@ -258,7 +258,7 @@ export function TunisianProfileDetailsEditor({
         <div>
           <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-[#957D83]">
             <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Dossier Candidat · Format ANETI (Sans CIN)</span>
+            <span>Dossier Candidat · Profil Professionnel</span>
           </p>
           <h2 className="mt-1 font-[family-name:var(--font-display)] text-2xl font-bold uppercase tracking-tight">
             Compléter mon profil — {completion.completionPct}%
@@ -493,7 +493,7 @@ export function TunisianProfileDetailsEditor({
                         onChange={(e) => setSivpEligible(e.target.checked)}
                         className="h-4 w-4 accent-[#957D83]"
                       />
-                      <span>Éligible au contrat SIVP (ANETI)</span>
+                      <span>Éligible au contrat SIVP</span>
                     </label>
                   </div>
                 </div>

@@ -136,12 +136,18 @@ export function JobCatalogView({
     <div className="space-y-6">
       <header className="border-b border-[#141210]/15 pb-6">
         <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#957D83]">
-          {copy.eyebrow}
+          PROFILE GOAL · SELECT YOUR TARGET CAREER
         </p>
         <h1 className="mt-2 font-[family-name:var(--font-display)] text-4xl font-bold uppercase leading-[0.96] tracking-[-0.02em] text-[#141210] sm:text-5xl">
-          {copy.title}
+          Dream Job
         </h1>
-        <p className="mt-2 max-w-3xl text-sm text-[#141210]/75">{copy.subtitle}</p>
+        <p className="mt-2 max-w-3xl text-sm text-[#141210]/75">
+          Choose the target career goal saved on your profile so AI matching and roadmaps adapt to you. Looking to apply to live openings? Visit{" "}
+          <Link href="/internships" className="font-bold underline hover:text-[#957D83]">
+            Jobs
+          </Link>
+          .
+        </p>
 
         {dreamJob && (
           <div className="mt-4 inline-flex items-center gap-2 border border-[#141210] bg-[#141210] px-4 py-2 text-xs font-bold uppercase tracking-wider text-[#F6F2E5]">

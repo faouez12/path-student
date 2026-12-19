@@ -77,8 +77,8 @@ export function AppShell({ children }: { children: ReactNode }) {
                 { label: "Users", href: "/admin/users", icon: Users },
               ]
             : [
-                { label: "Internships", href: "/internships", icon: Briefcase },
-                { label: "Jobs", href: "/jobs", icon: Compass },
+                { label: "Jobs", href: "/internships", icon: Briefcase },
+                { label: "Dream Job", href: "/jobs", icon: Compass },
                 { label: "Roadmaps", href: "/roadmaps", icon: Map },
                 { label: "Portfolio", href: "/portfolio", icon: FolderGit2 },
                 { label: "Settings", href: "/settings", icon: Settings },

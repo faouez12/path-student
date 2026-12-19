@@ -1,4 +1,5 @@
 import type { ItJobCardItem } from "../data";
+import { getLiveHomeOpportunities } from "../live-jobs";
 import { getSkordHomeData } from "../skord-copy";
 import { SkordHomeView } from "./SkordHomeView";
 
@@ -8,17 +9,20 @@ type LandingViewProps = {
 };
 
 /**
- * Renders the Skørd-faithful editorial homepage with embedded interactive Roadmap + freeCodeCamp Video Studio.
+ * Renders the 5-section editorial Skørd Home Page wired to real live collected opportunities from Postgres.
  */
-export async function LandingView({ locale, itJobs }: LandingViewProps) {
-  const { navbarCopy, homeCopy } = await getSkordHomeData();
+export async function LandingView({ locale }: LandingViewProps) {
+  const [{ navbarCopy }, { totalLiveJobs, jobs: liveJobs }] = await Promise.all([
+    getSkordHomeData(),
+    getLiveHomeOpportunities(6),
+  ]);
 
   return (
     <SkordHomeView
       locale={locale}
       navbarCopy={navbarCopy}
-      copy={homeCopy}
-      itJobs={itJobs}
+      liveJobs={liveJobs}
+      totalLiveJobs={totalLiveJobs}
     />
   );
 }
