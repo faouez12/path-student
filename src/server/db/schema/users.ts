@@ -90,10 +90,36 @@ export const studentProfiles = pgTable(
       .references(() => users.id, { onDelete: "cascade" }),
     country: text("country").notNull().default("TN"),
     city: text("city"),
+    governorate: text("governorate"),
+    delegation: text("delegation"),
     academicLevel: academicLevelEnum("academic_level").notNull().default("l2"),
+    university: text("university"),
+    diplomaTitle: text("diploma_title"),
+    specialty: text("specialty"),
+    graduationYear: integer("graduation_year"),
     fieldId: uuid("field_id").references(() => fields.id, { onDelete: "set null" }),
     dreamJobId: uuid("dream_job_id").references(() => jobs.id, { onDelete: "set null" }),
     interests: jsonb("interests").$type<string[]>().notNull().default([]),
+    languages: jsonb("languages")
+      .$type<Array<{ code: string; level: string }>>()
+      .notNull()
+      .default([]),
+    formations: jsonb("formations")
+      .$type<Array<{ title: string; provider: string; year?: string; proofUrl?: string }>>()
+      .notNull()
+      .default([]),
+    experiences: jsonb("experiences")
+      .$type<Array<{ role: string; company: string; duration: string; description?: string }>>()
+      .notNull()
+      .default([]),
+    preferredContractTypes: jsonb("preferred_contract_types")
+      .$type<string[]>()
+      .notNull()
+      .default([]),
+    sivpEligible: boolean("sivp_eligible").notNull().default(false),
+    workModePreference: text("work_mode_preference").notNull().default("any"),
+    githubUrl: text("github_url"),
+    linkedinUrl: text("linkedin_url"),
     xp: integer("xp").notNull().default(0),
     streakDays: integer("streak_days").notNull().default(0),
     publicSlug: text("public_slug").unique(),

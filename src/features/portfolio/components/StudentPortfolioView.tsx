@@ -17,6 +17,11 @@ import { ApiClientError, apiFetch } from "@/lib/api";
 import { useSession } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
 import type { SupportedLocale } from "@/server/i18n/locale";
+import type { ProfileCompletionResult } from "@/server/services/profile-completion";
+import {
+  type StudentProfileDetails,
+  TunisianProfileDetailsEditor,
+} from "./TunisianProfileDetailsEditor";
 
 export type PortfolioHubCopy = {
   eyebrow: string;
@@ -56,7 +61,8 @@ type PortfolioData = {
     email: string;
     xp: number;
     streakDays: number;
-  };
+  } & Partial<StudentProfileDetails>;
+  completion?: ProfileCompletionResult;
   readinessPct: number;
   dreamJob: { slug: string; title: string } | null;
   badges: Array<{ code: string; label: string }>;
@@ -290,6 +296,32 @@ export function StudentPortfolioView({
 
       {portfolio && (
         <>
+          {/* Complete Your Profile Bar + ANETI-Aligned Tunisian Editor (Optional after signup!) */}
+          {portfolio.completion && (
+            <TunisianProfileDetailsEditor
+              key={`${portfolio.completion.completionPct}-${portfolio.student.governorate ?? ""}-${portfolio.student.languages?.length ?? 0}-${portfolio.student.formations?.length ?? 0}-${portfolio.student.experiences?.length ?? 0}`}
+              initial={{
+                governorate: portfolio.student.governorate ?? null,
+                delegation: portfolio.student.delegation ?? null,
+                academicLevel: portfolio.student.academicLevel ?? "l2",
+                university: portfolio.student.university ?? null,
+                diplomaTitle: portfolio.student.diplomaTitle ?? null,
+                specialty: portfolio.student.specialty ?? null,
+                graduationYear: portfolio.student.graduationYear ?? null,
+                languages: portfolio.student.languages ?? [],
+                formations: portfolio.student.formations ?? [],
+                experiences: portfolio.student.experiences ?? [],
+                preferredContractTypes: portfolio.student.preferredContractTypes ?? [],
+                sivpEligible: Boolean(portfolio.student.sivpEligible),
+                workModePreference: portfolio.student.workModePreference ?? "any",
+                githubUrl: portfolio.student.githubUrl ?? null,
+                linkedinUrl: portfolio.student.linkedinUrl ?? null,
+              }}
+              completion={portfolio.completion}
+              onSaved={() => setRefreshTick((t) => t + 1)}
+            />
+          )}
+
           {/* Charcoal KPI Summary Bento */}
           <section className="grid gap-4 sm:grid-cols-4">
             <div className="bg-[#141210] p-5 text-[#F6F2E5] sm:col-span-2">

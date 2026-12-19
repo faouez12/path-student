@@ -39,6 +39,7 @@ export const MATCH_NOTIFY_THRESHOLD = 60;
 export type StudentMatchProfile = {
   userId: string;
   city: string | null;
+  governorate?: string | null;
   country: string;
   academicLevel: string;
   fieldId: string | null;
@@ -47,6 +48,11 @@ export type StudentMatchProfile = {
   approvedProjectsCount: number;
   submittedQuestsCount: number;
   completedCoursesCount: number;
+  experiencesCount?: number;
+  formationsCount?: number;
+  languagesCount?: number;
+  preferredContractTypes?: string[];
+  workModePreference?: string;
   skillScores: Array<{
     skillId: string;
     slug: string;
@@ -169,6 +175,8 @@ export function computeSixFactorMatch(
   const experienceScore = Math.min(
     100,
     student.submittedQuestsCount * 30 +
+      (student.experiencesCount ?? 0) * 25 +
+      (student.formationsCount ?? 0) * 10 +
       student.completedCoursesCount * 15 +
       Math.min(25, Math.floor(student.xp / 20))
   );
@@ -177,7 +185,7 @@ export function computeSixFactorMatch(
   const softStudent = student.skillScores.filter(
     (s) => s.category === "soft" || s.category === "language"
   );
-  const softScore =
+  const baseSoftScore =
     softStudent.length > 0
       ? Math.min(
           100,
@@ -188,14 +196,19 @@ export function computeSixFactorMatch(
           )
         )
       : 40;
+  const softScore = Math.min(
+    100,
+    baseSoftScore + Math.min(30, (student.languagesCount ?? 0) * 12)
+  );
 
-  // 6. Location & Remote Availability (10%)
+  // 6. Location, Contract & Remote Availability (10%)
+  const preferredLocation = student.governorate || student.city;
   let locationScore = 45;
   if (opportunity.workMode === "remote") {
     locationScore = 100;
   } else if (
-    student.city &&
-    opportunity.city.toLowerCase().includes(student.city.toLowerCase())
+    preferredLocation &&
+    opportunity.city.toLowerCase().includes(preferredLocation.toLowerCase())
   ) {
     locationScore = 100;
   } else if (
@@ -203,6 +216,19 @@ export function computeSixFactorMatch(
     opportunity.city.toLowerCase().includes("tunis")
   ) {
     locationScore = 75;
+  }
+  if (
+    student.workModePreference &&
+    student.workModePreference !== "any" &&
+    student.workModePreference === opportunity.workMode
+  ) {
+    locationScore = Math.min(100, locationScore + 10);
+  }
+  if (
+    student.preferredContractTypes &&
+    student.preferredContractTypes.includes(opportunity.category)
+  ) {
+    locationScore = Math.min(100, locationScore + 10);
   }
 
   const totalWeight =
@@ -314,11 +340,17 @@ export async function matchAndNotifyForOpportunity(
     .select({
       userId: studentProfiles.userId,
       city: studentProfiles.city,
+      governorate: studentProfiles.governorate,
       country: studentProfiles.country,
       academicLevel: studentProfiles.academicLevel,
       fieldId: studentProfiles.fieldId,
       xp: studentProfiles.xp,
       publicSlug: studentProfiles.publicSlug,
+      experiences: studentProfiles.experiences,
+      formations: studentProfiles.formations,
+      languages: studentProfiles.languages,
+      preferredContractTypes: studentProfiles.preferredContractTypes,
+      workModePreference: studentProfiles.workModePreference,
     })
     .from(studentProfiles)
     .innerJoin(users, eq(studentProfiles.userId, users.id))
@@ -413,6 +445,7 @@ export async function matchAndNotifyForOpportunity(
       {
         userId: stu.userId,
         city: stu.city,
+        governorate: stu.governorate,
         country: stu.country,
         academicLevel: stu.academicLevel,
         fieldId: stu.fieldId,
@@ -421,6 +454,11 @@ export async function matchAndNotifyForOpportunity(
         approvedProjectsCount: approvedCounts.get(stu.userId) ?? 0,
         submittedQuestsCount: questCounts.get(stu.userId) ?? 0,
         completedCoursesCount: courseCounts.get(stu.userId) ?? 0,
+        experiencesCount: stu.experiences?.length ?? 0,
+        formationsCount: stu.formations?.length ?? 0,
+        languagesCount: stu.languages?.length ?? 0,
+        preferredContractTypes: stu.preferredContractTypes ?? [],
+        workModePreference: stu.workModePreference ?? "any",
         skillScores: scoresByUser.get(stu.userId) ?? [],
       },
       target
