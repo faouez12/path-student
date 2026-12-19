@@ -79,19 +79,19 @@ export default async function AboutPage({ params }: AboutPageProps) {
     <RoadmapSidebarShell copy={sidebarCopy}>
       <div className="space-y-16">
         {/* Editorial Hero */}
-        <section className="grid items-center gap-10 border-b border-[#141210]/15 pb-14 lg:grid-cols-12">
+        <section className="grid items-center gap-10 border-b border-[#111315]/15 pb-14 lg:grid-cols-12">
           <div className="space-y-5 lg:col-span-7">
-            <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#957D83]">
+            <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#0F766E]">
               {locale === "fr" ? "À PROPOS DE PATHSTUDENT" : locale === "ar" ? "من نحن" : "ABOUT PATHSTUDENT"}
             </p>
-            <h1 className="font-[family-name:var(--font-display)] text-5xl font-bold uppercase leading-[0.94] tracking-[-0.03em] text-[#141210] sm:text-6xl">
+            <h1 className="font-[family-name:var(--font-display)] text-5xl font-bold uppercase leading-[0.94] tracking-[-0.03em] text-[#111315] sm:text-6xl">
               {locale === "fr"
                 ? "Bridger le fossé entre études et premier emploi en Tunisie."
                 : locale === "ar"
                   ? "جسر حقيقي بين الدراسة وأول فرصة عمل في تونس."
                   : "Closing the gap between university and real careers."}
             </h1>
-            <p className="max-w-2xl text-base leading-relaxed text-[#141210]/75">
+            <p className="max-w-2xl text-base leading-relaxed text-[#111315]/75">
               {locale === "fr"
                 ? "PathStudent réunit en un seul espace des offres d'emploi et PFE réelles, un profil candidat structuré, un matching IA transparent et des roadmaps vidéo gratuites en IT, Management et Économie."
                 : locale === "ar"
@@ -101,14 +101,14 @@ export default async function AboutPage({ params }: AboutPageProps) {
             <div className="flex flex-wrap gap-3 pt-2">
               <Link
                 href="/internships"
-                className="inline-flex min-h-11 items-center gap-2 bg-[#141210] px-6 text-xs font-bold uppercase tracking-wider text-[#F6F2E5] transition-colors hover:bg-[#957D83]"
+                className="inline-flex min-h-11 items-center gap-2 bg-[#111315] px-6 text-xs font-bold uppercase tracking-wider text-[#F8F7F4] transition-colors hover:bg-[#0F766E]"
               >
                 <Briefcase className="h-4 w-4" />
                 <span>Explore Jobs</span>
               </Link>
               <Link
                 href="/roadmaps"
-                className="inline-flex min-h-11 items-center gap-2 border border-[#141210] bg-[#FCF9F0] px-6 text-xs font-bold uppercase tracking-wider text-[#141210] transition-colors hover:bg-[#141210] hover:text-[#F6F2E5]"
+                className="inline-flex min-h-11 items-center gap-2 border border-[#111315] bg-[#FFFFFF] px-6 text-xs font-bold uppercase tracking-wider text-[#111315] transition-colors hover:bg-[#111315] hover:text-[#F8F7F4]"
               >
                 <span>Browse Roadmaps</span>
                 <ArrowRight className="h-4 w-4 rtl:rotate-180" />
@@ -116,7 +116,7 @@ export default async function AboutPage({ params }: AboutPageProps) {
             </div>
           </div>
 
-          <div className="relative aspect-[4/3] w-full overflow-hidden border border-[#141210]/20 bg-[#141210] lg:col-span-5">
+          <div className="relative aspect-[4/3] w-full overflow-hidden border border-[#111315]/20 bg-[#111315] lg:col-span-5">
             <Image
               src="/images/skord-hero.jpg"
               alt="PathStudent mission"
@@ -131,12 +131,12 @@ export default async function AboutPage({ params }: AboutPageProps) {
           {stats.map((s) => (
             <div
               key={s.label}
-              className="border border-[#141210]/15 bg-[#FCF9F0] p-6"
+              className="border border-[#111315]/15 bg-[#FFFFFF] p-6"
             >
-              <p className="font-[family-name:var(--font-display)] text-4xl font-bold text-[#957D83]">
+              <p className="font-[family-name:var(--font-display)] text-4xl font-bold text-[#0F766E]">
                 {s.value}
               </p>
-              <p className="mt-2 text-xs font-bold uppercase tracking-wider text-[#141210]/70">
+              <p className="mt-2 text-xs font-bold uppercase tracking-wider text-[#111315]/70">
                 {s.label}
               </p>
             </div>
@@ -146,10 +146,10 @@ export default async function AboutPage({ params }: AboutPageProps) {
         {/* Mission Pillars */}
         <section className="space-y-8">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#957D83]">
+            <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#0F766E]">
               OUR PRINCIPLES
             </p>
-            <h2 className="mt-2 font-[family-name:var(--font-display)] text-4xl font-bold uppercase text-[#141210]">
+            <h2 className="mt-2 font-[family-name:var(--font-display)] text-4xl font-bold uppercase text-[#111315]">
               Why we built this differently
             </h2>
           </div>
@@ -160,20 +160,20 @@ export default async function AboutPage({ params }: AboutPageProps) {
               return (
                 <div
                   key={p.num}
-                  className="border border-[#141210]/15 bg-[#FCF9F0] p-7"
+                  className="border border-[#111315]/15 bg-[#FFFFFF] p-7"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="flex h-11 w-11 items-center justify-center bg-[#141210] text-[#F6F2E5]">
+                    <span className="flex h-11 w-11 items-center justify-center bg-[#111315] text-[#F8F7F4]">
                       <Icon className="h-5 w-5" aria-hidden="true" />
                     </span>
-                    <span className="font-mono text-xl font-bold text-[#957D83]">
+                    <span className="font-mono text-xl font-bold text-[#0F766E]">
                       {p.num}
                     </span>
                   </div>
-                  <h3 className="mt-5 font-[family-name:var(--font-display)] text-2xl font-bold uppercase text-[#141210]">
+                  <h3 className="mt-5 font-[family-name:var(--font-display)] text-2xl font-bold uppercase text-[#111315]">
                     {p.title}
                   </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-[#141210]/75">
+                  <p className="mt-2 text-sm leading-relaxed text-[#111315]/75">
                     {p.desc}
                   </p>
                 </div>
@@ -184,34 +184,34 @@ export default async function AboutPage({ params }: AboutPageProps) {
 
         {/* Two-Sided Community Callout */}
         <section className="grid gap-6 md:grid-cols-2">
-          <div className="bg-[#141210] p-8 text-[#F6F2E5]">
-            <Globe className="h-6 w-6 text-[#957D83]" />
+          <div className="bg-[#111315] p-8 text-[#F8F7F4]">
+            <Globe className="h-6 w-6 text-[#0F766E]" />
             <h3 className="mt-4 font-[family-name:var(--font-display)] text-3xl font-bold uppercase">
               For Students & Graduates
             </h3>
-            <p className="mt-2 text-sm leading-relaxed text-[#F6F2E5]/75">
+            <p className="mt-2 text-sm leading-relaxed text-[#F8F7F4]/75">
               Build your profile once, discover real local & remote jobs, and follow curated free video roadmaps to close skill gaps at your own pace.
             </p>
             <Link
               href="/signup"
-              className="mt-6 inline-flex min-h-10 items-center gap-2 bg-[#957D83] px-5 text-xs font-bold uppercase tracking-wider text-[#F6F2E5] hover:bg-[#F6F2E5] hover:text-[#141210]"
+              className="mt-6 inline-flex min-h-10 items-center gap-2 bg-[#0F766E] px-5 text-xs font-bold uppercase tracking-wider text-[#F8F7F4] hover:bg-[#F8F7F4] hover:text-[#111315]"
             >
               <span>Create Student Account</span>
               <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
 
-          <div className="bg-[#957D83] p-8 text-[#F6F2E5]">
-            <Users className="h-6 w-6 text-[#141210]" />
+          <div className="bg-[#0F766E] p-8 text-[#F8F7F4]">
+            <Users className="h-6 w-6 text-[#111315]" />
             <h3 className="mt-4 font-[family-name:var(--font-display)] text-3xl font-bold uppercase">
               For Companies & Startups
             </h3>
-            <p className="mt-2 text-sm leading-relaxed text-[#F6F2E5]/90">
+            <p className="mt-2 text-sm leading-relaxed text-[#F8F7F4]/90">
               Publish your PFE, internship, or junior roles and receive ranked, opted-in student recommendations matched by skills and readiness.
             </p>
             <Link
               href="/signup?role=company"
-              className="mt-6 inline-flex min-h-10 items-center gap-2 bg-[#141210] px-5 text-xs font-bold uppercase tracking-wider text-[#F6F2E5] hover:bg-[#F6F2E5] hover:text-[#141210]"
+              className="mt-6 inline-flex min-h-10 items-center gap-2 bg-[#111315] px-5 text-xs font-bold uppercase tracking-wider text-[#F8F7F4] hover:bg-[#F8F7F4] hover:text-[#111315]"
             >
               <span>Partner With Us</span>
               <ArrowRight className="h-3.5 w-3.5" />

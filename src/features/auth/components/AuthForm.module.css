@@ -1,14 +1,14 @@
 /*
  * From Uiverse.io by micaelgomestavares - https://uiverse.io/micaelgomestavares/dull-walrus-66
  * MIT License, Copyright (c) JohnnyCSilva, JohnnyCSilva (João Silva), micaelgomestavares (Micael G. Tavares)
- * Scoped and themed to PathStudent Skørd palette (#F6F2E5, #FCF9F0, #957D83, #141210).
+ * Scoped and themed to PathStudent Skørd palette (#F8F7F4, #FFFFFF, #0F766E, #111315).
  */
 
 .form {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  background-color: #fcf9f0;
+  background-color: #FFFFFF;
   border: 1.5px solid rgba(20, 18, 16, 0.14);
   padding: 28px;
   width: 100%;
@@ -22,7 +22,7 @@
 }
 
 .flexColumn > label {
-  color: #141210;
+  color: #111315;
   font-weight: 600;
   font-size: 13px;
 }
@@ -36,12 +36,12 @@
   padding-inline: 12px;
   gap: 10px;
   background-color: #ffffff;
-  color: #957d83;
+  color: #0F766E;
   transition: border-color 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
 }
 
 .inputForm:focus-within {
-  border: 1.5px solid #957d83;
+  border: 1.5px solid #0F766E;
   box-shadow: 0 0 0 3px rgba(149, 125, 131, 0.14);
 }
 
@@ -51,7 +51,7 @@
   width: 100%;
   height: 100%;
   background: transparent;
-  color: #141210;
+  color: #111315;
   font-size: 14px;
 }
 
@@ -76,7 +76,7 @@
 }
 
 .eyeToggle:hover {
-  color: #957d83;
+  color: #0F766E;
 }
 
 .flexRow {
@@ -92,14 +92,14 @@
   align-items: center;
   gap: 8px;
   font-size: 13px;
-  color: #141210;
+  color: #111315;
   font-weight: 500;
   cursor: pointer;
 }
 
 .accentSpan {
   font-size: 13px;
-  color: #957d83;
+  color: #0F766E;
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 4px;
@@ -107,14 +107,14 @@
 }
 
 .accentSpan:hover {
-  color: #141210;
+  color: #111315;
 }
 
 .buttonSubmit {
   margin: 12px 0 6px 0;
-  background-color: #141210;
+  background-color: #111315;
   border: none;
-  color: #f6f2e5;
+  color: #F8F7F4;
   font-size: 14px;
   font-weight: 700;
   letter-spacing: 0.04em;
@@ -131,7 +131,7 @@
 }
 
 .buttonSubmit:hover:not(:disabled) {
-  background-color: #957d83;
+  background-color: #0F766E;
 }
 
 .buttonSubmit:disabled {
@@ -164,7 +164,7 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.1em;
-  color: #957d83;
+  color: #0F766E;
 }
 
 .googleBtn {
@@ -180,14 +180,14 @@
   gap: 10px;
   border: 1.5px solid rgba(20, 18, 16, 0.16);
   background-color: #ffffff;
-  color: #141210;
+  color: #111315;
   cursor: pointer;
   transition: border-color 0.2s ease-in-out, background-color 0.2s ease-in-out;
 }
 
 .googleBtn:hover:not(:disabled) {
-  border-color: #957d83;
-  background-color: #f6f2e5;
+  border-color: #0F766E;
+  background-color: #F8F7F4;
 }
 
 .googleBtn:disabled {

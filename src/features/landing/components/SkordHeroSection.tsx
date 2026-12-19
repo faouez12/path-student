@@ -38,7 +38,7 @@ export async function SkordHeroSection() {
           <div className="flex flex-col items-stretch gap-2 sm:flex-row lg:flex-col lg:items-end">
             <Link
               href="/demo"
-              className="inline-flex h-11 min-w-44 items-center justify-center bg-[#F4EFE6] px-5 text-sm font-semibold text-[#141210] transition-colors hover:bg-white"
+              className="inline-flex h-11 min-w-44 items-center justify-center bg-[#F4EFE6] px-5 text-sm font-semibold text-[#111315] transition-colors hover:bg-white"
             >
               {t("primaryCta")}
             </Link>

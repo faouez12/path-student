@@ -82,7 +82,7 @@ export function AccountMenuControl({
   if (isPending) {
     return (
       <div className="flex items-center gap-2" aria-hidden="true">
-        <div className="h-9 w-20 animate-pulse bg-[#141210]/40 backdrop-blur-md" />
+        <div className="h-9 w-20 animate-pulse bg-[#111315]/40 backdrop-blur-md" />
       </div>
     );
   }
@@ -93,17 +93,17 @@ export function AccountMenuControl({
         <Link
           href="/login"
           className={cn(
-            "inline-flex h-10 items-center px-3.5 text-xs font-bold uppercase tracking-wider text-[#F6F2E5] transition-colors",
+            "inline-flex h-10 items-center px-3.5 text-xs font-bold uppercase tracking-wider text-[#F8F7F4] transition-colors",
             variant === "floating"
-              ? "border border-white/15 bg-[#141210]/72 shadow-lg backdrop-blur-xl hover:border-[#957D83]"
-              : "border border-white/20 bg-white/5 hover:border-[#957D83]"
+              ? "border border-white/15 bg-[#111315]/72 shadow-lg backdrop-blur-xl hover:border-[#0F766E]"
+              : "border border-white/20 bg-white/5 hover:border-[#0F766E]"
           )}
         >
           {t("signIn")}
         </Link>
         <Link
           href="/signup"
-          className="inline-flex h-10 items-center bg-[#957D83] px-3.5 text-xs font-bold uppercase tracking-wider text-[#F6F2E5] shadow-lg transition-colors hover:bg-[#F6F2E5] hover:text-[#141210]"
+          className="inline-flex h-10 items-center bg-[#0F766E] px-3.5 text-xs font-bold uppercase tracking-wider text-[#F8F7F4] shadow-lg transition-colors hover:bg-[#F8F7F4] hover:text-[#111315]"
         >
           {t("signUp")}
         </Link>
@@ -136,8 +136,8 @@ export function AccountMenuControl({
         aria-expanded={menuOpen}
         aria-label={user.name || user.email || "Account menu"}
         className={cn(
-          "relative flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border-2 border-[#957D83] bg-[#957D83] text-xs font-bold text-[#F6F2E5] shadow-lg transition-transform hover:scale-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F6F2E5]",
-          menuOpen && "ring-2 ring-[#F6F2E5]"
+          "relative flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border-2 border-[#0F766E] bg-[#0F766E] text-xs font-bold text-[#F8F7F4] shadow-lg transition-transform hover:scale-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F8F7F4]",
+          menuOpen && "ring-2 ring-[#F8F7F4]"
         )}
       >
         {showAvatarPhoto ? (
@@ -155,18 +155,18 @@ export function AccountMenuControl({
         )}
         <span
           aria-hidden="true"
-          className="absolute -bottom-0.5 -end-0.5 h-3 w-3 rounded-full border-2 border-[#141210] bg-emerald-400"
+          className="absolute -bottom-0.5 -end-0.5 h-3 w-3 rounded-full border-2 border-[#111315] bg-emerald-400"
         />
       </button>
 
       {menuOpen && (
         <div
           role="menu"
-          className="absolute end-0 mt-2.5 w-64 rounded-[14px] border border-white/15 bg-[#141210]/95 p-2 text-[#F6F2E5] shadow-2xl backdrop-blur-2xl"
+          className="absolute end-0 mt-2.5 w-64 rounded-[14px] border border-white/15 bg-[#111315]/95 p-2 text-[#F8F7F4] shadow-2xl backdrop-blur-2xl"
         >
           {/* Identity Summary Header */}
           <div className="flex items-center gap-3 border-b border-white/10 px-3 py-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#957D83] bg-[#957D83] text-xs font-bold text-[#F6F2E5]">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#0F766E] bg-[#0F766E] text-xs font-bold text-[#F8F7F4]">
               {showAvatarPhoto ? (
                 <img
                   src={user.image!}
@@ -180,13 +180,13 @@ export function AccountMenuControl({
               )}
             </div>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-bold text-[#F6F2E5]">
+              <p className="truncate text-sm font-bold text-[#F8F7F4]">
                 {user.name || "PathStudent"}
               </p>
-              <p className="truncate text-[11px] text-[#F6F2E5]/60">
+              <p className="truncate text-[11px] text-[#F8F7F4]/60">
                 {user.email}
               </p>
-              <span className="mt-1 inline-block rounded bg-[#957D83]/25 px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[#957D83]">
+              <span className="mt-1 inline-block rounded bg-[#0F766E]/25 px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[#0F766E]">
                 {roleLabel}
               </span>
             </div>
@@ -199,9 +199,9 @@ export function AccountMenuControl({
                 href={dashboardHref}
                 role="menuitem"
                 onClick={() => setMenuOpen(false)}
-                className="flex items-center gap-2.5 rounded-[8px] px-3 py-2 text-xs font-semibold text-[#F6F2E5]/90 transition-colors hover:bg-white/10 hover:text-[#F6F2E5]"
+                className="flex items-center gap-2.5 rounded-[8px] px-3 py-2 text-xs font-semibold text-[#F8F7F4]/90 transition-colors hover:bg-white/10 hover:text-[#F8F7F4]"
               >
-                <LayoutDashboard className="h-4 w-4 text-[#957D83]" aria-hidden="true" />
+                <LayoutDashboard className="h-4 w-4 text-[#0F766E]" aria-hidden="true" />
                 <span>{t("dashboard")}</span>
               </Link>
             )}
@@ -212,27 +212,27 @@ export function AccountMenuControl({
                   href="/portfolio"
                   role="menuitem"
                   onClick={() => setMenuOpen(false)}
-                  className="flex items-center gap-2.5 rounded-[8px] px-3 py-2 text-xs font-semibold text-[#F6F2E5]/90 transition-colors hover:bg-white/10 hover:text-[#F6F2E5]"
+                  className="flex items-center gap-2.5 rounded-[8px] px-3 py-2 text-xs font-semibold text-[#F8F7F4]/90 transition-colors hover:bg-white/10 hover:text-[#F8F7F4]"
                 >
-                  <FolderGit2 className="h-4 w-4 text-[#957D83]" aria-hidden="true" />
+                  <FolderGit2 className="h-4 w-4 text-[#0F766E]" aria-hidden="true" />
                   <span>{t("portfolio")}</span>
                 </Link>
                 <Link
                   href="/internships"
                   role="menuitem"
                   onClick={() => setMenuOpen(false)}
-                  className="flex items-center gap-2.5 rounded-[8px] px-3 py-2 text-xs font-semibold text-[#F6F2E5]/90 transition-colors hover:bg-white/10 hover:text-[#F6F2E5]"
+                  className="flex items-center gap-2.5 rounded-[8px] px-3 py-2 text-xs font-semibold text-[#F8F7F4]/90 transition-colors hover:bg-white/10 hover:text-[#F8F7F4]"
                 >
-                  <Briefcase className="h-4 w-4 text-[#957D83]" aria-hidden="true" />
+                  <Briefcase className="h-4 w-4 text-[#0F766E]" aria-hidden="true" />
                   <span>{t("internships")}</span>
                 </Link>
                 <Link
                   href="/settings"
                   role="menuitem"
                   onClick={() => setMenuOpen(false)}
-                  className="flex items-center gap-2.5 rounded-[8px] px-3 py-2 text-xs font-semibold text-[#F6F2E5]/90 transition-colors hover:bg-white/10 hover:text-[#F6F2E5]"
+                  className="flex items-center gap-2.5 rounded-[8px] px-3 py-2 text-xs font-semibold text-[#F8F7F4]/90 transition-colors hover:bg-white/10 hover:text-[#F8F7F4]"
                 >
-                  <Settings className="h-4 w-4 text-[#957D83]" aria-hidden="true" />
+                  <Settings className="h-4 w-4 text-[#0F766E]" aria-hidden="true" />
                   <span>{t("settings")}</span>
                 </Link>
               </>

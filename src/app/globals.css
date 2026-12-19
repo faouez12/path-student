@@ -3,38 +3,38 @@
 
 /* ==========================================================================
    SKØRD ARCHITECTURAL DESIGN SYSTEM TOKENS
-   Warm Bone Cream (#F6F2E5) · Dusty Mauve-Slate (#957D83) · Smoked Ink (#141210)
+   Warm Bone Cream (#F8F7F4) · Dusty Mauve-Slate (#0F766E) · Smoked Ink (#111315)
    ========================================================================== */
 
 :root {
-  --color-primary: #141210;
+  --color-primary: #111315;
   --color-primary-hover: #2c2724;
-  --color-on-primary: #f6f2e5;
+  --color-on-primary: #F8F7F4;
   --color-primary-soft: #eae3d2;
 
-  --color-secondary: #957d83;
-  --color-on-secondary: #f6f2e5;
+  --color-secondary: #0F766E;
+  --color-on-secondary: #F8F7F4;
 
-  --color-accent: #957d83;
-  --color-on-accent: #f6f2e5;
-  --color-xp: #957d83;
+  --color-accent: #0F766E;
+  --color-on-accent: #F8F7F4;
+  --color-xp: #0F766E;
   --color-xp-soft: #efe8e9;
 
-  --color-background: #f6f2e5;
-  --color-foreground: #141210;
+  --color-background: #F8F7F4;
+  --color-foreground: #111315;
   --color-card: #fcfaf4;
-  --color-card-foreground: #141210;
+  --color-card-foreground: #111315;
   --color-muted: #ede7d7;
   --color-muted-foreground: #5c5552;
   --color-border: rgba(20, 18, 16, 0.2);
   --color-border-subtle: rgba(20, 18, 16, 0.12);
   --color-destructive: #b91c1c;
   --color-on-destructive: #ffffff;
-  --color-ring: #957d83;
+  --color-ring: #0F766E;
 
-  --color-skord-cream: #f6f2e5;
-  --color-skord-mauve: #957d83;
-  --color-skord-ink: #141210;
+  --color-skord-cream: #F8F7F4;
+  --color-skord-mauve: #0F766E;
+  --color-skord-ink: #111315;
   --color-skord-glass: rgba(24, 22, 20, 0.72);
 }
 

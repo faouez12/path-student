@@ -187,34 +187,34 @@ export function InternshipsHubView({
 
   return (
     <div className="space-y-6">
-      <header className="border-b border-[#141210]/15 pb-6">
-          <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#957D83]">
+      <header className="border-b border-[#111315]/15 pb-6">
+          <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#0F766E]">
             LIVE OPPORTUNITIES · TUNISIA & REMOTE
           </p>
           <div className="mt-2 flex flex-wrap items-end justify-between gap-4">
             <div>
-              <h1 className="font-[family-name:var(--font-display)] text-4xl font-bold uppercase leading-[0.95] tracking-[-0.02em] text-[#141210] sm:text-5xl">
+              <h1 className="font-[family-name:var(--font-display)] text-4xl font-bold uppercase leading-[0.95] tracking-[-0.02em] text-[#111315] sm:text-5xl">
                 Jobs
               </h1>
-              <p className="mt-2 max-w-3xl text-sm text-[#141210]/75">
+              <p className="mt-2 max-w-3xl text-sm text-[#111315]/75">
                 Explore live opportunities across Tunisia and worldwide remote teams, with direct employer links and AI match scoring.
               </p>
           </div>
           <Link
             href="/portfolio"
-            className="inline-flex min-h-10 items-center gap-2 border border-[#141210] bg-[#FCF9F0] px-4 text-xs font-bold uppercase tracking-wider text-[#141210] hover:bg-[#141210] hover:text-[#F6F2E5]"
+            className="inline-flex min-h-10 items-center gap-2 border border-[#111315] bg-[#FFFFFF] px-4 text-xs font-bold uppercase tracking-wider text-[#111315] hover:bg-[#111315] hover:text-[#F8F7F4]"
           >
-            <Sparkles className="h-3.5 w-3.5 text-[#957D83]" />
+            <Sparkles className="h-3.5 w-3.5 text-[#0F766E]" />
             <span>Boost My Match Score</span>
           </Link>
         </div>
       </header>
 
       {/* Search + Category Tabs */}
-      <section className="space-y-4 border border-[#141210]/15 bg-[#FCF9F0] p-4">
+      <section className="space-y-4 border border-[#111315]/15 bg-[#FFFFFF] p-4">
         <div className="relative">
           <Search
-            className="pointer-events-none absolute start-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#141210]/45"
+            className="pointer-events-none absolute start-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#111315]/45"
             aria-hidden="true"
           />
           <input
@@ -222,7 +222,7 @@ export function InternshipsHubView({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search real jobs (React, Python, Finance, Marketing, PFE...)"
-            className="w-full border border-[#141210]/20 bg-white py-2.5 ps-10 pe-4 text-sm text-[#141210] outline-none focus:border-[#957D83]"
+            className="w-full border border-[#111315]/20 bg-white py-2.5 ps-10 pe-4 text-sm text-[#111315] outline-none focus:border-[#0F766E]"
           />
         </div>
 
@@ -235,8 +235,8 @@ export function InternshipsHubView({
               className={cn(
                 "cursor-pointer border px-3.5 py-2 text-xs font-bold uppercase tracking-wider transition-colors",
                 activeTab === tab.id
-                  ? "border-[#141210] bg-[#141210] text-[#F6F2E5]"
-                  : "border-[#141210]/20 bg-white text-[#141210] hover:border-[#957D83]"
+                  ? "border-[#111315] bg-[#111315] text-[#F8F7F4]"
+                  : "border-[#111315]/20 bg-white text-[#111315] hover:border-[#0F766E]"
               )}
             >
               {tab.label}{" "}
@@ -251,22 +251,22 @@ export function InternshipsHubView({
           {[1, 2, 3, 4].map((n) => (
             <div
               key={n}
-              className="h-44 animate-pulse border border-[#141210]/10 bg-[#FCF9F0]"
+              className="h-44 animate-pulse border border-[#111315]/10 bg-[#FFFFFF]"
             />
           ))}
         </div>
       ) : activeTab === "matches" ? (
         recommendations.length === 0 ? (
-          <div className="border border-[#141210]/15 bg-[#FCF9F0] p-10 text-center">
-            <Sparkles className="mx-auto h-7 w-7 text-[#957D83]" />
-            <p className="mt-3 text-sm font-semibold text-[#141210]">
+          <div className="border border-[#111315]/15 bg-[#FFFFFF] p-10 text-center">
+            <Sparkles className="mx-auto h-7 w-7 text-[#0F766E]" />
+            <p className="mt-3 text-sm font-semibold text-[#111315]">
               {hasUser
                 ? "No personalized AI matches yet — complete your profile on Portfolio to unlock ranked matches."
                 : "Sign in to see your personalized 6-factor AI job matches."}
             </p>
             <Link
               href={hasUser ? "/portfolio" : "/login"}
-              className="mt-4 inline-flex min-h-10 items-center bg-[#141210] px-5 text-xs font-bold uppercase tracking-wider text-[#F6F2E5] hover:bg-[#957D83]"
+              className="mt-4 inline-flex min-h-10 items-center bg-[#111315] px-5 text-xs font-bold uppercase tracking-wider text-[#F8F7F4] hover:bg-[#0F766E]"
             >
               {hasUser ? "Complete Profile" : "Sign In"}
             </Link>
@@ -279,28 +279,28 @@ export function InternshipsHubView({
               return (
                 <article
                   key={rec.id}
-                  className="flex flex-col justify-between border border-[#141210]/20 bg-[#FCF9F0] p-6"
+                  className="flex flex-col justify-between border border-[#111315]/20 bg-[#FFFFFF] p-6"
                 >
                   <div>
                     <div className="flex items-start justify-between gap-3">
-                      <span className="bg-[#957D83] px-2.5 py-1 font-mono text-xs font-bold text-[#F6F2E5]">
+                      <span className="bg-[#0F766E] px-2.5 py-1 font-mono text-xs font-bold text-[#F8F7F4]">
                         {rec.overallScore}% Match
                       </span>
-                      <span className="font-mono text-[11px] uppercase text-[#141210]/60">
+                      <span className="font-mono text-[11px] uppercase text-[#111315]/60">
                         {categoryBadge(rec.category)} · {city}
                       </span>
                     </div>
 
-                    <h2 className="mt-3 font-[family-name:var(--font-display)] text-2xl font-bold uppercase leading-[1.05] text-[#141210]">
+                    <h2 className="mt-3 font-[family-name:var(--font-display)] text-2xl font-bold uppercase leading-[1.05] text-[#111315]">
                       {rec.title}
                     </h2>
-                    <p className="mt-1 inline-flex items-center gap-1.5 text-xs font-semibold text-[#141210]/70">
-                      <Building2 className="h-3.5 w-3.5 text-[#957D83]" />
+                    <p className="mt-1 inline-flex items-center gap-1.5 text-xs font-semibold text-[#111315]/70">
+                      <Building2 className="h-3.5 w-3.5 text-[#0F766E]" />
                       {company}
                     </p>
 
                     {rec.reasons[0] && (
-                      <p className="mt-3 text-xs leading-relaxed text-[#141210]/75">
+                      <p className="mt-3 text-xs leading-relaxed text-[#111315]/75">
                         {rec.reasons[0]}
                       </p>
                     )}
@@ -310,9 +310,9 @@ export function InternshipsHubView({
                         {rec.matchingSkills.slice(0, 3).map((s) => (
                           <span
                             key={s}
-                            className="inline-flex items-center gap-1 border border-[#141210]/20 bg-[#141210] px-2 py-0.5 text-[10px] font-bold uppercase text-[#F6F2E5]"
+                            className="inline-flex items-center gap-1 border border-[#111315]/20 bg-[#111315] px-2 py-0.5 text-[10px] font-bold uppercase text-[#F8F7F4]"
                           >
-                            <CheckCircle2 className="h-3 w-3 text-[#957D83]" />
+                            <CheckCircle2 className="h-3 w-3 text-[#0F766E]" />
                             {s}
                           </span>
                         ))}
@@ -320,7 +320,7 @@ export function InternshipsHubView({
                           <Link
                             key={s}
                             href="/roadmaps"
-                            className="border border-[#957D83]/50 bg-[#F6F2E5] px-2 py-0.5 text-[10px] font-bold uppercase text-[#141210] hover:bg-[#957D83] hover:text-[#F6F2E5]"
+                            className="border border-[#0F766E]/50 bg-[#F8F7F4] px-2 py-0.5 text-[10px] font-bold uppercase text-[#111315] hover:bg-[#0F766E] hover:text-[#F8F7F4]"
                           >
                             Learn: {s}
                           </Link>
@@ -329,19 +329,19 @@ export function InternshipsHubView({
                     )}
                   </div>
 
-                  <div className="mt-5 flex items-center justify-end border-t border-[#141210]/10 pt-4">
+                  <div className="mt-5 flex items-center justify-end border-t border-[#111315]/10 pt-4">
                     {rec.externalUrl ? (
                       <a
                         href={rec.externalUrl}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex min-h-9 items-center gap-1.5 bg-[#141210] px-4 text-xs font-bold uppercase tracking-wider text-[#F6F2E5] hover:bg-[#957D83]"
+                        className="inline-flex min-h-9 items-center gap-1.5 bg-[#111315] px-4 text-xs font-bold uppercase tracking-wider text-[#F8F7F4] hover:bg-[#0F766E]"
                       >
                         <span>Apply Direct</span>
                         <ArrowUpRight className="h-3.5 w-3.5" />
                       </a>
                     ) : (
-                      <span className="text-xs font-semibold text-[#957D83]">
+                      <span className="text-xs font-semibold text-[#0F766E]">
                         Recommended
                       </span>
                     )}
@@ -352,7 +352,7 @@ export function InternshipsHubView({
           </div>
         )
       ) : filteredOffers.length === 0 ? (
-        <div className="border border-[#141210]/15 bg-[#FCF9F0] p-10 text-center text-sm text-[#141210]/70">
+        <div className="border border-[#111315]/15 bg-[#FFFFFF] p-10 text-center text-sm text-[#111315]/70">
           No jobs match your current filter. Try clearing the search box or switching tabs.
         </div>
       ) : (
@@ -363,44 +363,44 @@ export function InternshipsHubView({
             return (
               <article
                 key={offer.id}
-                className="flex flex-col justify-between border border-[#141210]/15 bg-[#FCF9F0] p-6 transition-colors hover:border-[#141210]"
+                className="flex flex-col justify-between border border-[#111315]/15 bg-[#FFFFFF] p-6 transition-colors hover:border-[#111315]"
               >
                 <div>
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="bg-[#957D83] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#F6F2E5]">
+                    <span className="bg-[#0F766E] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#F8F7F4]">
                       {categoryBadge(offer.category)}
                     </span>
-                    <span className="inline-flex items-center gap-1 font-mono text-[11px] uppercase text-[#141210]/65">
+                    <span className="inline-flex items-center gap-1 font-mono text-[11px] uppercase text-[#111315]/65">
                       {offer.workMode === "remote" ? (
-                        <Globe className="h-3.5 w-3.5 text-[#957D83]" />
+                        <Globe className="h-3.5 w-3.5 text-[#0F766E]" />
                       ) : (
-                        <MapPin className="h-3.5 w-3.5 text-[#957D83]" />
+                        <MapPin className="h-3.5 w-3.5 text-[#0F766E]" />
                       )}
                       {tunisia ? `Tunisia · ${city}` : `${offer.workMode} · ${city}`}
                     </span>
                   </div>
 
-                  <h2 className="mt-3 font-[family-name:var(--font-display)] text-2xl font-bold uppercase leading-[1.05] text-[#141210]">
+                  <h2 className="mt-3 font-[family-name:var(--font-display)] text-2xl font-bold uppercase leading-[1.05] text-[#111315]">
                     {offer.title}
                   </h2>
 
-                  <p className="mt-1.5 inline-flex items-center gap-1.5 text-xs font-semibold text-[#141210]/70">
-                    <Briefcase className="h-3.5 w-3.5 text-[#957D83]" />
+                  <p className="mt-1.5 inline-flex items-center gap-1.5 text-xs font-semibold text-[#111315]/70">
+                    <Briefcase className="h-3.5 w-3.5 text-[#0F766E]" />
                     <span>{offer.company.name}</span>
                     {offer.company.isVerifiedPartner && (
-                      <span className="border border-[#957D83]/40 bg-[#F6F2E5] px-1.5 py-0.5 text-[9px] font-bold uppercase text-[#957D83]">
+                      <span className="border border-[#0F766E]/40 bg-[#F8F7F4] px-1.5 py-0.5 text-[9px] font-bold uppercase text-[#0F766E]">
                         Partner
                       </span>
                     )}
                   </p>
 
-                  <p className="mt-3 line-clamp-2 text-xs leading-relaxed text-[#141210]/70">
+                  <p className="mt-3 line-clamp-2 text-xs leading-relaxed text-[#111315]/70">
                     {offer.description}
                   </p>
                 </div>
 
-                <div className="mt-5 flex items-center justify-between border-t border-[#141210]/10 pt-4">
-                  <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#141210]/55">
+                <div className="mt-5 flex items-center justify-between border-t border-[#111315]/10 pt-4">
+                  <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#111315]/55">
                     {offer.field.name}
                     {offer.matchScorePct !== null ? ` · ${offer.matchScorePct}% fit` : ""}
                   </span>
@@ -410,13 +410,13 @@ export function InternshipsHubView({
                       href={offer.externalUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex min-h-9 items-center gap-1.5 bg-[#141210] px-4 text-xs font-bold uppercase tracking-wider text-[#F6F2E5] transition-colors hover:bg-[#957D83]"
+                      className="inline-flex min-h-9 items-center gap-1.5 bg-[#111315] px-4 text-xs font-bold uppercase tracking-wider text-[#F8F7F4] transition-colors hover:bg-[#0F766E]"
                     >
                       <span>Apply Direct</span>
                       <ArrowUpRight className="h-3.5 w-3.5" />
                     </a>
                   ) : (
-                    <span className="inline-flex items-center gap-1 text-xs font-bold uppercase text-[#957D83]">
+                    <span className="inline-flex items-center gap-1 text-xs font-bold uppercase text-[#0F766E]">
                       Open
                     </span>
                   )}

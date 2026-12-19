@@ -21,7 +21,7 @@ export type RoadmapSidebarCopy = {
 
 /**
  * Unified Skørd public shell: floating smoked-glass top navbar (no left sidebar)
- * over Warm Bone Cream (#F6F2E5) editorial canvas.
+ * over Warm Bone Cream (#F8F7F4) editorial canvas.
  */
 export function RoadmapSidebarShell({
   copy,
@@ -54,7 +54,7 @@ export function RoadmapSidebarShell({
   };
 
   return (
-    <div className="min-h-screen bg-[#F6F2E5] text-[#141210]">
+    <div className="min-h-screen bg-[#F8F7F4] text-[#111315]">
       <SkordNavbar copy={skordCopy} />
       <main className="mx-auto min-h-screen w-full max-w-[1440px] px-4 pb-16 pt-24 sm:px-8 lg:px-12">
         {children}

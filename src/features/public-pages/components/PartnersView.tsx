@@ -110,40 +110,40 @@ export function PartnersView({
 
   return (
     <div className="space-y-10">
-      <header className="bg-[#957D83] p-6 text-[#F6F2E5] sm:p-10">
-        <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#F6F2E5]/80">
+      <header className="bg-[#0F766E] p-6 text-[#F8F7F4] sm:p-10">
+        <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#F8F7F4]/80">
           {copy.eyebrow}
         </p>
         <h1 className="mt-3 font-[family-name:var(--font-display)] text-4xl font-bold uppercase leading-[0.95] tracking-[-0.025em] sm:text-6xl">
           {copy.title}
         </h1>
-        <p className="mt-3 max-w-3xl text-sm leading-relaxed text-[#F6F2E5]/90 sm:text-base">
+        <p className="mt-3 max-w-3xl text-sm leading-relaxed text-[#F8F7F4]/90 sm:text-base">
           {copy.subtitle}
         </p>
       </header>
 
       {/* AI-Assessed vs Mentor-Verified Trust Signals */}
       <section className="grid gap-5 md:grid-cols-2">
-        <div className="border border-[#141210]/15 bg-[#FCF9F0] p-6">
-          <div className="flex items-center gap-2 text-[#141210]">
-            <Bot className="h-5 w-5 text-[#957D83]" aria-hidden="true" />
+        <div className="border border-[#111315]/15 bg-[#FFFFFF] p-6">
+          <div className="flex items-center gap-2 text-[#111315]">
+            <Bot className="h-5 w-5 text-[#0F766E]" aria-hidden="true" />
             <h2 className="font-[family-name:var(--font-display)] text-2xl font-bold uppercase">
               {copy.aiTitle}
             </h2>
           </div>
-          <p className="mt-2 text-xs leading-relaxed text-[#141210]/75 sm:text-sm">
+          <p className="mt-2 text-xs leading-relaxed text-[#111315]/75 sm:text-sm">
             {copy.aiDesc}
           </p>
         </div>
 
-        <div className="border border-[#141210] bg-[#141210] p-6 text-[#F6F2E5]">
+        <div className="border border-[#111315] bg-[#111315] p-6 text-[#F8F7F4]">
           <div className="flex items-center gap-2">
-            <UserCheck className="h-5 w-5 text-[#957D83]" aria-hidden="true" />
+            <UserCheck className="h-5 w-5 text-[#0F766E]" aria-hidden="true" />
             <h2 className="font-[family-name:var(--font-display)] text-2xl font-bold uppercase">
               {copy.mentorTitle}
             </h2>
           </div>
-          <p className="mt-2 text-xs leading-relaxed text-[#F6F2E5]/80 sm:text-sm">
+          <p className="mt-2 text-xs leading-relaxed text-[#F8F7F4]/80 sm:text-sm">
             {copy.mentorDesc}
           </p>
         </div>
@@ -151,12 +151,12 @@ export function PartnersView({
 
       {/* Three.js + GSAP Scroll-Velocity RGB Distortion Partner Showcase (6 cards) */}
       <section className="space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#141210]/15 pb-3">
-          <h2 className="font-[family-name:var(--font-display)] text-3xl font-bold uppercase text-[#141210]">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#111315]/15 pb-3">
+          <h2 className="font-[family-name:var(--font-display)] text-3xl font-bold uppercase text-[#111315]">
             {copy.directoryTitle}
           </h2>
           {companies.length === 0 && (
-            <span className="font-mono text-[11px] uppercase text-[#957D83]">
+            <span className="font-mono text-[11px] uppercase text-[#0F766E]">
               Sample Partner Showcase (Scroll for WebGL Motion)
             </span>
           )}
@@ -167,18 +167,18 @@ export function PartnersView({
 
       {/* Company & Mentor Track Details */}
       <section className="grid gap-5 md:grid-cols-2">
-        <div className="border border-[#141210]/15 bg-[#FCF9F0] p-6">
-          <div className="flex items-center gap-2 text-[#141210]">
-            <Building2 className="h-5 w-5 text-[#957D83]" aria-hidden="true" />
+        <div className="border border-[#111315]/15 bg-[#FFFFFF] p-6">
+          <div className="flex items-center gap-2 text-[#111315]">
+            <Building2 className="h-5 w-5 text-[#0F766E]" aria-hidden="true" />
             <h2 className="font-[family-name:var(--font-display)] text-2xl font-bold uppercase">
               {copy.companyTrackTitle}
             </h2>
           </div>
-          <ul className="mt-4 space-y-2.5 text-xs text-[#141210]/80 sm:text-sm">
+          <ul className="mt-4 space-y-2.5 text-xs text-[#111315]/80 sm:text-sm">
             {copy.companyTrackPoints.map((point) => (
               <li key={point} className="flex items-start gap-2">
                 <CheckCircle2
-                  className="mt-0.5 h-4 w-4 shrink-0 text-[#957D83]"
+                  className="mt-0.5 h-4 w-4 shrink-0 text-[#0F766E]"
                   aria-hidden="true"
                 />
                 <span>{point}</span>
@@ -187,18 +187,18 @@ export function PartnersView({
           </ul>
         </div>
 
-        <div className="border border-[#141210]/15 bg-[#FCF9F0] p-6">
-          <div className="flex items-center gap-2 text-[#141210]">
-            <BadgeCheck className="h-5 w-5 text-[#957D83]" aria-hidden="true" />
+        <div className="border border-[#111315]/15 bg-[#FFFFFF] p-6">
+          <div className="flex items-center gap-2 text-[#111315]">
+            <BadgeCheck className="h-5 w-5 text-[#0F766E]" aria-hidden="true" />
             <h2 className="font-[family-name:var(--font-display)] text-2xl font-bold uppercase">
               {copy.mentorTrackTitle}
             </h2>
           </div>
-          <ul className="mt-4 space-y-2.5 text-xs text-[#141210]/80 sm:text-sm">
+          <ul className="mt-4 space-y-2.5 text-xs text-[#111315]/80 sm:text-sm">
             {copy.mentorTrackPoints.map((point) => (
               <li key={point} className="flex items-start gap-2">
                 <CheckCircle2
-                  className="mt-0.5 h-4 w-4 shrink-0 text-[#957D83]"
+                  className="mt-0.5 h-4 w-4 shrink-0 text-[#0F766E]"
                   aria-hidden="true"
                 />
                 <span>{point}</span>
@@ -208,16 +208,16 @@ export function PartnersView({
         </div>
       </section>
 
-      <div className="flex flex-wrap gap-3 border-t border-[#141210]/15 pt-6">
+      <div className="flex flex-wrap gap-3 border-t border-[#111315]/15 pt-6">
         <Link
           href="/signup"
-          className="inline-flex min-h-11 items-center bg-[#141210] px-6 text-xs font-bold uppercase tracking-wider text-[#F6F2E5] hover:bg-[#957D83]"
+          className="inline-flex min-h-11 items-center bg-[#111315] px-6 text-xs font-bold uppercase tracking-wider text-[#F8F7F4] hover:bg-[#0F766E]"
         >
           {copy.ctaPrimary}
         </Link>
         <Link
           href="/pricing"
-          className="inline-flex min-h-11 items-center border border-[#141210] bg-white px-6 text-xs font-bold uppercase tracking-wider text-[#141210] hover:bg-[#FCF9F0]"
+          className="inline-flex min-h-11 items-center border border-[#111315] bg-white px-6 text-xs font-bold uppercase tracking-wider text-[#111315] hover:bg-[#FFFFFF]"
         >
           {copy.ctaSecondary}
         </Link>

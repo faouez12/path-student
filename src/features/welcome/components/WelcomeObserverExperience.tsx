@@ -222,18 +222,18 @@ export function WelcomeObserverExperience({
   return (
     <div
       ref={containerRef}
-      className="fixed inset-0 z-50 overflow-hidden bg-[#141210] text-[#F6F2E5]"
+      className="fixed inset-0 z-50 overflow-hidden bg-[#111315] text-[#F8F7F4]"
     >
       {/* Top Bar + Mandatory Escape Hatch */}
       <div className="pointer-events-none absolute inset-x-0 top-0 z-30 flex items-center justify-between px-6 py-5 sm:px-10">
-        <span className="inline-flex items-center gap-2 border border-[#F6F2E5]/25 bg-[#141210]/70 px-3 py-1 font-mono text-xs font-bold uppercase tracking-[0.14em] text-[#F6F2E5] backdrop-blur-sm">
-          <Sparkles className="h-3.5 w-3.5 text-[#957D83]" aria-hidden="true" />
+        <span className="inline-flex items-center gap-2 border border-[#F8F7F4]/25 bg-[#111315]/70 px-3 py-1 font-mono text-xs font-bold uppercase tracking-[0.14em] text-[#F8F7F4] backdrop-blur-sm">
+          <Sparkles className="h-3.5 w-3.5 text-[#0F766E]" aria-hidden="true" />
           PathStudent
         </span>
 
         <Link
           href="/onboarding"
-          className="pointer-events-auto inline-flex min-h-10 items-center gap-2 border border-[#F6F2E5]/35 bg-[#141210]/85 px-4 text-xs font-bold uppercase tracking-wider text-[#F6F2E5] backdrop-blur-sm transition-colors hover:border-[#957D83] hover:bg-[#957D83]"
+          className="pointer-events-auto inline-flex min-h-10 items-center gap-2 border border-[#F8F7F4]/35 bg-[#111315]/85 px-4 text-xs font-bold uppercase tracking-wider text-[#F8F7F4] backdrop-blur-sm transition-colors hover:border-[#0F766E] hover:bg-[#0F766E]"
         >
           <span>{copy.skipBtn}</span>
           <ArrowIcon className="h-3.5 w-3.5" aria-hidden="true" />
@@ -255,15 +255,15 @@ export function WelcomeObserverExperience({
                 }}
               >
                 <div className="relative z-10 mx-auto max-w-4xl space-y-5 text-center">
-                  <p className="font-mono text-xs font-bold uppercase tracking-[0.18em] text-[#957D83]">
+                  <p className="font-mono text-xs font-bold uppercase tracking-[0.18em] text-[#0F766E]">
                     {slide.eyebrow}
                   </p>
 
-                  <h1 className="welcome-heading font-[family-name:var(--font-display)] text-4xl font-bold uppercase leading-[0.98] tracking-[-0.02em] text-[#F6F2E5] sm:text-6xl lg:text-7xl">
+                  <h1 className="welcome-heading font-[family-name:var(--font-display)] text-4xl font-bold uppercase leading-[0.98] tracking-[-0.02em] text-[#F8F7F4] sm:text-6xl lg:text-7xl">
                     {slide.heading}
                   </h1>
 
-                  <p className="mx-auto max-w-2xl text-sm leading-relaxed text-[#F6F2E5]/85 sm:text-base">
+                  <p className="mx-auto max-w-2xl text-sm leading-relaxed text-[#F8F7F4]/85 sm:text-base">
                     {slide.subcopy}
                   </p>
 
@@ -271,7 +271,7 @@ export function WelcomeObserverExperience({
                     <div className="pt-4">
                       <Link
                         href="/onboarding"
-                        className="inline-flex min-h-12 items-center gap-2 bg-[#957D83] px-8 text-xs font-bold uppercase tracking-[0.14em] text-[#F6F2E5] transition-colors hover:bg-[#F6F2E5] hover:text-[#141210]"
+                        className="inline-flex min-h-12 items-center gap-2 bg-[#0F766E] px-8 text-xs font-bold uppercase tracking-[0.14em] text-[#F8F7F4] transition-colors hover:bg-[#F8F7F4] hover:text-[#111315]"
                       >
                         <span>{copy.enterBtn}</span>
                         <ArrowIcon className="h-4 w-4" aria-hidden="true" />
@@ -282,7 +282,7 @@ export function WelcomeObserverExperience({
                       <button
                         type="button"
                         onClick={() => handleSelectSlide(idx + 1)}
-                        className="inline-flex min-h-11 cursor-pointer items-center gap-2 border border-[#F6F2E5]/40 bg-black/35 px-5 text-xs font-bold uppercase tracking-wider text-[#F6F2E5] backdrop-blur-sm hover:border-[#F6F2E5] hover:bg-[#957D83]"
+                        className="inline-flex min-h-11 cursor-pointer items-center gap-2 border border-[#F8F7F4]/40 bg-black/35 px-5 text-xs font-bold uppercase tracking-wider text-[#F8F7F4] backdrop-blur-sm hover:border-[#F8F7F4] hover:bg-[#0F766E]"
                       >
                         <span>0{idx + 2}</span>
                         <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
@@ -308,13 +308,13 @@ export function WelcomeObserverExperience({
               className={cn(
                 "h-2.5 cursor-pointer transition-all",
                 activeSlide === idx
-                  ? "w-8 bg-[#957D83]"
-                  : "w-2.5 bg-[#F6F2E5]/40 hover:bg-[#F6F2E5]"
+                  ? "w-8 bg-[#0F766E]"
+                  : "w-2.5 bg-[#F8F7F4]/40 hover:bg-[#F8F7F4]"
               )}
             />
           ))}
         </div>
-        <p className="text-[11px] font-medium uppercase tracking-wider text-[#F6F2E5]/60">
+        <p className="text-[11px] font-medium uppercase tracking-wider text-[#F8F7F4]/60">
           {copy.scrollHint}
         </p>
       </div>

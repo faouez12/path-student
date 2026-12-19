@@ -223,14 +223,14 @@ export function StudentPortfolioView({
 
   if (!isPending && !session?.user) {
     return (
-      <div className="mx-auto max-w-xl border border-[#141210]/15 bg-[#FCF9F0] p-8 text-center">
-        <Lock className="mx-auto h-10 w-10 text-[#957D83]" aria-hidden="true" />
-        <h1 className="mt-4 font-[family-name:var(--font-display)] text-3xl font-bold uppercase text-[#141210]">
+      <div className="mx-auto max-w-xl border border-[#111315]/15 bg-[#FFFFFF] p-8 text-center">
+        <Lock className="mx-auto h-10 w-10 text-[#0F766E]" aria-hidden="true" />
+        <h1 className="mt-4 font-[family-name:var(--font-display)] text-3xl font-bold uppercase text-[#111315]">
           {copy.authRequired}
         </h1>
         <Link
           href="/login"
-          className="mt-6 inline-flex min-h-11 items-center bg-[#141210] px-6 text-xs font-bold uppercase tracking-wider text-[#F6F2E5] hover:bg-[#957D83]"
+          className="mt-6 inline-flex min-h-11 items-center bg-[#111315] px-6 text-xs font-bold uppercase tracking-wider text-[#F8F7F4] hover:bg-[#0F766E]"
         >
           {copy.signInBtn}
         </Link>
@@ -240,16 +240,16 @@ export function StudentPortfolioView({
 
   return (
     <div className="space-y-8">
-      <header className="border-b border-[#141210]/15 pb-6">
+      <header className="border-b border-[#111315]/15 pb-6">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#957D83]">
+            <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#0F766E]">
               {copy.eyebrow}
             </p>
-            <h1 className="mt-2 font-[family-name:var(--font-display)] text-4xl font-bold uppercase leading-[0.96] tracking-[-0.02em] text-[#141210] sm:text-5xl">
+            <h1 className="mt-2 font-[family-name:var(--font-display)] text-4xl font-bold uppercase leading-[0.96] tracking-[-0.02em] text-[#111315] sm:text-5xl">
               {copy.title}
             </h1>
-            <p className="mt-2 max-w-3xl text-sm text-[#141210]/75">
+            <p className="mt-2 max-w-3xl text-sm text-[#111315]/75">
               {copy.subtitle}
             </p>
           </div>
@@ -259,7 +259,7 @@ export function StudentPortfolioView({
               type="button"
               disabled={exporting}
               onClick={handleExportCv}
-              className="inline-flex min-h-11 cursor-pointer items-center gap-2 bg-[#141210] px-5 text-xs font-bold uppercase tracking-wider text-[#F6F2E5] transition-colors hover:bg-[#957D83] disabled:opacity-60"
+              className="inline-flex min-h-11 cursor-pointer items-center gap-2 bg-[#111315] px-5 text-xs font-bold uppercase tracking-wider text-[#F8F7F4] transition-colors hover:bg-[#0F766E] disabled:opacity-60"
             >
               <Download className="h-4 w-4" aria-hidden="true" />
               <span>{exporting ? copy.exportingCv : copy.exportCvBtn}</span>
@@ -269,7 +269,7 @@ export function StudentPortfolioView({
                 href={cvUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex min-h-11 items-center gap-1.5 border border-[#957D83] bg-[#FCF9F0] px-4 text-xs font-bold uppercase tracking-wider text-[#141210] hover:bg-[#957D83] hover:text-[#F6F2E5]"
+                className="inline-flex min-h-11 items-center gap-1.5 border border-[#0F766E] bg-[#FFFFFF] px-4 text-xs font-bold uppercase tracking-wider text-[#111315] hover:bg-[#0F766E] hover:text-[#F8F7F4]"
               >
                 <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>{copy.downloadCvReady}</span>
@@ -289,7 +289,7 @@ export function StudentPortfolioView({
       )}
 
       {feedbackMsg && (
-        <div className="border border-[#957D83] bg-[#FCF9F0] px-4 py-3 text-xs font-semibold text-[#141210]">
+        <div className="border border-[#0F766E] bg-[#FFFFFF] px-4 py-3 text-xs font-semibold text-[#111315]">
           Saved: {feedbackMsg}
         </div>
       )}
@@ -324,35 +324,35 @@ export function StudentPortfolioView({
 
           {/* Charcoal KPI Summary Bento */}
           <section className="grid gap-4 sm:grid-cols-4">
-            <div className="bg-[#141210] p-5 text-[#F6F2E5] sm:col-span-2">
-              <p className="font-mono text-[11px] uppercase tracking-wider text-[#957D83]">
+            <div className="bg-[#111315] p-5 text-[#F8F7F4] sm:col-span-2">
+              <p className="font-mono text-[11px] uppercase tracking-wider text-[#0F766E]">
                 {portfolio.student.name}
               </p>
               <h2 className="mt-1 font-[family-name:var(--font-display)] text-2xl font-bold uppercase">
                 {portfolio.dreamJob?.title ?? "Career Path Explorer"}
               </h2>
-              <p className="mt-2 font-mono text-3xl font-extrabold text-[#957D83]">
+              <p className="mt-2 font-mono text-3xl font-extrabold text-[#0F766E]">
                 {portfolio.readinessPct}%
               </p>
             </div>
 
-            <div className="border border-[#141210]/15 bg-[#FCF9F0] p-5">
-              <p className="font-mono text-[11px] uppercase tracking-wider text-[#957D83]">
+            <div className="border border-[#111315]/15 bg-[#FFFFFF] p-5">
+              <p className="font-mono text-[11px] uppercase tracking-wider text-[#0F766E]">
                 {copy.xpLabel}
               </p>
-              <p className="mt-2 font-[family-name:var(--font-display)] text-4xl font-bold text-[#141210]">
+              <p className="mt-2 font-[family-name:var(--font-display)] text-4xl font-bold text-[#111315]">
                 {portfolio.student.xp}
               </p>
-              <p className="mt-1 text-xs text-[#141210]/65">
+              <p className="mt-1 text-xs text-[#111315]/65">
                 {copy.streakLabel}: {portfolio.student.streakDays}
               </p>
             </div>
 
-            <div className="border border-[#141210]/15 bg-[#FCF9F0] p-5">
-              <p className="font-mono text-[11px] uppercase tracking-wider text-[#957D83]">
+            <div className="border border-[#111315]/15 bg-[#FFFFFF] p-5">
+              <p className="font-mono text-[11px] uppercase tracking-wider text-[#0F766E]">
                 {copy.verifiedProjectsLabel}
               </p>
-              <p className="mt-2 font-[family-name:var(--font-display)] text-4xl font-bold text-[#141210]">
+              <p className="mt-2 font-[family-name:var(--font-display)] text-4xl font-bold text-[#111315]">
                 {portfolio.verifiedProjectsCount}
               </p>
             </div>
@@ -361,21 +361,21 @@ export function StudentPortfolioView({
           <div className="grid gap-6 lg:grid-cols-12">
             {/* Badges & Skills Matrix */}
             <div className="space-y-6 lg:col-span-6">
-              <section className="border border-[#141210]/15 bg-[#FCF9F0] p-6">
-                <h3 className="flex items-center gap-2 font-[family-name:var(--font-display)] text-2xl font-bold uppercase text-[#141210]">
-                  <Award className="h-5 w-5 text-[#957D83]" aria-hidden="true" />
+              <section className="border border-[#111315]/15 bg-[#FFFFFF] p-6">
+                <h3 className="flex items-center gap-2 font-[family-name:var(--font-display)] text-2xl font-bold uppercase text-[#111315]">
+                  <Award className="h-5 w-5 text-[#0F766E]" aria-hidden="true" />
                   <span>{copy.badgesHeading}</span>
                 </h3>
                 {portfolio.badges.length === 0 ? (
-                  <p className="mt-3 text-xs text-[#141210]/65">{copy.noBadges}</p>
+                  <p className="mt-3 text-xs text-[#111315]/65">{copy.noBadges}</p>
                 ) : (
                   <div className="mt-4 flex flex-wrap gap-2">
                     {portfolio.badges.map((badge) => (
                       <span
                         key={badge.code}
-                        className="inline-flex items-center gap-1.5 border border-[#141210] bg-white px-3 py-1.5 text-xs font-bold text-[#141210]"
+                        className="inline-flex items-center gap-1.5 border border-[#111315] bg-white px-3 py-1.5 text-xs font-bold text-[#111315]"
                       >
-                        <Sparkles className="h-3.5 w-3.5 text-[#957D83]" />
+                        <Sparkles className="h-3.5 w-3.5 text-[#0F766E]" />
                         {badge.label}
                       </span>
                     ))}
@@ -383,19 +383,19 @@ export function StudentPortfolioView({
                 )}
               </section>
 
-              <section className="border border-[#141210]/15 bg-[#FCF9F0] p-6">
-                <h3 className="font-[family-name:var(--font-display)] text-2xl font-bold uppercase text-[#141210]">
+              <section className="border border-[#111315]/15 bg-[#FFFFFF] p-6">
+                <h3 className="font-[family-name:var(--font-display)] text-2xl font-bold uppercase text-[#111315]">
                   {copy.skillsHeading}
                 </h3>
                 <ul className="mt-4 space-y-2.5">
                   {portfolio.skills.map((skill) => (
                     <li
                       key={skill.skillId}
-                      className="flex items-center justify-between border border-[#141210]/15 bg-white px-3.5 py-2.5 text-xs"
+                      className="flex items-center justify-between border border-[#111315]/15 bg-white px-3.5 py-2.5 text-xs"
                     >
                       <div>
-                        <p className="font-bold text-[#141210]">{skill.name}</p>
-                        <p className="font-mono text-[11px] text-[#141210]/60">
+                        <p className="font-bold text-[#111315]">{skill.name}</p>
+                        <p className="font-mono text-[11px] text-[#111315]/60">
                           L{skill.achievedLevel}/5 · {skill.scorePct}%
                         </p>
                       </div>
@@ -403,8 +403,8 @@ export function StudentPortfolioView({
                         className={cn(
                           "inline-flex items-center gap-1 px-2.5 py-1 font-mono text-[10px] font-bold uppercase",
                           skill.verificationStatus === "mentor_verified"
-                            ? "bg-[#141210] text-[#F6F2E5]"
-                            : "bg-[#957D83]/20 text-[#141210]"
+                            ? "bg-[#111315] text-[#F8F7F4]"
+                            : "bg-[#0F766E]/20 text-[#111315]"
                         )}
                       >
                         <ShieldCheck className="h-3 w-3" aria-hidden="true" />
@@ -422,10 +422,10 @@ export function StudentPortfolioView({
             <div className="space-y-6 lg:col-span-6">
               <form
                 onSubmit={handleSaveSlug}
-                className="space-y-4 border border-[#141210]/15 bg-[#FCF9F0] p-6"
+                className="space-y-4 border border-[#111315]/15 bg-[#FFFFFF] p-6"
               >
-                <h3 className="flex items-center gap-2 font-[family-name:var(--font-display)] text-2xl font-bold uppercase text-[#141210]">
-                  <Globe className="h-5 w-5 text-[#957D83]" aria-hidden="true" />
+                <h3 className="flex items-center gap-2 font-[family-name:var(--font-display)] text-2xl font-bold uppercase text-[#111315]">
+                  <Globe className="h-5 w-5 text-[#0F766E]" aria-hidden="true" />
                   <span>{copy.publicSlugHeading}</span>
                 </h3>
                 <div className="flex flex-col gap-2 sm:flex-row">
@@ -434,27 +434,27 @@ export function StudentPortfolioView({
                     value={publicSlug}
                     onChange={(e) => setPublicSlug(e.target.value)}
                     placeholder={copy.publicSlugPlaceholder}
-                    className="h-11 flex-1 border border-[#141210]/20 bg-white px-3 text-sm text-[#141210]"
+                    className="h-11 flex-1 border border-[#111315]/20 bg-white px-3 text-sm text-[#111315]"
                   />
                   <button
                     type="submit"
                     disabled={busy || publicSlug.trim().length < 3}
-                    className="min-h-11 cursor-pointer bg-[#141210] px-5 text-xs font-bold uppercase tracking-wider text-[#F6F2E5] hover:bg-[#957D83] disabled:opacity-55"
+                    className="min-h-11 cursor-pointer bg-[#111315] px-5 text-xs font-bold uppercase tracking-wider text-[#F8F7F4] hover:bg-[#0F766E] disabled:opacity-55"
                   >
                     {copy.saveSlugBtn}
                   </button>
                 </div>
-                <label className="flex items-center gap-2 text-xs font-medium text-[#141210]/80">
+                <label className="flex items-center gap-2 text-xs font-medium text-[#111315]/80">
                   <input
                     type="checkbox"
                     checked={isPublic}
                     onChange={(e) => setIsPublic(e.target.checked)}
-                    className="h-4 w-4 accent-[#957D83]"
+                    className="h-4 w-4 accent-[#0F766E]"
                   />
                   <span>{copy.publicToggle}</span>
                 </label>
                 {publicSavedUrl && (
-                  <p className="font-mono text-xs text-[#957D83]">
+                  <p className="font-mono text-xs text-[#0F766E]">
                     {publicSavedUrl}
                   </p>
                 )}
@@ -462,10 +462,10 @@ export function StudentPortfolioView({
 
               <form
                 onSubmit={handleSubmitProject}
-                className="space-y-3 border border-[#141210]/15 bg-[#FCF9F0] p-6"
+                className="space-y-3 border border-[#111315]/15 bg-[#FFFFFF] p-6"
               >
-                <h3 className="flex items-center gap-2 font-[family-name:var(--font-display)] text-2xl font-bold uppercase text-[#141210]">
-                  <FolderGit2 className="h-5 w-5 text-[#957D83]" aria-hidden="true" />
+                <h3 className="flex items-center gap-2 font-[family-name:var(--font-display)] text-2xl font-bold uppercase text-[#111315]">
+                  <FolderGit2 className="h-5 w-5 text-[#0F766E]" aria-hidden="true" />
                   <span>{copy.submitProjectHeading}</span>
                 </h3>
                 <input
@@ -475,7 +475,7 @@ export function StudentPortfolioView({
                   value={projectTitle}
                   onChange={(e) => setProjectTitle(e.target.value)}
                   placeholder={copy.projectTitleLabel}
-                  className="h-11 w-full border border-[#141210]/20 bg-white px-3 text-sm text-[#141210]"
+                  className="h-11 w-full border border-[#111315]/20 bg-white px-3 text-sm text-[#111315]"
                 />
                 <input
                   type="url"
@@ -483,7 +483,7 @@ export function StudentPortfolioView({
                   value={projectUrl}
                   onChange={(e) => setProjectUrl(e.target.value)}
                   placeholder={copy.projectUrlLabel}
-                  className="h-11 w-full border border-[#141210]/20 bg-white px-3 text-sm text-[#141210]"
+                  className="h-11 w-full border border-[#111315]/20 bg-white px-3 text-sm text-[#111315]"
                 />
                 <input
                   type="text"
@@ -491,47 +491,47 @@ export function StudentPortfolioView({
                   value={projectSkill}
                   onChange={(e) => setProjectSkill(e.target.value)}
                   placeholder={copy.projectSkillLabel}
-                  className="h-11 w-full border border-[#141210]/20 bg-white px-3 text-sm text-[#141210]"
+                  className="h-11 w-full border border-[#111315]/20 bg-white px-3 text-sm text-[#111315]"
                 />
                 <textarea
                   rows={2}
                   value={projectNotes}
                   onChange={(e) => setProjectNotes(e.target.value)}
                   placeholder={copy.projectNotesLabel}
-                  className="w-full border border-[#141210]/20 bg-white p-3 text-sm text-[#141210]"
+                  className="w-full border border-[#111315]/20 bg-white p-3 text-sm text-[#111315]"
                 />
                 <button
                   type="submit"
                   disabled={busy}
-                  className="min-h-11 w-full cursor-pointer bg-[#141210] px-5 text-xs font-bold uppercase tracking-wider text-[#F6F2E5] hover:bg-[#957D83] disabled:opacity-55"
+                  className="min-h-11 w-full cursor-pointer bg-[#111315] px-5 text-xs font-bold uppercase tracking-wider text-[#F8F7F4] hover:bg-[#0F766E] disabled:opacity-55"
                 >
                   {copy.submitProjectBtn}
                 </button>
               </form>
 
-              <section className="border border-[#141210]/15 bg-[#FCF9F0] p-6">
-                <h3 className="font-[family-name:var(--font-display)] text-2xl font-bold uppercase text-[#141210]">
+              <section className="border border-[#111315]/15 bg-[#FFFFFF] p-6">
+                <h3 className="font-[family-name:var(--font-display)] text-2xl font-bold uppercase text-[#111315]">
                   {copy.projectsHeading}
                 </h3>
                 {projects.length === 0 ? (
-                  <p className="mt-3 text-xs text-[#141210]/65">{copy.noProjects}</p>
+                  <p className="mt-3 text-xs text-[#111315]/65">{copy.noProjects}</p>
                 ) : (
                   <ul className="mt-4 space-y-2.5">
                     {projects.map((p) => (
                       <li
                         key={p.id}
-                        className="border border-[#141210]/15 bg-white p-3.5 text-xs"
+                        className="border border-[#111315]/15 bg-white p-3.5 text-xs"
                       >
                         <div className="flex items-center justify-between gap-2">
-                          <span className="font-bold text-[#141210]">
+                          <span className="font-bold text-[#111315]">
                             {p.projectTitle}
                           </span>
-                          <span className="inline-flex items-center gap-1 bg-[#957D83] px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-[#F6F2E5]">
+                          <span className="inline-flex items-center gap-1 bg-[#0F766E] px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-[#F8F7F4]">
                             <CheckCircle2 className="h-3 w-3" />
                             {p.status}
                           </span>
                         </div>
-                        <p className="mt-1 text-[11px] text-[#141210]/65">
+                        <p className="mt-1 text-[11px] text-[#111315]/65">
                           {p.skill.name}
                           {p.mentorFeedback ? ` · "${p.mentorFeedback}"` : ""}
                         </p>

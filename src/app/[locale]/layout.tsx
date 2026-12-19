@@ -75,7 +75,7 @@ export default async function LocaleLayout({
       dir={dir}
       className={`${outfit.variable} ${barlowCondensed.variable} ${notoArabic.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
-      <body className="flex min-h-full flex-col bg-[#F6F2E5] text-[#141210] selection:bg-[#957D83]/25 selection:text-[#141210]">
+      <body className="flex min-h-full flex-col bg-[#F8F7F4] text-[#111315] selection:bg-[#0F766E]/25 selection:text-[#111315]">
         <NextIntlClientProvider locale={locale} messages={messages}>
           <LenisProvider>{children}</LenisProvider>
         </NextIntlClientProvider>

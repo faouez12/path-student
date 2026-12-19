@@ -45,7 +45,7 @@ export function SkillRadarChart({
           <PolarGrid stroke="rgba(20, 18, 16, 0.14)" />
           <PolarAngleAxis
             dataKey="subject"
-            tick={{ fill: "#141210", fontSize: 11, fontWeight: 600 }}
+            tick={{ fill: "#111315", fontSize: 11, fontWeight: 600 }}
           />
           <PolarRadiusAxis
             angle={30}
@@ -56,15 +56,15 @@ export function SkillRadarChart({
           <Radar
             name={requiredLabel}
             dataKey="required"
-            stroke="#957D83"
-            fill="#957D83"
+            stroke="#0F766E"
+            fill="#0F766E"
             fillOpacity={0.22}
           />
           <Radar
             name={achievedLabel}
             dataKey="achieved"
-            stroke="#141210"
-            fill="#141210"
+            stroke="#111315"
+            fill="#111315"
             fillOpacity={0.42}
           />
           <Tooltip />

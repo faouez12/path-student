@@ -232,17 +232,17 @@ export function AuthForm({
 
   if (pendingSuccess) {
     return (
-      <div className="mx-auto max-w-2xl border border-[#141210]/20 bg-[#FCF9F0] p-8 text-center rounded-[20px]">
-        <CheckCircle2 className="mx-auto h-12 w-12 text-[#957D83]" aria-hidden="true" />
-        <h1 className="mt-4 font-[family-name:var(--font-display)] text-3xl font-bold uppercase text-[#141210]">
+      <div className="mx-auto max-w-2xl border border-[#111315]/20 bg-[#FFFFFF] p-8 text-center rounded-[20px]">
+        <CheckCircle2 className="mx-auto h-12 w-12 text-[#0F766E]" aria-hidden="true" />
+        <h1 className="mt-4 font-[family-name:var(--font-display)] text-3xl font-bold uppercase text-[#111315]">
           {copy.pendingTitle}
         </h1>
-        <p className="mt-2 text-sm leading-relaxed text-[#141210]/75">
+        <p className="mt-2 text-sm leading-relaxed text-[#111315]/75">
           {copy.pendingDesc}
         </p>
         <Link
           href="/"
-          className="mt-6 inline-flex min-h-11 items-center rounded-[10px] bg-[#141210] px-6 text-xs font-bold uppercase tracking-wider text-[#F6F2E5] hover:bg-[#957D83]"
+          className="mt-6 inline-flex min-h-11 items-center rounded-[10px] bg-[#111315] px-6 text-xs font-bold uppercase tracking-wider text-[#F8F7F4] hover:bg-[#0F766E]"
         >
           PathStudent Home
         </Link>
@@ -256,15 +256,15 @@ export function AuthForm({
         <div className="lg:col-span-8">
           <form onSubmit={handleSubmit} className={styles.form}>
             <div>
-              <div className="inline-flex items-center gap-2 rounded-full border border-[#141210]/15 bg-[#F6F2E5] px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#957D83]">
+              <div className="inline-flex items-center gap-2 rounded-full border border-[#111315]/15 bg-[#F8F7F4] px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#0F766E]">
                 <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>{copy.badge}</span>
               </div>
 
-              <h1 className="mt-4 font-[family-name:var(--font-display)] text-3xl font-bold uppercase leading-[0.98] tracking-[-0.02em] text-[#141210] sm:text-4xl">
+              <h1 className="mt-4 font-[family-name:var(--font-display)] text-3xl font-bold uppercase leading-[0.98] tracking-[-0.02em] text-[#111315] sm:text-4xl">
                 {isSignup ? copy.signupTitle : copy.loginTitle}
               </h1>
-              <p className="mt-1.5 text-sm leading-relaxed text-[#141210]/75">
+              <p className="mt-1.5 text-sm leading-relaxed text-[#111315]/75">
                 {isSignup ? copy.signupSubtitle : copy.loginSubtitle}
               </p>
             </div>
@@ -292,8 +292,8 @@ export function AuthForm({
                       className={cn(
                         "flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-[10px] border px-2 text-xs font-bold uppercase tracking-wider transition-colors",
                         active
-                          ? "border-[#141210] bg-[#141210] text-[#F6F2E5]"
-                          : "border-[#141210]/20 bg-[#F6F2E5] text-[#141210] hover:border-[#957D83]"
+                          ? "border-[#111315] bg-[#111315] text-[#F8F7F4]"
+                          : "border-[#111315]/20 bg-[#F8F7F4] text-[#111315] hover:border-[#0F766E]"
                       )}
                     >
                       <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -408,7 +408,7 @@ export function AuthForm({
             {!isSignup && (
               <div className={styles.flexRow}>
                 <label className={styles.rememberLabel}>
-                  <input type="checkbox" className="h-4 w-4 accent-[#957D83]" />
+                  <input type="checkbox" className="h-4 w-4 accent-[#0F766E]" />
                   <span>Remember me</span>
                 </label>
                 <Link href="/signup" className={styles.accentSpan}>
@@ -419,7 +419,7 @@ export function AuthForm({
 
             {/* MENTOR EXTRA CREDENTIAL & DIPLOMA FIELDS */}
             {isSignup && roleTab === "mentor" && (
-              <div className="space-y-4 border-t border-[#141210]/15 pt-4">
+              <div className="space-y-4 border-t border-[#111315]/15 pt-4">
                 <div className={styles.flexColumn}>
                   <label htmlFor="mentor-headline">{copy.mentorHeadlineLabel}</label>
                   <input
@@ -430,7 +430,7 @@ export function AuthForm({
                     value={headline}
                     onChange={(e) => setHeadline(e.target.value)}
                     placeholder={copy.mentorHeadlinePlaceholder}
-                    className="h-12 w-full rounded-[10px] border border-[#141210]/16 bg-white px-3 text-sm text-[#141210] focus:border-[#957D83] focus:outline-none"
+                    className="h-12 w-full rounded-[10px] border border-[#111315]/16 bg-white px-3 text-sm text-[#111315] focus:border-[#0F766E] focus:outline-none"
                   />
                 </div>
 
@@ -444,7 +444,7 @@ export function AuthForm({
                       max={60}
                       value={yearsExperience}
                       onChange={(e) => setYearsExperience(e.target.value)}
-                      className="h-12 w-full rounded-[10px] border border-[#141210]/16 bg-white px-3 text-sm text-[#141210] focus:border-[#957D83] focus:outline-none"
+                      className="h-12 w-full rounded-[10px] border border-[#111315]/16 bg-white px-3 text-sm text-[#111315] focus:border-[#0F766E] focus:outline-none"
                     />
                   </div>
                   <div className={styles.flexColumn}>
@@ -457,7 +457,7 @@ export function AuthForm({
                       value={portfolioUrl}
                       onChange={(e) => setPortfolioUrl(e.target.value)}
                       placeholder="https://linkedin.com/in/..."
-                      className="h-12 w-full rounded-[10px] border border-[#141210]/16 bg-white px-3 text-sm text-[#141210] focus:border-[#957D83] focus:outline-none"
+                      className="h-12 w-full rounded-[10px] border border-[#111315]/16 bg-white px-3 text-sm text-[#111315] focus:border-[#0F766E] focus:outline-none"
                     />
                   </div>
                 </div>
@@ -472,14 +472,14 @@ export function AuthForm({
                     value={specialties}
                     onChange={(e) => setSpecialties(e.target.value)}
                     placeholder={copy.mentorSpecialtiesPlaceholder}
-                    className="h-12 w-full rounded-[10px] border border-[#141210]/16 bg-white px-3 text-sm text-[#141210] focus:border-[#957D83] focus:outline-none"
+                    className="h-12 w-full rounded-[10px] border border-[#111315]/16 bg-white px-3 text-sm text-[#111315] focus:border-[#0F766E] focus:outline-none"
                   />
                 </div>
 
                 <div className={styles.flexColumn}>
                   <label
                     htmlFor="mentor-diplomas"
-                    className="!text-[#957D83] flex items-center gap-1.5"
+                    className="!text-[#0F766E] flex items-center gap-1.5"
                   >
                     <FileUp className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>{copy.mentorDiplomaLabel}</span>
@@ -493,7 +493,7 @@ export function AuthForm({
                     onChange={(e) =>
                       setDiplomaFiles(Array.from(e.target.files ?? []))
                     }
-                    className="block w-full rounded-[10px] border border-dashed border-[#957D83] bg-white p-3 text-xs text-[#141210] file:me-3 file:rounded-[8px] file:border-0 file:bg-[#141210] file:px-3 file:py-1.5 file:text-xs file:font-bold file:text-[#F6F2E5]"
+                    className="block w-full rounded-[10px] border border-dashed border-[#0F766E] bg-white p-3 text-xs text-[#111315] file:me-3 file:rounded-[8px] file:border-0 file:bg-[#111315] file:px-3 file:py-1.5 file:text-xs file:font-bold file:text-[#F8F7F4]"
                   />
                 </div>
 
@@ -504,7 +504,7 @@ export function AuthForm({
                     rows={2}
                     value={experienceNote}
                     onChange={(e) => setExperienceNote(e.target.value)}
-                    className="w-full rounded-[10px] border border-[#141210]/16 bg-white p-3 text-sm text-[#141210] focus:border-[#957D83] focus:outline-none"
+                    className="w-full rounded-[10px] border border-[#111315]/16 bg-white p-3 text-sm text-[#111315] focus:border-[#0F766E] focus:outline-none"
                   />
                 </div>
               </div>
@@ -512,7 +512,7 @@ export function AuthForm({
 
             {/* COMPANY SIMPLE FORM WITH OPTIONAL MESSAGE */}
             {isSignup && roleTab === "company" && (
-              <div className="space-y-4 border-t border-[#141210]/15 pt-4">
+              <div className="space-y-4 border-t border-[#111315]/15 pt-4">
                 <div className={styles.flexColumn}>
                   <label htmlFor="company-name">{copy.companyNameLabel}</label>
                   <input
@@ -523,7 +523,7 @@ export function AuthForm({
                     value={companyName}
                     onChange={(e) => setCompanyName(e.target.value)}
                     placeholder={copy.companyNamePlaceholder}
-                    className="h-12 w-full rounded-[10px] border border-[#141210]/16 bg-white px-3 text-sm text-[#141210] focus:border-[#957D83] focus:outline-none"
+                    className="h-12 w-full rounded-[10px] border border-[#111315]/16 bg-white px-3 text-sm text-[#111315] focus:border-[#0F766E] focus:outline-none"
                   />
                 </div>
 
@@ -535,7 +535,7 @@ export function AuthForm({
                       type="text"
                       value={city}
                       onChange={(e) => setCity(e.target.value)}
-                      className="h-12 w-full rounded-[10px] border border-[#141210]/16 bg-white px-3 text-sm text-[#141210] focus:border-[#957D83] focus:outline-none"
+                      className="h-12 w-full rounded-[10px] border border-[#111315]/16 bg-white px-3 text-sm text-[#111315] focus:border-[#0F766E] focus:outline-none"
                     />
                   </div>
                   <div className={styles.flexColumn}>
@@ -547,7 +547,7 @@ export function AuthForm({
                       type="text"
                       value={industry}
                       onChange={(e) => setIndustry(e.target.value)}
-                      className="h-12 w-full rounded-[10px] border border-[#141210]/16 bg-white px-3 text-sm text-[#141210] focus:border-[#957D83] focus:outline-none"
+                      className="h-12 w-full rounded-[10px] border border-[#111315]/16 bg-white px-3 text-sm text-[#111315] focus:border-[#0F766E] focus:outline-none"
                     />
                   </div>
                 </div>
@@ -559,7 +559,7 @@ export function AuthForm({
                     rows={3}
                     value={companyMessage}
                     onChange={(e) => setCompanyMessage(e.target.value)}
-                    className="w-full rounded-[10px] border border-[#141210]/16 bg-white p-3 text-sm text-[#141210] focus:border-[#957D83] focus:outline-none"
+                    className="w-full rounded-[10px] border border-[#111315]/16 bg-white p-3 text-sm text-[#111315] focus:border-[#0F766E] focus:outline-none"
                   />
                 </div>
               </div>
@@ -637,23 +637,23 @@ export function AuthForm({
         </div>
 
         <aside className="space-y-4 lg:col-span-4">
-          <div className="rounded-[20px] border border-[#141210]/15 bg-[#957D83] p-6 text-[#F6F2E5]">
+          <div className="rounded-[20px] border border-[#111315]/15 bg-[#0F766E] p-6 text-[#F8F7F4]">
             <h2 className="font-[family-name:var(--font-display)] text-2xl font-bold uppercase">
               {copy.partnerNoticeTitle}
             </h2>
-            <p className="mt-2 text-xs leading-relaxed text-[#F6F2E5]/90">
+            <p className="mt-2 text-xs leading-relaxed text-[#F8F7F4]/90">
               {copy.partnerNoticeDesc}
             </p>
             <div className="mt-5 flex flex-wrap gap-2">
               <Link
                 href="/partners"
-                className="inline-flex min-h-9 items-center rounded-[10px] border border-[#F6F2E5]/50 px-3 text-xs font-bold uppercase tracking-wider text-[#F6F2E5] hover:bg-[#F6F2E5] hover:text-[#141210]"
+                className="inline-flex min-h-9 items-center rounded-[10px] border border-[#F8F7F4]/50 px-3 text-xs font-bold uppercase tracking-wider text-[#F8F7F4] hover:bg-[#F8F7F4] hover:text-[#111315]"
               >
                 {copy.partnersLink}
               </Link>
               <Link
                 href="/pricing"
-                className="inline-flex min-h-9 items-center rounded-[10px] border border-[#F6F2E5]/50 px-3 text-xs font-bold uppercase tracking-wider text-[#F6F2E5] hover:bg-[#F6F2E5] hover:text-[#141210]"
+                className="inline-flex min-h-9 items-center rounded-[10px] border border-[#F8F7F4]/50 px-3 text-xs font-bold uppercase tracking-wider text-[#F8F7F4] hover:bg-[#F8F7F4] hover:text-[#111315]"
               >
                 {copy.pricingLink}
               </Link>

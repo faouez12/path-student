@@ -229,12 +229,12 @@ export function PartnerShaderGrid({ cards }: { cards: PartnerShowcaseCard[] }) {
       {cards.map((card) => (
         <article
           key={card.id}
-          className="group flex flex-col justify-between border border-[#141210]/15 bg-[#FCF9F0] transition-colors hover:border-[#141210]"
+          className="group flex flex-col justify-between border border-[#111315]/15 bg-[#FFFFFF] transition-colors hover:border-[#111315]"
         >
           <div>
             <div
               data-img={card.imageUrl}
-              className="partner-shader-frame relative aspect-[4/3] w-full overflow-hidden bg-[#141210]"
+              className="partner-shader-frame relative aspect-[4/3] w-full overflow-hidden bg-[#111315]"
             >
               {/* Static fallback visible underneath unless WebGL canvas overlays cleanly */}
               <Image
@@ -248,26 +248,26 @@ export function PartnerShaderGrid({ cards }: { cards: PartnerShowcaseCard[] }) {
 
             <div className="p-5">
               <div className="flex items-start justify-between gap-2">
-                <h3 className="font-[family-name:var(--font-display)] text-2xl font-bold uppercase tracking-[-0.01em] text-[#141210]">
+                <h3 className="font-[family-name:var(--font-display)] text-2xl font-bold uppercase tracking-[-0.01em] text-[#111315]">
                   {card.name}
                 </h3>
-                <span className="inline-flex shrink-0 items-center gap-1 bg-[#957D83] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#F6F2E5]">
+                <span className="inline-flex shrink-0 items-center gap-1 bg-[#0F766E] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#F8F7F4]">
                   <BadgeCheck className="h-3 w-3" aria-hidden="true" />
                   {card.verifiedLabel}
                 </span>
               </div>
-              <p className="mt-1 text-xs font-semibold uppercase tracking-wider text-[#957D83]">
+              <p className="mt-1 text-xs font-semibold uppercase tracking-wider text-[#0F766E]">
                 {card.industry}
               </p>
             </div>
           </div>
 
-          <div className="flex items-center justify-between border-t border-[#141210]/15 px-5 py-3 text-xs text-[#141210]/75">
+          <div className="flex items-center justify-between border-t border-[#111315]/15 px-5 py-3 text-xs text-[#111315]/75">
             <span className="inline-flex items-center gap-1">
-              <MapPin className="h-3.5 w-3.5 text-[#957D83]" aria-hidden="true" />
+              <MapPin className="h-3.5 w-3.5 text-[#0F766E]" aria-hidden="true" />
               {card.city}
             </span>
-            <span className="font-mono font-bold text-[#141210]">
+            <span className="font-mono font-bold text-[#111315]">
               {card.openRolesLabel}
             </span>
           </div>

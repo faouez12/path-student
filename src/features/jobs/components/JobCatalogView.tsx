@@ -134,24 +134,24 @@ export function JobCatalogView({
 
   return (
     <div className="space-y-6">
-      <header className="border-b border-[#141210]/15 pb-6">
-        <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#957D83]">
+      <header className="border-b border-[#111315]/15 pb-6">
+        <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#0F766E]">
           PROFILE GOAL · SELECT YOUR TARGET CAREER
         </p>
-        <h1 className="mt-2 font-[family-name:var(--font-display)] text-4xl font-bold uppercase leading-[0.96] tracking-[-0.02em] text-[#141210] sm:text-5xl">
+        <h1 className="mt-2 font-[family-name:var(--font-display)] text-4xl font-bold uppercase leading-[0.96] tracking-[-0.02em] text-[#111315] sm:text-5xl">
           Dream Job
         </h1>
-        <p className="mt-2 max-w-3xl text-sm text-[#141210]/75">
+        <p className="mt-2 max-w-3xl text-sm text-[#111315]/75">
           Choose the target career goal saved on your profile so AI matching and roadmaps adapt to you. Looking to apply to live openings? Visit{" "}
-          <Link href="/internships" className="font-bold underline hover:text-[#957D83]">
+          <Link href="/internships" className="font-bold underline hover:text-[#0F766E]">
             Jobs
           </Link>
           .
         </p>
 
         {dreamJob && (
-          <div className="mt-4 inline-flex items-center gap-2 border border-[#141210] bg-[#141210] px-4 py-2 text-xs font-bold uppercase tracking-wider text-[#F6F2E5]">
-            <CheckCircle2 className="h-4 w-4 text-[#957D83]" aria-hidden="true" />
+          <div className="mt-4 inline-flex items-center gap-2 border border-[#111315] bg-[#111315] px-4 py-2 text-xs font-bold uppercase tracking-wider text-[#F8F7F4]">
+            <CheckCircle2 className="h-4 w-4 text-[#0F766E]" aria-hidden="true" />
             <span>
               {copy.currentGoalTemplate.replace("{title}", dreamJob.title)}
             </span>
@@ -160,11 +160,11 @@ export function JobCatalogView({
       </header>
 
       {upgradeRequired && (
-        <div className="flex flex-wrap items-center justify-between gap-3 border border-[#957D83] bg-[#FCF9F0] px-4 py-3 text-xs text-[#141210]">
+        <div className="flex flex-wrap items-center justify-between gap-3 border border-[#0F766E] bg-[#FFFFFF] px-4 py-3 text-xs text-[#111315]">
           <span className="font-semibold">{copy.upgradeNotice}</span>
           <Link
             href="/pricing"
-            className="inline-flex min-h-9 items-center bg-[#141210] px-4 font-bold uppercase tracking-wider text-[#F6F2E5] hover:bg-[#957D83]"
+            className="inline-flex min-h-9 items-center bg-[#111315] px-4 font-bold uppercase tracking-wider text-[#F8F7F4] hover:bg-[#0F766E]"
           >
             {copy.upgradeCta}
           </Link>
@@ -181,10 +181,10 @@ export function JobCatalogView({
       )}
 
       {/* Search + Compact Filters */}
-      <section className="grid gap-3 border border-[#141210]/15 bg-[#FCF9F0] p-4 md:grid-cols-12">
+      <section className="grid gap-3 border border-[#111315]/15 bg-[#FFFFFF] p-4 md:grid-cols-12">
         <div className="relative md:col-span-6">
           <Search
-            className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#141210]/45"
+            className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#111315]/45"
             aria-hidden="true"
           />
           <input
@@ -192,7 +192,7 @@ export function JobCatalogView({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={copy.searchPlaceholder}
-            className="min-h-11 w-full border border-[#141210]/20 bg-white pe-3 ps-9 text-sm text-[#141210] placeholder:text-[#141210]/45 focus:border-[#957D83] focus:outline-none"
+            className="min-h-11 w-full border border-[#111315]/20 bg-white pe-3 ps-9 text-sm text-[#111315] placeholder:text-[#111315]/45 focus:border-[#0F766E] focus:outline-none"
           />
         </div>
 
@@ -201,7 +201,7 @@ export function JobCatalogView({
             aria-label={copy.allModes}
             value={workModeFilter}
             onChange={(e) => setWorkModeFilter(e.target.value)}
-            className="min-h-11 w-full border border-[#141210]/20 bg-white px-3 text-sm font-semibold text-[#141210] focus:border-[#957D83] focus:outline-none"
+            className="min-h-11 w-full border border-[#111315]/20 bg-white px-3 text-sm font-semibold text-[#111315] focus:border-[#0F766E] focus:outline-none"
           >
             <option value="all">{copy.allModes}</option>
             <option value="remote">{copy.workModes.remote}</option>
@@ -215,7 +215,7 @@ export function JobCatalogView({
             aria-label={copy.allLevels}
             value={difficultyFilter}
             onChange={(e) => setDifficultyFilter(e.target.value)}
-            className="min-h-11 w-full border border-[#141210]/20 bg-white px-3 text-sm font-semibold text-[#141210] focus:border-[#957D83] focus:outline-none"
+            className="min-h-11 w-full border border-[#111315]/20 bg-white px-3 text-sm font-semibold text-[#111315] focus:border-[#0F766E] focus:outline-none"
           >
             <option value="all">{copy.allLevels}</option>
             <option value="beginner">{copy.difficulties.beginner}</option>
@@ -227,12 +227,12 @@ export function JobCatalogView({
 
       {/* Catalog Grid */}
       {jobsList.length === 0 ? (
-        <div className="border border-dashed border-[#957D83] bg-[#FCF9F0] p-8 text-center">
-          <p className="text-sm font-medium text-[#141210]/75">{copy.emptyTitle}</p>
+        <div className="border border-dashed border-[#0F766E] bg-[#FFFFFF] p-8 text-center">
+          <p className="text-sm font-medium text-[#111315]/75">{copy.emptyTitle}</p>
           <button
             type="button"
             onClick={resetAllFilters}
-            className="mt-4 min-h-10 cursor-pointer bg-[#141210] px-5 text-xs font-bold uppercase tracking-wider text-[#F6F2E5] hover:bg-[#957D83]"
+            className="mt-4 min-h-10 cursor-pointer bg-[#111315] px-5 text-xs font-bold uppercase tracking-wider text-[#F8F7F4] hover:bg-[#0F766E]"
           >
             {copy.resetFilters}
           </button>
@@ -247,40 +247,40 @@ export function JobCatalogView({
                 className={cn(
                   "flex flex-col justify-between border p-5 transition-colors",
                   isActiveGoal
-                    ? "border-2 border-[#141210] bg-white"
-                    : "border-[#141210]/15 bg-[#FCF9F0] hover:border-[#141210] hover:bg-white"
+                    ? "border-2 border-[#111315] bg-white"
+                    : "border-[#111315]/15 bg-[#FFFFFF] hover:border-[#111315] hover:bg-white"
                 )}
               >
                 <div>
                   <div className="flex items-center justify-between gap-2">
-                    <span className="border border-[#141210]/15 bg-[#F6F2E5] px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-[#141210]">
+                    <span className="border border-[#111315]/15 bg-[#F8F7F4] px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-[#111315]">
                       {job.field.name}
                     </span>
-                    <span className="inline-flex items-center gap-1 font-mono text-xs font-bold text-[#957D83]">
+                    <span className="inline-flex items-center gap-1 font-mono text-xs font-bold text-[#0F766E]">
                       <TrendingUp className="h-3.5 w-3.5" aria-hidden="true" />
                       {copy.demandLabel}: {job.demandScore}%
                     </span>
                   </div>
 
-                  <h2 className="mt-3 font-[family-name:var(--font-display)] text-2xl font-bold uppercase leading-tight text-[#141210]">
+                  <h2 className="mt-3 font-[family-name:var(--font-display)] text-2xl font-bold uppercase leading-tight text-[#111315]">
                     {job.title}
                   </h2>
-                  <p className="mt-1.5 text-xs leading-relaxed text-[#141210]/75">
+                  <p className="mt-1.5 text-xs leading-relaxed text-[#111315]/75">
                     {job.summary}
                   </p>
 
                   <div className="mt-4 flex flex-wrap gap-1.5 text-[11px] font-mono">
-                    <span className="bg-[#957D83]/15 px-2 py-1 font-bold text-[#141210]">
+                    <span className="bg-[#0F766E]/15 px-2 py-1 font-bold text-[#111315]">
                       {job.salaryMinTnd}–{job.salaryMaxTnd} {copy.salaryUnit}
                     </span>
-                    <span className="border border-[#141210]/15 bg-white px-2 py-1 text-[#141210]">
+                    <span className="border border-[#111315]/15 bg-white px-2 py-1 text-[#111315]">
                       {copy.workModes[job.workMode]}
                     </span>
-                    <span className="border border-[#141210]/15 bg-white px-2 py-1 text-[#141210]">
+                    <span className="border border-[#111315]/15 bg-white px-2 py-1 text-[#111315]">
                       {copy.difficulties[job.difficulty]}
                     </span>
                     {job.skillCount > 0 && (
-                      <span className="border border-[#141210]/15 bg-white px-2 py-1 text-[#141210]">
+                      <span className="border border-[#111315]/15 bg-white px-2 py-1 text-[#111315]">
                         {copy.skillsCountTemplate.replace(
                           "{count}",
                           String(job.skillCount)
@@ -290,10 +290,10 @@ export function JobCatalogView({
                   </div>
                 </div>
 
-                <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-[#141210]/10 pt-3">
+                <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-[#111315]/10 pt-3">
                   <Link
                     href={`/jobs/${job.slug}`}
-                    className="inline-flex min-h-9 items-center gap-1 text-xs font-bold uppercase tracking-wider text-[#141210] hover:text-[#957D83]"
+                    className="inline-flex min-h-9 items-center gap-1 text-xs font-bold uppercase tracking-wider text-[#111315] hover:text-[#0F766E]"
                   >
                     <span>{copy.viewDetailBtn}</span>
                     <ArrowRight
@@ -309,8 +309,8 @@ export function JobCatalogView({
                     className={cn(
                       "inline-flex min-h-9 cursor-pointer items-center gap-1.5 px-3.5 text-xs font-bold uppercase tracking-wider transition-colors",
                       isActiveGoal
-                        ? "bg-[#957D83] text-[#F6F2E5]"
-                        : "bg-[#141210] text-[#F6F2E5] hover:bg-[#957D83] disabled:opacity-60"
+                        ? "bg-[#0F766E] text-[#F8F7F4]"
+                        : "bg-[#111315] text-[#F8F7F4] hover:bg-[#0F766E] disabled:opacity-60"
                     )}
                   >
                     <Target className="h-3.5 w-3.5" aria-hidden="true" />

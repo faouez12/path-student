@@ -81,13 +81,13 @@ export function SkordNavbar({ copy }: { copy: SkordNavbarCopy }) {
         ref={containerRef}
         className="fixed top-4 start-4 end-[175px] z-50 sm:top-6 sm:start-6 sm:end-auto sm:w-[430px]"
       >
-        <header className="flex h-12 items-center justify-between border border-white/10 bg-[#141210]/72 px-4 text-[#F6F2E5] shadow-lg backdrop-blur-xl">
+        <header className="flex h-12 items-center justify-between border border-white/10 bg-[#111315]/72 px-4 text-[#F8F7F4] shadow-lg backdrop-blur-xl">
         <Link
           href="/"
           onClick={() => setOpen(false)}
-          className="font-[family-name:var(--font-display)] text-2xl font-bold lowercase tracking-[-0.03em] text-[#F6F2E5] transition-opacity hover:opacity-85"
+          className="font-[family-name:var(--font-display)] text-2xl font-bold lowercase tracking-[-0.03em] text-[#F8F7F4] transition-opacity hover:opacity-85"
         >
-          path<span className="text-[#957D83]">/</span>student
+          path<span className="text-[#0F766E]">/</span>student
         </Link>
 
         <div className="flex items-center gap-3.5">
@@ -107,7 +107,7 @@ export function SkordNavbar({ copy }: { copy: SkordNavbarCopy }) {
                   className={cn(
                     "cursor-pointer px-1 py-0.5 transition-colors",
                     isActive
-                      ? "text-[#F6F2E5] underline underline-offset-4"
+                      ? "text-[#F8F7F4] underline underline-offset-4"
                       : "text-white/45 hover:text-white/85"
                   )}
                 >
@@ -121,7 +121,7 @@ export function SkordNavbar({ copy }: { copy: SkordNavbarCopy }) {
             type="button"
             aria-expanded={open}
             onClick={() => setOpen((prev) => !prev)}
-            className="cursor-pointer font-[family-name:var(--font-display)] text-xl font-bold uppercase tracking-[-0.01em] text-[#F6F2E5] transition-opacity hover:opacity-80"
+            className="cursor-pointer font-[family-name:var(--font-display)] text-xl font-bold uppercase tracking-[-0.01em] text-[#F8F7F4] transition-opacity hover:opacity-80"
           >
             {open ? copy.closeLabel : copy.menuLabel}
           </button>
@@ -131,7 +131,7 @@ export function SkordNavbar({ copy }: { copy: SkordNavbarCopy }) {
       {open && (
         <nav
           aria-label="Primary"
-          className="mt-2 border border-white/10 bg-[#141210]/90 p-6 text-[#F6F2E5] shadow-2xl backdrop-blur-2xl sm:p-7"
+          className="mt-2 border border-white/10 bg-[#111315]/90 p-6 text-[#F8F7F4] shadow-2xl backdrop-blur-2xl sm:p-7"
         >
           <div className="grid grid-cols-2 gap-6">
             {/* Primary Navigation */}
@@ -142,7 +142,7 @@ export function SkordNavbar({ copy }: { copy: SkordNavbarCopy }) {
                     <Link
                       href="/internships"
                       onClick={() => setOpen(false)}
-                      className="block text-[#F6F2E5] underline decoration-[#957D83] decoration-2 underline-offset-4 transition-opacity hover:opacity-80"
+                      className="block text-[#F8F7F4] underline decoration-[#0F766E] decoration-2 underline-offset-4 transition-opacity hover:opacity-80"
                     >
                       Jobs
                     </Link>
@@ -152,7 +152,7 @@ export function SkordNavbar({ copy }: { copy: SkordNavbarCopy }) {
                   <Link
                     href="/roadmaps"
                     onClick={() => setOpen(false)}
-                    className="block text-[#957D83] transition-opacity hover:opacity-80"
+                    className="block text-[#0F766E] transition-opacity hover:opacity-80"
                   >
                     {copy.links.roadmaps}
                   </Link>

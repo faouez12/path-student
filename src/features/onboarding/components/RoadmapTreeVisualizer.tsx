@@ -13,10 +13,10 @@ if (typeof window !== "undefined") {
 }
 
 const TIER_STYLES: Record<RoadmapTier, string> = {
-  beginner: "bg-[#957D83] text-[#F6F2E5] border-[#141210]",
-  core: "bg-[#5D4C50] text-[#F6F2E5] border-[#141210]",
-  intermediate: "bg-[#2C2523] text-[#F6F2E5] border-[#141210]",
-  capstone: "bg-[#141210] text-[#F6F2E5] border-[#957D83]",
+  beginner: "bg-[#0F766E] text-[#F8F7F4] border-[#111315]",
+  core: "bg-[#5D4C50] text-[#F8F7F4] border-[#111315]",
+  intermediate: "bg-[#2C2523] text-[#F8F7F4] border-[#111315]",
+  capstone: "bg-[#111315] text-[#F8F7F4] border-[#0F766E]",
 };
 
 const TIER_LABELS: Record<RoadmapTier, { fr: string; en: string; ar: string }> = {
@@ -175,13 +175,13 @@ export function RoadmapTreeVisualizer({
   return (
     <div className="space-y-6">
       {/* Compact Required Skills Bar + Map Legend */}
-      <div className="border border-[#141210]/20 bg-[#FCF9F0] p-5">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#141210]/10 pb-3">
-          <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#141210]">
-            <Layers className="h-4 w-4 text-[#957D83]" aria-hidden="true" />
+      <div className="border border-[#111315]/20 bg-[#FFFFFF] p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#111315]/10 pb-3">
+          <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#111315]">
+            <Layers className="h-4 w-4 text-[#0F766E]" aria-hidden="true" />
             {skillsRibbonTitle}
           </span>
-          <span className="font-mono text-[11px] font-bold uppercase text-[#957D83]">
+          <span className="font-mono text-[11px] font-bold uppercase text-[#0F766E]">
             {statsLabel}
           </span>
         </div>
@@ -193,8 +193,8 @@ export function RoadmapTreeVisualizer({
               className={cn(
                 "inline-flex items-center gap-1.5 border px-2.5 py-1 text-xs font-semibold",
                 sk.isCore
-                  ? "border-[#141210] bg-[#141210] text-[#F6F2E5]"
-                  : "border-[#141210]/25 bg-white text-[#141210]"
+                  ? "border-[#111315] bg-[#111315] text-[#F8F7F4]"
+                  : "border-[#111315]/25 bg-white text-[#111315]"
               )}
             >
               <span>{sk.name}</span>
@@ -206,7 +206,7 @@ export function RoadmapTreeVisualizer({
         </div>
 
         {/* Color Legend matching roadmap.sh style in Skørd Palette */}
-        <div className="mt-4 flex flex-wrap items-center gap-4 border-t border-[#141210]/10 pt-3 text-[11px] font-bold uppercase tracking-wider text-[#141210]/80">
+        <div className="mt-4 flex flex-wrap items-center gap-4 border-t border-[#111315]/10 pt-3 text-[11px] font-bold uppercase tracking-wider text-[#111315]/80">
           {(["beginner", "core", "intermediate", "capstone"] as RoadmapTier[]).map(
             (tier) => (
               <span key={tier} className="inline-flex items-center gap-2">
@@ -214,7 +214,7 @@ export function RoadmapTreeVisualizer({
                   className={cn(
                     "h-3 w-5 border",
                     TIER_STYLES[tier].split(" ")[0],
-                    "border-[#141210]"
+                    "border-[#111315]"
                   )}
                 />
                 <span>{TIER_LABELS[tier][locale]}</span>
@@ -227,7 +227,7 @@ export function RoadmapTreeVisualizer({
       {/* SYMMETRIC ROADMAP TREE CANVAS (Drafting Grid + Centered Vertical Spine) */}
       <div
         ref={treeRef}
-        className="relative overflow-hidden border border-[#141210]/25 bg-[#FCF9F0] px-4 py-8 sm:px-8 sm:py-10"
+        className="relative overflow-hidden border border-[#111315]/25 bg-[#FFFFFF] px-4 py-8 sm:px-8 sm:py-10"
         style={{
           backgroundImage:
             "linear-gradient(to right, rgba(20,18,16,0.035) 1px, transparent 1px), linear-gradient(to bottom, rgba(20,18,16,0.035) 1px, transparent 1px)",
@@ -236,8 +236,8 @@ export function RoadmapTreeVisualizer({
       >
         {/* Start Capsule */}
         <div className="relative z-10 mb-8 flex justify-center">
-          <div className="inline-flex items-center gap-2 border-2 border-[#141210] bg-[#F6F2E5] px-5 py-2 text-xs font-bold uppercase tracking-[0.14em] text-[#141210] shadow-[3px_3px_0_#141210]">
-            <Sparkles className="h-3.5 w-3.5 text-[#957D83]" aria-hidden="true" />
+          <div className="inline-flex items-center gap-2 border-2 border-[#111315] bg-[#F8F7F4] px-5 py-2 text-xs font-bold uppercase tracking-[0.14em] text-[#111315] shadow-[3px_3px_0_#111315]">
+            <Sparkles className="h-3.5 w-3.5 text-[#0F766E]" aria-hidden="true" />
             <span>{startLabel}</span>
           </div>
         </div>
@@ -246,11 +246,11 @@ export function RoadmapTreeVisualizer({
         <div className="relative">
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute bottom-10 top-0 hidden w-0.5 -translate-x-1/2 border-s-2 border-dotted border-[#957D83]/45 lg:block lg:left-1/2"
+            className="pointer-events-none absolute bottom-10 top-0 hidden w-0.5 -translate-x-1/2 border-s-2 border-dotted border-[#0F766E]/45 lg:block lg:left-1/2"
           />
           <div
             aria-hidden="true"
-            className="roadmap-spine-fill pointer-events-none absolute bottom-10 top-0 hidden w-1 -translate-x-1/2 bg-[#957D83] lg:block lg:left-1/2"
+            className="roadmap-spine-fill pointer-events-none absolute bottom-10 top-0 hidden w-1 -translate-x-1/2 bg-[#0F766E] lg:block lg:left-1/2"
           />
 
           <div className="space-y-12">
@@ -261,7 +261,7 @@ export function RoadmapTreeVisualizer({
                   {/* Optional Phase Section Ribbon */}
                   {stage.phaseBanner && (
                     <div className="flex justify-center">
-                      <span className="border border-[#141210] bg-[#F6F2E5] px-4 py-1 font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-[#141210] shadow-[2px_2px_0_#957D83]">
+                      <span className="border border-[#111315] bg-[#F8F7F4] px-4 py-1 font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-[#111315] shadow-[2px_2px_0_#0F766E]">
                         {stage.phaseBanner}
                       </span>
                     </div>
@@ -272,15 +272,15 @@ export function RoadmapTreeVisualizer({
                     {/* LEFT BRANCH GROUP */}
                     <div className="roadmap-branch-left order-2 lg:order-1 lg:col-span-4">
                       {stage.leftGroup ? (
-                        <div className="border-2 border-[#141210] bg-[#F6F2E5] p-3.5 shadow-[3px_3px_0_rgba(20,18,16,0.14)]">
-                          <p className="border-b border-[#141210]/15 pb-1.5 font-mono text-[11px] font-bold uppercase tracking-wider text-[#957D83]">
+                        <div className="border-2 border-[#111315] bg-[#F8F7F4] p-3.5 shadow-[3px_3px_0_rgba(20,18,16,0.14)]">
+                          <p className="border-b border-[#111315]/15 pb-1.5 font-mono text-[11px] font-bold uppercase tracking-wider text-[#0F766E]">
                             {stage.leftGroup.groupLabel}
                           </p>
                           <div className="mt-2.5 flex flex-wrap gap-1.5">
                             {stage.leftGroup.topics.map((topic) => (
                               <span
                                 key={topic}
-                                className="border border-[#141210]/30 bg-white px-2.5 py-1 text-xs font-semibold text-[#141210]"
+                                className="border border-[#111315]/30 bg-white px-2.5 py-1 text-xs font-semibold text-[#111315]"
                               >
                                 {topic}
                               </span>
@@ -298,7 +298,7 @@ export function RoadmapTreeVisualizer({
                         className={cn(
                           "hidden h-px flex-1 lg:block",
                           stage.leftGroup
-                            ? "border-t-2 border-dotted border-[#957D83]"
+                            ? "border-t-2 border-dotted border-[#0F766E]"
                             : "opacity-0"
                         )}
                       />
@@ -309,7 +309,7 @@ export function RoadmapTreeVisualizer({
                           setSelectedNodeId(isSelected ? null : stage.id)
                         }
                         className={cn(
-                          "w-full max-w-[290px] cursor-pointer border-2 px-4 py-3.5 text-start transition-transform hover:-translate-y-0.5 shadow-[4px_4px_0_#141210]",
+                          "w-full max-w-[290px] cursor-pointer border-2 px-4 py-3.5 text-start transition-transform hover:-translate-y-0.5 shadow-[4px_4px_0_#111315]",
                           TIER_STYLES[stage.tier]
                         )}
                       >
@@ -335,7 +335,7 @@ export function RoadmapTreeVisualizer({
                         className={cn(
                           "hidden h-px flex-1 lg:block",
                           stage.rightGroup
-                            ? "border-t-2 border-dotted border-[#957D83]"
+                            ? "border-t-2 border-dotted border-[#0F766E]"
                             : "opacity-0"
                         )}
                       />
@@ -344,15 +344,15 @@ export function RoadmapTreeVisualizer({
                     {/* RIGHT BRANCH GROUP */}
                     <div className="roadmap-branch-right order-3 lg:col-span-4">
                       {stage.rightGroup ? (
-                        <div className="border-2 border-[#141210] bg-[#F6F2E5] p-3.5 shadow-[3px_3px_0_rgba(20,18,16,0.14)]">
-                          <p className="border-b border-[#141210]/15 pb-1.5 font-mono text-[11px] font-bold uppercase tracking-wider text-[#957D83]">
+                        <div className="border-2 border-[#111315] bg-[#F8F7F4] p-3.5 shadow-[3px_3px_0_rgba(20,18,16,0.14)]">
+                          <p className="border-b border-[#111315]/15 pb-1.5 font-mono text-[11px] font-bold uppercase tracking-wider text-[#0F766E]">
                             {stage.rightGroup.groupLabel}
                           </p>
                           <div className="mt-2.5 flex flex-wrap gap-1.5">
                             {stage.rightGroup.topics.map((topic) => (
                               <span
                                 key={topic}
-                                className="border border-[#141210]/30 bg-white px-2.5 py-1 text-xs font-semibold text-[#141210]"
+                                className="border border-[#111315]/30 bg-white px-2.5 py-1 text-xs font-semibold text-[#111315]"
                               >
                                 {topic}
                               </span>
@@ -372,8 +372,8 @@ export function RoadmapTreeVisualizer({
 
         {/* Finish / Destination Node */}
         <div className="relative z-10 mt-10 flex justify-center">
-          <div className="inline-flex items-center gap-2 border-2 border-[#141210] bg-[#141210] px-5 py-2.5 text-xs font-bold uppercase tracking-[0.12em] text-[#F6F2E5] shadow-[3px_3px_0_#957D83]">
-            <Flag className="h-3.5 w-3.5 text-[#957D83]" aria-hidden="true" />
+          <div className="inline-flex items-center gap-2 border-2 border-[#111315] bg-[#111315] px-5 py-2.5 text-xs font-bold uppercase tracking-[0.12em] text-[#F8F7F4] shadow-[3px_3px_0_#0F766E]">
+            <Flag className="h-3.5 w-3.5 text-[#0F766E]" aria-hidden="true" />
             <span>{endLabel}</span>
           </div>
         </div>

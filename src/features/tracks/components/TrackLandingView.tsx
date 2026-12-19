@@ -120,11 +120,11 @@ export function TrackLandingView({
 
     return (
       <div className="space-y-8">
-        <div className="border-b border-[#141210]/15 pb-6">
-          <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#957D83]">
+        <div className="border-b border-[#111315]/15 pb-6">
+          <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#0F766E]">
             {trackMeta.title[locale]}
           </p>
-          <p className="mt-1 max-w-3xl text-sm text-[#141210]/75">
+          <p className="mt-1 max-w-3xl text-sm text-[#111315]/75">
             {trackMeta.subtitle[locale]}
           </p>
 
@@ -139,8 +139,8 @@ export function TrackLandingView({
                   className={cn(
                     "cursor-pointer border px-3.5 py-2 text-xs font-bold uppercase tracking-wider transition-colors",
                     active
-                      ? "border-[#141210] bg-[#141210] text-[#F6F2E5]"
-                      : "border-[#141210]/20 bg-[#FCF9F0] text-[#141210] hover:border-[#141210]"
+                      ? "border-[#111315] bg-[#111315] text-[#F8F7F4]"
+                      : "border-[#111315]/20 bg-[#FFFFFF] text-[#111315] hover:border-[#111315]"
                   )}
                 >
                   {entry.title[locale] ?? entry.title.en}
@@ -163,30 +163,30 @@ export function TrackLandingView({
   // Non-IT tracks (Management, Economics, Accounting)
   return (
     <div className="space-y-8">
-      <header className="bg-[#957D83] p-6 text-[#F6F2E5] sm:p-10">
-        <div className="inline-flex items-center gap-2 border border-[#F6F2E5]/35 bg-[#141210]/25 px-3 py-1 text-xs font-bold uppercase tracking-wider">
+      <header className="bg-[#0F766E] p-6 text-[#F8F7F4] sm:p-10">
+        <div className="inline-flex items-center gap-2 border border-[#F8F7F4]/35 bg-[#111315]/25 px-3 py-1 text-xs font-bold uppercase tracking-wider">
           <Layers className="h-3.5 w-3.5" aria-hidden="true" />
           <span>{trackSlug.toUpperCase()}</span>
         </div>
         <h1 className="mt-4 font-[family-name:var(--font-display)] text-4xl font-bold uppercase leading-[0.95] tracking-[-0.025em] sm:text-6xl">
           {trackMeta.title[locale]}
         </h1>
-        <p className="mt-2 max-w-3xl text-sm text-[#F6F2E5]/90 sm:text-base">
+        <p className="mt-2 max-w-3xl text-sm text-[#F8F7F4]/90 sm:text-base">
           {trackMeta.subtitle[locale]}
         </p>
       </header>
 
       {/* Honest Update Notice Banner */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border border-[#141210]/20 bg-[#FCF9F0] p-5">
+      <div className="flex flex-wrap items-center justify-between gap-4 border border-[#111315]/20 bg-[#FFFFFF] p-5">
         <div className="flex items-start gap-3">
-          <Clock className="mt-0.5 h-5 w-5 shrink-0 text-[#957D83]" aria-hidden="true" />
-          <p className="text-sm font-semibold text-[#141210]">
+          <Clock className="mt-0.5 h-5 w-5 shrink-0 text-[#0F766E]" aria-hidden="true" />
+          <p className="text-sm font-semibold text-[#111315]">
             {trackMeta.comingSoonNote[locale]}
           </p>
         </div>
         <Link
           href="/tracks/it"
-          className="inline-flex min-h-10 items-center gap-1.5 bg-[#141210] px-4 text-xs font-bold uppercase tracking-wider text-[#F6F2E5] hover:bg-[#957D83]"
+          className="inline-flex min-h-10 items-center gap-1.5 bg-[#111315] px-4 text-xs font-bold uppercase tracking-wider text-[#F8F7F4] hover:bg-[#0F766E]"
         >
           <span>IT Roadmaps</span>
           <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -200,20 +200,20 @@ export function TrackLandingView({
             <Link
               key={job.slug}
               href={`/jobs/${job.slug}`}
-              className="flex flex-col justify-between border border-[#141210]/15 bg-[#FCF9F0] p-5 transition-colors hover:border-[#141210]"
+              className="flex flex-col justify-between border border-[#111315]/15 bg-[#FFFFFF] p-5 transition-colors hover:border-[#111315]"
             >
               <div>
-                <span className="font-mono text-xs font-bold text-[#957D83]">
+                <span className="font-mono text-xs font-bold text-[#0F766E]">
                   {job.salaryMinTnd}–{job.salaryMaxTnd} TND
                 </span>
-                <h2 className="mt-2 font-[family-name:var(--font-display)] text-2xl font-bold uppercase text-[#141210]">
+                <h2 className="mt-2 font-[family-name:var(--font-display)] text-2xl font-bold uppercase text-[#111315]">
                   {job.title}
                 </h2>
-                <p className="mt-2 text-xs leading-relaxed text-[#141210]/70">
+                <p className="mt-2 text-xs leading-relaxed text-[#111315]/70">
                   {job.summary}
                 </p>
               </div>
-              <span className="mt-5 inline-flex items-center gap-1 text-xs font-bold uppercase tracking-wider text-[#141210]">
+              <span className="mt-5 inline-flex items-center gap-1 text-xs font-bold uppercase tracking-wider text-[#111315]">
                 <span>Explore role</span>
                 <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
               </span>

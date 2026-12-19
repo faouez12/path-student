@@ -142,14 +142,14 @@ export function FieldsExplorerView({
   return (
     <div className="space-y-6">
       {/* Header & Specialty Strip */}
-      <header className="border-b border-[#141210]/15 pb-6">
-        <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#957D83]">
+      <header className="border-b border-[#111315]/15 pb-6">
+        <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#0F766E]">
           {copy.eyebrow}
         </p>
-        <h1 className="mt-2 font-[family-name:var(--font-display)] text-4xl font-bold uppercase leading-[0.95] tracking-[-0.025em] text-[#141210] sm:text-5xl">
+        <h1 className="mt-2 font-[family-name:var(--font-display)] text-4xl font-bold uppercase leading-[0.95] tracking-[-0.025em] text-[#111315] sm:text-5xl">
           {copy.title}
         </h1>
-        <p className="mt-2 max-w-3xl text-sm text-[#141210]/75">{copy.subtitle}</p>
+        <p className="mt-2 max-w-3xl text-sm text-[#111315]/75">{copy.subtitle}</p>
 
         {/* Specialty Tabs */}
         <div className="mt-5 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-5">
@@ -162,8 +162,8 @@ export function FieldsExplorerView({
             className={cn(
               "cursor-pointer border px-4 py-3 text-start transition-colors",
               selectedField === "all"
-                ? "border-[#141210] bg-[#141210] text-[#F6F2E5]"
-                : "border-[#141210]/15 bg-[#FCF9F0] text-[#141210] hover:border-[#141210]"
+                ? "border-[#111315] bg-[#111315] text-[#F8F7F4]"
+                : "border-[#111315]/15 bg-[#FFFFFF] text-[#111315] hover:border-[#111315]"
             )}
           >
             <p className="text-xs font-bold uppercase">{copy.allFilter}</p>
@@ -185,15 +185,15 @@ export function FieldsExplorerView({
                 className={cn(
                   "cursor-pointer border px-4 py-3 text-start transition-colors",
                   active
-                    ? "border-[#141210] bg-[#141210] text-[#F6F2E5]"
-                    : "border-[#141210]/15 bg-[#FCF9F0] text-[#141210] hover:border-[#141210]"
+                    ? "border-[#111315] bg-[#111315] text-[#F8F7F4]"
+                    : "border-[#111315]/15 bg-[#FFFFFF] text-[#111315] hover:border-[#111315]"
                 )}
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="truncate text-xs font-bold uppercase">
                     {field.name}
                   </span>
-                  <span className="font-mono text-[10px] text-[#957D83]">
+                  <span className="font-mono text-[10px] text-[#0F766E]">
                     {field.isActive ? copy.activeBadge : copy.soonBadge}
                   </span>
                 </div>
@@ -210,7 +210,7 @@ export function FieldsExplorerView({
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="relative flex-1 sm:max-w-md">
           <Search
-            className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#957D83]"
+            className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#0F766E]"
             aria-hidden="true"
           />
           <input
@@ -221,7 +221,7 @@ export function FieldsExplorerView({
               setPage(1);
             }}
             placeholder="Search jobs, companies, skills..."
-            className="min-h-11 w-full border border-[#141210]/20 bg-[#FCF9F0] pe-3 ps-9 text-sm text-[#141210] placeholder:text-[#141210]/45 focus:border-[#141210] focus:outline-none"
+            className="min-h-11 w-full border border-[#111315]/20 bg-[#FFFFFF] pe-3 ps-9 text-sm text-[#111315] placeholder:text-[#111315]/45 focus:border-[#111315] focus:outline-none"
           />
         </div>
 
@@ -243,8 +243,8 @@ export function FieldsExplorerView({
               className={cn(
                 "min-h-9 cursor-pointer border px-3 text-xs font-bold uppercase tracking-wider",
                 sourceFilter === src.id
-                  ? "border-[#141210] bg-[#957D83] text-[#F6F2E5]"
-                  : "border-[#141210]/20 bg-[#FCF9F0] text-[#141210]"
+                  ? "border-[#111315] bg-[#0F766E] text-[#F8F7F4]"
+                  : "border-[#111315]/20 bg-[#FFFFFF] text-[#111315]"
               )}
             >
               {src.label}
@@ -255,14 +255,14 @@ export function FieldsExplorerView({
 
       {/* LinkedIn Split-Pane Workspace: Left Job List (8 per page + numbers) | Right Sticky Detail */}
       {filtered.length === 0 ? (
-        <div className="border border-dashed border-[#141210]/25 bg-[#FCF9F0] p-10 text-center text-sm text-[#141210]/70">
+        <div className="border border-dashed border-[#111315]/25 bg-[#FFFFFF] p-10 text-center text-sm text-[#111315]/70">
           {copy.noJobsInField}
         </div>
       ) : (
         <div className="grid gap-6 lg:grid-cols-12 lg:items-start">
           {/* LEFT PANE: 8-10 items + numbered pagination */}
           <div className="space-y-4 lg:col-span-5">
-            <div className="divide-y divide-[#141210]/10 border border-[#141210]/15 bg-[#FCF9F0]">
+            <div className="divide-y divide-[#111315]/10 border border-[#111315]/15 bg-[#FFFFFF]">
               {pageItems.map((item) => {
                 const isSelected = activeJob?.id === item.id;
                 return (
@@ -273,36 +273,36 @@ export function FieldsExplorerView({
                     className={cn(
                       "flex w-full cursor-pointer flex-col items-start gap-1.5 px-4 py-3.5 text-start transition-colors",
                       isSelected
-                        ? "border-s-4 border-s-[#141210] bg-white"
+                        ? "border-s-4 border-s-[#111315] bg-white"
                         : "hover:bg-white/70"
                     )}
                   >
                     <div className="flex w-full items-center justify-between gap-2">
-                      <span className="font-bold text-[#141210] text-sm">
+                      <span className="font-bold text-[#111315] text-sm">
                         {item.title}
                       </span>
                       <span
                         className={cn(
                           "shrink-0 px-2 py-0.5 font-mono text-[10px] font-bold uppercase",
                           item.source === "live_remote"
-                            ? "bg-[#957D83] text-[#F6F2E5]"
-                            : "bg-[#141210]/10 text-[#141210]"
+                            ? "bg-[#0F766E] text-[#F8F7F4]"
+                            : "bg-[#111315]/10 text-[#111315]"
                         )}
                       >
                         {item.source === "live_remote" ? "Live Remote" : "Catalog"}
                       </span>
                     </div>
 
-                    <p className="text-xs font-medium text-[#141210]/75">
+                    <p className="text-xs font-medium text-[#111315]/75">
                       {item.subtitle}
                     </p>
 
-                    <div className="flex flex-wrap items-center gap-3 text-[11px] text-[#141210]/60">
+                    <div className="flex flex-wrap items-center gap-3 text-[11px] text-[#111315]/60">
                       <span className="inline-flex items-center gap-1">
                         <MapPin className="h-3 w-3" aria-hidden="true" />
                         {item.locationLabel}
                       </span>
-                      <span className="font-mono font-semibold text-[#957D83]">
+                      <span className="font-mono font-semibold text-[#0F766E]">
                         {item.salaryLabel}
                       </span>
                     </div>
@@ -327,8 +327,8 @@ export function FieldsExplorerView({
                       className={cn(
                         "flex h-9 w-9 cursor-pointer items-center justify-center border font-mono text-xs font-bold transition-colors",
                         safePage === num
-                          ? "border-[#141210] bg-[#141210] text-[#F6F2E5]"
-                          : "border-[#141210]/20 bg-[#FCF9F0] text-[#141210] hover:border-[#141210]"
+                          ? "border-[#111315] bg-[#111315] text-[#F8F7F4]"
+                          : "border-[#111315]/20 bg-[#FFFFFF] text-[#111315] hover:border-[#111315]"
                       )}
                     >
                       {num}
@@ -341,8 +341,8 @@ export function FieldsExplorerView({
 
           {/* RIGHT PANE: Sticky Job Detail */}
           {activeJob && (
-            <section className="border border-[#141210]/20 bg-white p-6 sm:p-8 lg:sticky lg:top-20 lg:col-span-7">
-              <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-[#957D83]">
+            <section className="border border-[#111315]/20 bg-white p-6 sm:p-8 lg:sticky lg:top-20 lg:col-span-7">
+              <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-[#0F766E]">
                 {activeJob.source === "live_remote" ? (
                   <Globe className="h-4 w-4" aria-hidden="true" />
                 ) : (
@@ -353,16 +353,16 @@ export function FieldsExplorerView({
                 <span>{activeJob.locationLabel}</span>
               </div>
 
-              <h2 className="mt-3 font-[family-name:var(--font-display)] text-3xl font-bold uppercase leading-[0.98] tracking-[-0.02em] text-[#141210] sm:text-4xl">
+              <h2 className="mt-3 font-[family-name:var(--font-display)] text-3xl font-bold uppercase leading-[0.98] tracking-[-0.02em] text-[#111315] sm:text-4xl">
                 {activeJob.title}
               </h2>
 
               <div className="mt-4 flex flex-wrap gap-2 text-xs">
-                <span className="border border-[#141210]/20 bg-[#F6F2E5] px-3 py-1 font-mono font-bold text-[#141210]">
+                <span className="border border-[#111315]/20 bg-[#F8F7F4] px-3 py-1 font-mono font-bold text-[#111315]">
                   {activeJob.salaryLabel}
                 </span>
                 {activeJob.demandScore !== null && (
-                  <span className="inline-flex items-center gap-1 bg-[#957D83] px-3 py-1 font-mono font-bold text-[#F6F2E5]">
+                  <span className="inline-flex items-center gap-1 bg-[#0F766E] px-3 py-1 font-mono font-bold text-[#F8F7F4]">
                     <TrendingUp className="h-3.5 w-3.5" aria-hidden="true" />
                     {copy.demandLabel}: {activeJob.demandScore}%
                   </span>
@@ -370,19 +370,19 @@ export function FieldsExplorerView({
                 {activeJob.tags.map((tag) => (
                   <span
                     key={tag}
-                    className="border border-[#141210]/15 bg-[#FCF9F0] px-2.5 py-1 text-[#141210]/80"
+                    className="border border-[#111315]/15 bg-[#FFFFFF] px-2.5 py-1 text-[#111315]/80"
                   >
                     {tag}
                   </span>
                 ))}
               </div>
 
-              <div className="mt-6 flex flex-wrap gap-3 border-y border-[#141210]/15 py-5">
+              <div className="mt-6 flex flex-wrap gap-3 border-y border-[#111315]/15 py-5">
                 {activeJob.platformSlug ? (
                   <>
                     <Link
                       href={`/jobs/${activeJob.platformSlug}`}
-                      className="inline-flex min-h-11 items-center gap-2 bg-[#141210] px-5 text-xs font-bold uppercase tracking-wider text-[#F6F2E5] hover:bg-[#957D83]"
+                      className="inline-flex min-h-11 items-center gap-2 bg-[#111315] px-5 text-xs font-bold uppercase tracking-wider text-[#F8F7F4] hover:bg-[#0F766E]"
                     >
                       <Briefcase className="h-4 w-4" aria-hidden="true" />
                       <span>Open Role & Skills</span>
@@ -392,7 +392,7 @@ export function FieldsExplorerView({
                     {activeJob.fieldSlug === "it" && (
                       <Link
                         href="/tracks/it"
-                        className="inline-flex min-h-11 items-center gap-2 border border-[#141210] px-5 text-xs font-bold uppercase tracking-wider text-[#141210] hover:bg-[#F6F2E5]"
+                        className="inline-flex min-h-11 items-center gap-2 border border-[#111315] px-5 text-xs font-bold uppercase tracking-wider text-[#111315] hover:bg-[#F8F7F4]"
                       >
                         <span>{copy.exploreRoadmap}</span>
                       </Link>
@@ -403,7 +403,7 @@ export function FieldsExplorerView({
                     href={activeJob.externalUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex min-h-11 items-center gap-2 bg-[#141210] px-5 text-xs font-bold uppercase tracking-wider text-[#F6F2E5] hover:bg-[#957D83]"
+                    className="inline-flex min-h-11 items-center gap-2 bg-[#111315] px-5 text-xs font-bold uppercase tracking-wider text-[#F8F7F4] hover:bg-[#0F766E]"
                   >
                     <span>Apply on Source Site</span>
                     <ExternalLink className="h-4 w-4" aria-hidden="true" />
@@ -414,7 +414,7 @@ export function FieldsExplorerView({
                   href={activeJob.linkedInUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex min-h-11 items-center gap-2 border border-[#957D83] bg-[#957D83]/10 px-5 text-xs font-bold uppercase tracking-wider text-[#141210] hover:bg-[#957D83] hover:text-[#F6F2E5]"
+                  className="inline-flex min-h-11 items-center gap-2 border border-[#0F766E] bg-[#0F766E]/10 px-5 text-xs font-bold uppercase tracking-wider text-[#111315] hover:bg-[#0F766E] hover:text-[#F8F7F4]"
                 >
                   <span>Search Live on LinkedIn</span>
                   <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
@@ -422,10 +422,10 @@ export function FieldsExplorerView({
               </div>
 
               <div className="mt-5">
-                <h3 className="text-xs font-bold uppercase tracking-[0.12em] text-[#957D83]">
+                <h3 className="text-xs font-bold uppercase tracking-[0.12em] text-[#0F766E]">
                   Role Overview
                 </h3>
-                <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-[#141210]/80">
+                <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-[#111315]/80">
                   {activeJob.summary}
                 </p>
               </div>

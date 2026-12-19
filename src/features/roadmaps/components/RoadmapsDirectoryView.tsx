@@ -129,18 +129,18 @@ export function RoadmapsDirectoryView({
 
   return (
     <div className="space-y-8">
-      <header className="border-b border-[#141210]/15 pb-6">
-        <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#957D83]">
+      <header className="border-b border-[#111315]/15 pb-6">
+        <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#0F766E]">
           {locale === "fr"
             ? "PARCOURS A–Z · 3 DOMAINES"
             : locale === "ar"
               ? "مسارات A–Z · 3 مجالات"
               : "A–Z ROADMAPS · 3 DOMAINS"}
         </p>
-        <h1 className="mt-2 font-[family-name:var(--font-display)] text-4xl font-bold uppercase leading-[0.95] tracking-[-0.025em] text-[#141210] sm:text-6xl">
+        <h1 className="mt-2 font-[family-name:var(--font-display)] text-4xl font-bold uppercase leading-[0.95] tracking-[-0.025em] text-[#111315] sm:text-6xl">
           {heading}
         </h1>
-        <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#141210]/75 sm:text-base">
+        <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#111315]/75 sm:text-base">
           {subheading}
         </p>
       </header>
@@ -152,27 +152,27 @@ export function RoadmapsDirectoryView({
             <Link
               key={domain.slug}
               href={domain.href}
-              className="group flex flex-col justify-between border border-[#141210]/20 bg-[#FCF9F0] p-7 transition-all hover:border-[#141210] hover:bg-[#141210] hover:text-[#F6F2E5]"
+              className="group flex flex-col justify-between border border-[#111315]/20 bg-[#FFFFFF] p-7 transition-all hover:border-[#111315] hover:bg-[#111315] hover:text-[#F8F7F4]"
             >
               <div>
                 <div className="flex items-center justify-between">
-                  <span className="flex h-12 w-12 items-center justify-center border border-[#141210]/20 bg-[#F6F2E5] text-[#141210] group-hover:border-[#957D83] group-hover:bg-[#957D83] group-hover:text-[#F6F2E5]">
+                  <span className="flex h-12 w-12 items-center justify-center border border-[#111315]/20 bg-[#F8F7F4] text-[#111315] group-hover:border-[#0F766E] group-hover:bg-[#0F766E] group-hover:text-[#F8F7F4]">
                     <Icon className="h-6 w-6" aria-hidden="true" />
                   </span>
-                  <span className="font-mono text-xs font-bold text-[#957D83]">
+                  <span className="font-mono text-xs font-bold text-[#0F766E]">
                     0{idx + 1}
                   </span>
                 </div>
 
-                <p className="mt-5 text-[11px] font-bold uppercase tracking-[0.1em] text-[#957D83]">
+                <p className="mt-5 text-[11px] font-bold uppercase tracking-[0.1em] text-[#0F766E]">
                   {domain.tag}
                 </p>
 
-                <h2 className="mt-2 font-[family-name:var(--font-display)] text-3xl font-bold uppercase leading-[1.0] tracking-[-0.02em] text-[#141210] group-hover:text-[#F6F2E5]">
+                <h2 className="mt-2 font-[family-name:var(--font-display)] text-3xl font-bold uppercase leading-[1.0] tracking-[-0.02em] text-[#111315] group-hover:text-[#F8F7F4]">
                   {domain.title[locale]}
                 </h2>
 
-                <p className="mt-3 text-sm leading-relaxed text-[#141210]/75 group-hover:text-[#F6F2E5]/80">
+                <p className="mt-3 text-sm leading-relaxed text-[#111315]/75 group-hover:text-[#F8F7F4]/80">
                   {domain.description[locale]}
                 </p>
 
@@ -180,7 +180,7 @@ export function RoadmapsDirectoryView({
                   {domain.highlights.map((chip) => (
                     <span
                       key={chip}
-                      className="border border-[#141210]/15 bg-[#F6F2E5] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-[#141210] group-hover:border-white/20 group-hover:bg-white/10 group-hover:text-[#F6F2E5]"
+                      className="border border-[#111315]/15 bg-[#F8F7F4] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-[#111315] group-hover:border-white/20 group-hover:bg-white/10 group-hover:text-[#F8F7F4]"
                     >
                       {chip}
                     </span>
@@ -188,12 +188,12 @@ export function RoadmapsDirectoryView({
                 </div>
               </div>
 
-              <div className="mt-8 flex items-center justify-between border-t border-[#141210]/15 pt-4 group-hover:border-white/15">
-                <span className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-[#141210]/70 group-hover:text-[#F6F2E5]/75">
-                  <PlayCircle className="h-3.5 w-3.5 text-[#957D83]" aria-hidden="true" />
+              <div className="mt-8 flex items-center justify-between border-t border-[#111315]/15 pt-4 group-hover:border-white/15">
+                <span className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-[#111315]/70 group-hover:text-[#F8F7F4]/75">
+                  <PlayCircle className="h-3.5 w-3.5 text-[#0F766E]" aria-hidden="true" />
                   {domain.roadmapCount} paths · {domain.videoCount} videos
                 </span>
-                <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#141210] group-hover:text-[#957D83]">
+                <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#111315] group-hover:text-[#0F766E]">
                   <span>
                     {locale === "fr"
                       ? "Ouvrir"

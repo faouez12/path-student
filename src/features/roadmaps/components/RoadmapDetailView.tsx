@@ -141,11 +141,11 @@ export function RoadmapDetailView({
   return (
     <div className="space-y-8">
       {/* Top Mauve Skørd Hero Header */}
-      <header className="bg-[#957D83] p-6 text-[#F6F2E5] sm:p-10">
+      <header className="bg-[#0F766E] p-6 text-[#F8F7F4] sm:p-10">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Link
             href="/roadmaps"
-            className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#F6F2E5]/85 hover:text-[#F6F2E5]"
+            className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#F8F7F4]/85 hover:text-[#F8F7F4]"
           >
             <ArrowLeft className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
             <span>{copy.viewerBack}</span>
@@ -156,17 +156,17 @@ export function RoadmapDetailView({
               type="button"
               onClick={() => setSaved((s) => !s)}
               aria-label="Bookmark"
-              className="flex h-9 w-9 cursor-pointer items-center justify-center border border-[#F6F2E5]/30 text-[#F6F2E5] hover:bg-black/20"
+              className="flex h-9 w-9 cursor-pointer items-center justify-center border border-[#F8F7F4]/30 text-[#F8F7F4] hover:bg-black/20"
             >
               <Bookmark
-                className={cn("h-4 w-4", saved && "fill-[#F6F2E5]")}
+                className={cn("h-4 w-4", saved && "fill-[#F8F7F4]")}
               />
             </button>
             <button
               type="button"
               onClick={handleShare}
               aria-label="Share"
-              className="flex h-9 w-9 cursor-pointer items-center justify-center border border-[#F6F2E5]/30 text-[#F6F2E5] hover:bg-black/20"
+              className="flex h-9 w-9 cursor-pointer items-center justify-center border border-[#F8F7F4]/30 text-[#F8F7F4] hover:bg-black/20"
             >
               {copiedLink ? (
                 <Check className="h-4 w-4" />
@@ -174,7 +174,7 @@ export function RoadmapDetailView({
                 <Share2 className="h-4 w-4" />
               )}
             </button>
-            <span className="border border-[#F6F2E5]/35 bg-[#141210] px-3 py-1.5 font-mono text-xs font-bold">
+            <span className="border border-[#F8F7F4]/35 bg-[#111315] px-3 py-1.5 font-mono text-xs font-bold">
               {progressPct}% {progressPct >= 70 ? `· ${copy.unlockedBadge}` : ""}
             </span>
           </div>
@@ -183,7 +183,7 @@ export function RoadmapDetailView({
         <h1 className="mt-5 font-[family-name:var(--font-display)] text-4xl font-bold uppercase leading-[0.95] tracking-[-0.025em] sm:text-6xl">
           {title}
         </h1>
-        <p className="mt-2 max-w-3xl text-sm text-[#F6F2E5]/85 sm:text-base">
+        <p className="mt-2 max-w-3xl text-sm text-[#F8F7F4]/85 sm:text-base">
           {subtitle}
         </p>
 
@@ -195,8 +195,8 @@ export function RoadmapDetailView({
               className={cn(
                 "flex items-center gap-2 border px-3 py-2 text-xs font-semibold",
                 m.active
-                  ? "border-[#F6F2E5]/60 bg-[#141210]/30 text-[#F6F2E5]"
-                  : "border-[#F6F2E5]/20 bg-transparent text-[#F6F2E5]/60"
+                  ? "border-[#F8F7F4]/60 bg-[#111315]/30 text-[#F8F7F4]"
+                  : "border-[#F8F7F4]/20 bg-transparent text-[#F8F7F4]/60"
               )}
             >
               <span className="font-mono">0{idx + 1}</span>
@@ -211,27 +211,27 @@ export function RoadmapDetailView({
         <section
           ref={videoTheaterRef}
           className={cn(
-            "scroll-mt-8 grid gap-6 border bg-[#FCF9F0] p-5 transition-all duration-300 sm:p-7 lg:grid-cols-12",
+            "scroll-mt-8 grid gap-6 border bg-[#FFFFFF] p-5 transition-all duration-300 sm:p-7 lg:grid-cols-12",
             pulseVideo
-              ? "border-[#957D83] ring-2 ring-[#957D83]/45"
-              : "border-[#141210]/15"
+              ? "border-[#0F766E] ring-2 ring-[#0F766E]/45"
+              : "border-[#111315]/15"
           )}
         >
           <div className="lg:col-span-7">
             <div className="mb-2 flex items-center justify-between gap-2">
-              <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#957D83]">
+              <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#0F766E]">
                 {copy.drawerVideoHeading} · {activeNode.durationLabel}
               </p>
               <button
                 type="button"
                 onClick={() => setActiveNode(null)}
-                className="inline-flex cursor-pointer items-center gap-1 border border-[#141210]/20 bg-white px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-[#141210] hover:bg-[#141210] hover:text-[#F6F2E5]"
+                className="inline-flex cursor-pointer items-center gap-1 border border-[#111315]/20 bg-white px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-[#111315] hover:bg-[#111315] hover:text-[#F8F7F4]"
               >
                 <X className="h-3 w-3" aria-hidden="true" />
                 <span>Close Video</span>
               </button>
             </div>
-            <div className="aspect-video w-full overflow-hidden border border-[#141210] bg-[#141210]">
+            <div className="aspect-video w-full overflow-hidden border border-[#111315] bg-[#111315]">
               <iframe
                 key={activeNode.youtubeId}
                 src={buildStreamingEmbedUrl(activeNode.youtubeId)}
@@ -245,20 +245,20 @@ export function RoadmapDetailView({
 
           <div className="flex flex-col justify-between gap-4 lg:col-span-5">
             <div>
-              <span className="inline-flex items-center gap-1.5 border border-[#141210]/20 bg-[#F6F2E5] px-2.5 py-1 font-mono text-[11px] font-bold uppercase text-[#141210]">
-                <Play className="h-3 w-3 fill-current text-[#957D83]" aria-hidden="true" />
+              <span className="inline-flex items-center gap-1.5 border border-[#111315]/20 bg-[#F8F7F4] px-2.5 py-1 font-mono text-[11px] font-bold uppercase text-[#111315]">
+                <Play className="h-3 w-3 fill-current text-[#0F766E]" aria-hidden="true" />
                 {activeNode.durationLabel}
               </span>
-              <h2 className="mt-3 font-[family-name:var(--font-display)] text-3xl font-bold uppercase leading-[1.0] tracking-[-0.02em] text-[#141210]">
+              <h2 className="mt-3 font-[family-name:var(--font-display)] text-3xl font-bold uppercase leading-[1.0] tracking-[-0.02em] text-[#111315]">
                 {activeNode.title}
               </h2>
 
-              <div className="mt-4 border-t border-[#141210]/15 pt-4">
-                <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#957D83]">
+              <div className="mt-4 border-t border-[#111315]/15 pt-4">
+                <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#0F766E]">
                   <ShieldCheck className="h-4 w-4" aria-hidden="true" />
                   <span>{copy.drawerWhyHeading}</span>
                 </p>
-                <p className="mt-2 text-sm leading-relaxed text-[#141210]/75">
+                <p className="mt-2 text-sm leading-relaxed text-[#111315]/75">
                   {activeNode.summary}
                 </p>
               </div>
@@ -271,8 +271,8 @@ export function RoadmapDetailView({
                 className={cn(
                   "flex min-h-11 cursor-pointer items-center justify-center gap-2 border text-xs font-bold uppercase tracking-wider transition-colors",
                   completedIds.includes(activeNode.id)
-                    ? "border-[#957D83] bg-[#957D83] text-[#F6F2E5]"
-                    : "border-[#141210] bg-white text-[#141210] hover:bg-[#141210] hover:text-[#F6F2E5]"
+                    ? "border-[#0F766E] bg-[#0F766E] text-[#F8F7F4]"
+                    : "border-[#111315] bg-white text-[#111315] hover:bg-[#111315] hover:text-[#F8F7F4]"
                 )}
               >
                 <Check className="h-4 w-4" aria-hidden="true" />
@@ -285,7 +285,7 @@ export function RoadmapDetailView({
 
               <Link
                 href="/internships"
-                className="flex min-h-11 items-center justify-center gap-2 bg-[#141210] px-4 text-xs font-bold uppercase tracking-wider text-[#F6F2E5] transition-colors hover:bg-[#957D83]"
+                className="flex min-h-11 items-center justify-center gap-2 bg-[#111315] px-4 text-xs font-bold uppercase tracking-wider text-[#F8F7F4] transition-colors hover:bg-[#0F766E]"
               >
                 <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Find Matches</span>
@@ -297,23 +297,23 @@ export function RoadmapDetailView({
 
       {/* INTERACTIVE SYMMETRIC ROADMAP SPINE (Click any node to stream its freeCodeCamp video!) */}
       <section className="space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#141210]/15 pb-3">
-          <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#957D83]">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#111315]/15 pb-3">
+          <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#0F766E]">
             {copy.clickNodeHint}
           </p>
-          <ul className="flex flex-wrap gap-4 text-[11px] font-semibold text-[#141210]/75">
+          <ul className="flex flex-wrap gap-4 text-[11px] font-semibold text-[#111315]/75">
             <li className="flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-full bg-[#141210]" />
+              <span className="h-2.5 w-2.5 rounded-full bg-[#111315]" />
               <span>{copy.legendFreeVideo}</span>
             </li>
             <li className="flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-full bg-[#957D83]" />
+              <span className="h-2.5 w-2.5 rounded-full bg-[#0F766E]" />
               <span>{copy.legendAiCheck}</span>
             </li>
           </ul>
         </div>
 
-        <div className="relative space-y-10 before:hidden lg:before:absolute lg:before:top-0 lg:before:bottom-0 lg:before:left-1/2 lg:before:block lg:before:w-px lg:before:-translate-x-1/2 lg:before:bg-[#141210]/20">
+        <div className="relative space-y-10 before:hidden lg:before:absolute lg:before:top-0 lg:before:bottom-0 lg:before:left-1/2 lg:before:block lg:before:w-px lg:before:-translate-x-1/2 lg:before:bg-[#111315]/20">
           {entry.stages.map((stage, stageIdx) => {
             const coreDone = completedIds.includes(stage.id);
             const coreActive = activeNode?.id === stage.id;
@@ -327,7 +327,7 @@ export function RoadmapDetailView({
               <div key={stage.id} className="relative z-10 space-y-4">
                 {stage.bannerLabel && (
                   <div className="flex justify-center">
-                    <span className="bg-[#957D83] px-4 py-1 text-[11px] font-bold uppercase tracking-wider text-[#F6F2E5]">
+                    <span className="bg-[#0F766E] px-4 py-1 text-[11px] font-bold uppercase tracking-wider text-[#F8F7F4]">
                       {stage.bannerLabel[locale] ?? stage.bannerLabel.en}
                     </span>
                   </div>
@@ -342,11 +342,11 @@ export function RoadmapDetailView({
                         className={cn(
                           "space-y-2",
                           group.groupLabel &&
-                            "border border-[#141210]/15 bg-[#FCF9F0] p-3"
+                            "border border-[#111315]/15 bg-[#FFFFFF] p-3"
                         )}
                       >
                         {group.groupLabel && (
-                          <p className="text-[11px] font-bold uppercase tracking-wider text-[#957D83]">
+                          <p className="text-[11px] font-bold uppercase tracking-wider text-[#0F766E]">
                             {group.groupLabel[locale] ?? group.groupLabel.en}
                           </p>
                         )}
@@ -373,10 +373,10 @@ export function RoadmapDetailView({
                               className={cn(
                                 "flex w-full cursor-pointer items-center justify-between gap-2 border px-3.5 py-2.5 text-start text-xs font-semibold transition-colors",
                                 isSelected
-                                  ? "border-[#141210] bg-[#957D83] text-[#F6F2E5]"
+                                  ? "border-[#111315] bg-[#0F766E] text-[#F8F7F4]"
                                   : done
-                                    ? "border-[#957D83] bg-[#957D83]/15 text-[#141210]"
-                                    : "border-[#141210]/20 bg-[#FCF9F0] text-[#141210] hover:border-[#141210]"
+                                    ? "border-[#0F766E] bg-[#0F766E]/15 text-[#111315]"
+                                    : "border-[#111315]/20 bg-[#FFFFFF] text-[#111315] hover:border-[#111315]"
                               )}
                             >
                               <span className="flex items-center gap-2">
@@ -393,7 +393,7 @@ export function RoadmapDetailView({
 
                   {/* CENTER SPINE NODE */}
                   <div className="order-1 flex items-center justify-center lg:order-2 lg:col-span-4">
-                    <div className="hidden h-px flex-1 border-t border-dashed border-[#141210]/30 lg:block" />
+                    <div className="hidden h-px flex-1 border-t border-dashed border-[#111315]/30 lg:block" />
                     <button
                       type="button"
                       onClick={() =>
@@ -409,17 +409,17 @@ export function RoadmapDetailView({
                       className={cn(
                         "flex min-w-[200px] cursor-pointer items-center justify-center gap-2 border px-4 py-3 text-xs font-bold uppercase tracking-wider transition-colors",
                         coreActive
-                          ? "border-[#141210] bg-[#957D83] text-[#F6F2E5]"
+                          ? "border-[#111315] bg-[#0F766E] text-[#F8F7F4]"
                           : coreDone
-                            ? "border-[#957D83] bg-[#141210]/85 text-[#F6F2E5]"
-                            : "border-[#141210] bg-[#141210] text-[#F6F2E5] hover:bg-[#957D83]"
+                            ? "border-[#0F766E] bg-[#111315]/85 text-[#F8F7F4]"
+                            : "border-[#111315] bg-[#111315] text-[#F8F7F4] hover:bg-[#0F766E]"
                       )}
                     >
                       <span className="font-mono opacity-65">0{stageIdx + 1}</span>
                       <span>{coreTitle}</span>
                       {coreDone && <Check className="h-3.5 w-3.5 shrink-0" />}
                     </button>
-                    <div className="hidden h-px flex-1 border-t border-dashed border-[#141210]/30 lg:block" />
+                    <div className="hidden h-px flex-1 border-t border-dashed border-[#111315]/30 lg:block" />
                   </div>
 
                   {/* RIGHT BRANCHES */}
@@ -430,11 +430,11 @@ export function RoadmapDetailView({
                         className={cn(
                           "space-y-2",
                           group.groupLabel &&
-                            "border border-[#141210]/15 bg-[#FCF9F0] p-3"
+                            "border border-[#111315]/15 bg-[#FFFFFF] p-3"
                         )}
                       >
                         {group.groupLabel && (
-                          <p className="text-[11px] font-bold uppercase tracking-wider text-[#957D83]">
+                          <p className="text-[11px] font-bold uppercase tracking-wider text-[#0F766E]">
                             {group.groupLabel[locale] ?? group.groupLabel.en}
                           </p>
                         )}
@@ -461,10 +461,10 @@ export function RoadmapDetailView({
                               className={cn(
                                 "flex w-full cursor-pointer items-center justify-between gap-2 border px-3.5 py-2.5 text-start text-xs font-semibold transition-colors",
                                 isSelected
-                                  ? "border-[#141210] bg-[#957D83] text-[#F6F2E5]"
+                                  ? "border-[#111315] bg-[#0F766E] text-[#F8F7F4]"
                                   : done
-                                    ? "border-[#957D83] bg-[#957D83]/15 text-[#141210]"
-                                    : "border-[#141210]/20 bg-[#FCF9F0] text-[#141210] hover:border-[#141210]"
+                                    ? "border-[#0F766E] bg-[#0F766E]/15 text-[#111315]"
+                                    : "border-[#111315]/20 bg-[#FFFFFF] text-[#111315] hover:border-[#111315]"
                               )}
                             >
                               <span className="flex items-center gap-2">
@@ -487,8 +487,8 @@ export function RoadmapDetailView({
 
       {/* Related Backup Roadmaps */}
       {relatedEntries.length > 0 && (
-        <section className="border-t border-[#141210]/15 pt-6">
-          <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#957D83]">
+        <section className="border-t border-[#111315]/15 pt-6">
+          <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#0F766E]">
             {copy.relatedBackups}
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
@@ -496,7 +496,7 @@ export function RoadmapDetailView({
               <Link
                 key={rel.slug}
                 href={`/roadmaps/${rel.slug}`}
-                className="border border-[#141210]/20 bg-[#FCF9F0] px-4 py-2 text-xs font-bold uppercase tracking-wider text-[#141210] hover:border-[#141210] hover:bg-[#141210] hover:text-[#F6F2E5]"
+                className="border border-[#111315]/20 bg-[#FFFFFF] px-4 py-2 text-xs font-bold uppercase tracking-wider text-[#111315] hover:border-[#111315] hover:bg-[#111315] hover:text-[#F8F7F4]"
               >
                 {rel.title[locale] ?? rel.title.en}
               </Link>

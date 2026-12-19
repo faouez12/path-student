@@ -281,12 +281,12 @@ export function SkordHomeView({
   ];
 
   return (
-    <div className="min-h-screen bg-[#F6F2E5] text-[#141210]">
+    <div className="min-h-screen bg-[#F8F7F4] text-[#111315]">
       {/* Untouched Public Skørd Top Navbar */}
       <SkordNavbar copy={navbarCopy} />
 
       {/* 01 · 2-SLIDE EDITORIAL HERO */}
-      <section className="relative min-h-[82vh] overflow-hidden bg-[#141210] text-[#F6F2E5]">
+      <section className="relative min-h-[100svh] overflow-hidden bg-[#111315] text-[#F8F7F4]">
         <Image
           key={slide.image}
           src={slide.image}
@@ -295,12 +295,12 @@ export function SkordHomeView({
           priority
           className="object-cover opacity-45 transition-opacity duration-500"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#141210] via-[#141210]/55 to-[#141210]/70" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#111315] via-[#111315]/55 to-[#111315]/70" />
 
-        <div className="relative z-10 mx-auto flex min-h-[82vh] max-w-[1440px] flex-col justify-end px-5 pb-16 pt-28 sm:px-10 lg:px-14">
+        <div className="relative z-10 mx-auto flex min-h-[100svh] max-w-[1440px] flex-col justify-end px-5 pb-16 pt-28 sm:px-10 lg:px-14">
           <div className="max-w-4xl space-y-6">
-            <span className="inline-flex items-center gap-2 border border-[#F6F2E5]/25 bg-[#141210]/60 px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-[#F6F2E5] backdrop-blur-md">
-              <span className="h-2 w-2 rounded-full bg-[#957D83]" />
+            <span className="inline-flex items-center gap-2 border border-[#F8F7F4]/25 bg-[#111315]/60 px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-[#F8F7F4] backdrop-blur-md">
+              <span className="h-2 w-2 rounded-full bg-[#0F766E]" />
               {slide.eyebrow}
             </span>
 
@@ -308,21 +308,21 @@ export function SkordHomeView({
               {slide.title}
             </h1>
 
-            <p className="max-w-2xl text-base leading-relaxed text-[#F6F2E5]/85 sm:text-lg">
+            <p className="max-w-2xl text-base leading-relaxed text-[#F8F7F4]/85 sm:text-lg">
               {slide.subtitle}
             </p>
 
             <div className="flex flex-wrap items-center gap-3 pt-2">
               <Link
                 href={slide.primaryHref}
-                className="inline-flex min-h-12 items-center gap-2 bg-[#957D83] px-6 text-xs font-bold uppercase tracking-[0.1em] text-[#F6F2E5] transition-colors hover:bg-[#F6F2E5] hover:text-[#141210]"
+                className="inline-flex min-h-12 items-center gap-2 bg-[#0F766E] px-6 text-xs font-bold uppercase tracking-[0.1em] text-[#F8F7F4] transition-colors hover:bg-[#F8F7F4] hover:text-[#111315]"
               >
                 <span>{slide.primaryCta}</span>
                 <ArrowRight className="h-4 w-4 rtl:rotate-180" />
               </Link>
               <Link
                 href={slide.secondaryHref}
-                className="inline-flex min-h-12 items-center gap-2 border border-[#F6F2E5]/40 bg-transparent px-6 text-xs font-bold uppercase tracking-[0.1em] text-[#F6F2E5] transition-colors hover:bg-[#F6F2E5] hover:text-[#141210]"
+                className="inline-flex min-h-12 items-center gap-2 border border-[#F8F7F4]/40 bg-transparent px-6 text-xs font-bold uppercase tracking-[0.1em] text-[#F8F7F4] transition-colors hover:bg-[#F8F7F4] hover:text-[#111315]"
               >
                 <span>{slide.secondaryCta}</span>
               </Link>
@@ -341,12 +341,12 @@ export function SkordHomeView({
                   className={cn(
                     "cursor-pointer transition-all",
                     activeSlide === idx
-                      ? "h-2 w-12 bg-[#957D83]"
+                      ? "h-2 w-12 bg-[#0F766E]"
                       : "h-2 w-6 bg-white/30 hover:bg-white/60"
                   )}
                 />
               ))}
-              <span className="ms-2 font-mono text-xs text-[#F6F2E5]/70">
+              <span className="ms-2 font-mono text-xs text-[#F8F7F4]/70">
                 0{activeSlide + 1} / 02 —{" "}
                 {activeSlide === 0 ? "Students" : "Companies"}
               </span>
@@ -357,7 +357,7 @@ export function SkordHomeView({
                 type="button"
                 aria-label="Previous slide"
                 onClick={() => setActiveSlide((s) => (s === 0 ? 1 : 0))}
-                className="flex h-10 w-10 cursor-pointer items-center justify-center border border-white/25 text-[#F6F2E5] transition-colors hover:bg-white hover:text-[#141210]"
+                className="flex h-10 w-10 cursor-pointer items-center justify-center border border-white/25 text-[#F8F7F4] transition-colors hover:bg-white hover:text-[#111315]"
               >
                 <ArrowLeft className="h-4 w-4 rtl:rotate-180" />
               </button>
@@ -365,7 +365,7 @@ export function SkordHomeView({
                 type="button"
                 aria-label="Next slide"
                 onClick={() => setActiveSlide((s) => (s === 0 ? 1 : 0))}
-                className="flex h-10 w-10 cursor-pointer items-center justify-center border border-white/25 text-[#F6F2E5] transition-colors hover:bg-white hover:text-[#141210]"
+                className="flex h-10 w-10 cursor-pointer items-center justify-center border border-white/25 text-[#F8F7F4] transition-colors hover:bg-white hover:text-[#111315]"
               >
                 <ArrowRight className="h-4 w-4 rtl:rotate-180" />
               </button>
@@ -375,10 +375,10 @@ export function SkordHomeView({
       </section>
 
       {/* 02 · LIVE REAL JOBS (Photographic Cards Pulled From Postgres!) */}
-      <section className="mx-auto max-w-[1440px] px-5 py-20 sm:px-10 lg:px-14">
-        <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#141210]/15 pb-6">
+      <section className="mx-auto flex min-h-[100svh] max-w-[1440px] flex-col justify-center px-5 py-20 sm:px-10 lg:px-14">
+        <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#111315]/15 pb-6">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#957D83]">
+            <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#0F766E]">
               01 ·{" "}
               {locale === "fr"
                 ? "OFFRES EN DIRECT · TUNISIE & REMOTE"
@@ -397,7 +397,7 @@ export function SkordHomeView({
 
           <Link
             href="/internships"
-            className="inline-flex min-h-11 items-center gap-2 border border-[#141210] bg-[#141210] px-5 text-xs font-bold uppercase tracking-wider text-[#F6F2E5] transition-colors hover:bg-[#957D83] hover:border-[#957D83]"
+            className="inline-flex min-h-11 items-center gap-2 border border-[#111315] bg-[#111315] px-5 text-xs font-bold uppercase tracking-wider text-[#F8F7F4] transition-colors hover:bg-[#0F766E] hover:border-[#0F766E]"
           >
             <span>
               {locale === "fr"
@@ -421,39 +421,39 @@ export function SkordHomeView({
               return (
                 <article
                   key={job.id}
-                  className="group flex flex-col overflow-hidden border border-[#141210]/15 bg-[#FCF9F0] transition-all duration-300 hover:-translate-y-1 hover:border-[#141210] hover:shadow-[0_20px_40px_-24px_rgba(20,18,16,0.35)]"
+                  className="group flex flex-col overflow-hidden border border-[#111315]/15 bg-[#FFFFFF] transition-all duration-300 hover:-translate-y-1 hover:border-[#111315] hover:shadow-[0_20px_40px_-24px_rgba(20,18,16,0.35)]"
                 >
                   {/* Editorial Photo Header */}
-                  <div className="relative h-44 w-full overflow-hidden bg-[#141210]">
+                  <div className="relative h-44 w-full overflow-hidden bg-[#111315]">
                     <Image
                       src={coverImg}
                       alt={job.title}
                       fill
                       className="object-cover transition-transform duration-500 group-hover:scale-105"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#141210]/90 via-[#141210]/30 to-transparent" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#111315]/90 via-[#111315]/30 to-transparent" />
 
                     <div className="absolute inset-x-4 top-4 flex items-center justify-between gap-2">
-                      <span className="bg-[#957D83] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-[#F6F2E5]">
+                      <span className="bg-[#0F766E] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-[#F8F7F4]">
                         {formatCategoryLabel(job.category)}
                       </span>
-                      <span className="inline-flex items-center gap-1 border border-white/25 bg-[#141210]/70 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#F6F2E5] backdrop-blur-sm">
+                      <span className="inline-flex items-center gap-1 border border-white/25 bg-[#111315]/70 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#F8F7F4] backdrop-blur-sm">
                         {job.workMode === "remote" ? (
-                          <Globe className="h-3 w-3 text-[#957D83]" />
+                          <Globe className="h-3 w-3 text-[#0F766E]" />
                         ) : (
-                          <MapPin className="h-3 w-3 text-[#957D83]" />
+                          <MapPin className="h-3 w-3 text-[#0F766E]" />
                         )}
                         {job.isTunisia ? "Tunisia" : job.workMode}
                       </span>
                     </div>
 
                     <div className="absolute inset-x-4 bottom-3 flex items-center gap-2.5">
-                      <span className="flex h-8 w-8 shrink-0 items-center justify-center bg-[#F6F2E5] font-mono text-[11px] font-bold text-[#141210]">
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center bg-[#F8F7F4] font-mono text-[11px] font-bold text-[#111315]">
                         {initials}
                       </span>
-                      <div className="min-w-0 text-[#F6F2E5]">
+                      <div className="min-w-0 text-[#F8F7F4]">
                         <p className="truncate text-xs font-bold">{job.companyName}</p>
-                        <p className="truncate text-[10px] text-[#F6F2E5]/75">
+                        <p className="truncate text-[10px] text-[#F8F7F4]/75">
                           {job.city}
                         </p>
                       </div>
@@ -463,17 +463,17 @@ export function SkordHomeView({
                   {/* Card Body */}
                   <div className="flex flex-1 flex-col justify-between p-5">
                     <div>
-                      <h3 className="line-clamp-2 font-[family-name:var(--font-display)] text-2xl font-bold uppercase leading-[1.05] tracking-[-0.015em] text-[#141210]">
+                      <h3 className="line-clamp-2 font-[family-name:var(--font-display)] text-2xl font-bold uppercase leading-[1.05] tracking-[-0.015em] text-[#111315]">
                         {job.title}
                       </h3>
-                      <p className="mt-2 inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-[#141210]/55">
-                        <Building2 className="h-3 w-3 text-[#957D83]" />
+                      <p className="mt-2 inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-[#111315]/55">
+                        <Building2 className="h-3 w-3 text-[#0F766E]" />
                         via {job.sourceName}
                       </p>
                     </div>
 
-                    <div className="mt-5 flex items-center justify-between border-t border-[#141210]/10 pt-4">
-                      <span className="text-[11px] font-bold uppercase tracking-wider text-[#957D83]">
+                    <div className="mt-5 flex items-center justify-between border-t border-[#111315]/10 pt-4">
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-[#0F766E]">
                         Verified Source
                       </span>
                       {isExternal ? (
@@ -481,7 +481,7 @@ export function SkordHomeView({
                           href={applyHref}
                           target="_blank"
                           rel="noreferrer"
-                          className="inline-flex items-center gap-1 text-xs font-bold uppercase tracking-wider text-[#141210] transition-colors hover:text-[#957D83]"
+                          className="inline-flex items-center gap-1 text-xs font-bold uppercase tracking-wider text-[#111315] transition-colors hover:text-[#0F766E]"
                         >
                           <span>Apply Direct</span>
                           <ArrowUpRight className="h-3.5 w-3.5" />
@@ -489,7 +489,7 @@ export function SkordHomeView({
                       ) : (
                         <Link
                           href="/internships"
-                          className="inline-flex items-center gap-1 text-xs font-bold uppercase tracking-wider text-[#141210] transition-colors hover:text-[#957D83]"
+                          className="inline-flex items-center gap-1 text-xs font-bold uppercase tracking-wider text-[#111315] transition-colors hover:text-[#0F766E]"
                         >
                           <span>View Offer</span>
                           <ArrowRight className="h-3.5 w-3.5" />
@@ -502,7 +502,7 @@ export function SkordHomeView({
             })}
           </div>
         ) : (
-          <div className="mt-8 border border-[#141210]/15 bg-[#FCF9F0] p-8 text-center text-sm text-[#141210]/70">
+          <div className="mt-8 border border-[#111315]/15 bg-[#FFFFFF] p-8 text-center text-sm text-[#111315]/70">
             Live opportunities are syncing — visit{" "}
             <Link href="/internships" className="font-bold underline">
               /internships
@@ -513,11 +513,11 @@ export function SkordHomeView({
       </section>
 
       {/* 03 · THE 3 CAREER DOMAINS (Museum-Grade Editorial Photo Cards!) */}
-      <section className="border-y border-[#141210]/15 bg-[#141210] py-20 text-[#F6F2E5]">
-        <div className="mx-auto max-w-[1440px] px-5 sm:px-10 lg:px-14">
+      <section className="flex min-h-[100svh] flex-col justify-center border-y border-[#111315]/15 bg-[#111315] py-20 text-[#F8F7F4]">
+        <div className="mx-auto w-full max-w-[1440px] px-5 sm:px-10 lg:px-14">
           <div className="flex flex-wrap items-end justify-between gap-4 pb-10">
             <div>
-              <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#957D83]">
+              <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#0F766E]">
                 02 ·{" "}
                 {locale === "fr"
                   ? "3 DOMAINES · ROADMAPS GRATUITES"
@@ -536,7 +536,7 @@ export function SkordHomeView({
 
             <Link
               href="/roadmaps"
-              className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#F6F2E5]/80 hover:text-[#957D83]"
+              className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#F8F7F4]/80 hover:text-[#0F766E]"
             >
               <span>All Roadmaps</span>
               <ArrowRight className="h-4 w-4 rtl:rotate-180" />
@@ -550,7 +550,7 @@ export function SkordHomeView({
                 <Link
                   key={d.slug}
                   href={d.href}
-                  className="group relative flex min-h-[460px] flex-col justify-between overflow-hidden border border-white/15 bg-[#1E1A18] p-7 transition-all duration-300 hover:-translate-y-1.5 hover:border-[#957D83]"
+                  className="group relative flex min-h-[460px] flex-col justify-between overflow-hidden border border-white/15 bg-[#1E1A18] p-7 transition-all duration-300 hover:-translate-y-1.5 hover:border-[#0F766E]"
                 >
                   <Image
                     src={d.image}
@@ -558,25 +558,25 @@ export function SkordHomeView({
                     fill
                     className="object-cover opacity-35 transition-all duration-700 group-hover:scale-110 group-hover:opacity-50"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#141210] via-[#141210]/70 to-[#141210]/40" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#111315] via-[#111315]/70 to-[#111315]/40" />
 
                   <div className="relative z-10 flex items-center justify-between">
-                    <span className="flex h-12 w-12 items-center justify-center border border-white/25 bg-[#141210]/70 text-[#F6F2E5] backdrop-blur-md transition-colors group-hover:border-[#957D83] group-hover:bg-[#957D83]">
+                    <span className="flex h-12 w-12 items-center justify-center border border-white/25 bg-[#111315]/70 text-[#F8F7F4] backdrop-blur-md transition-colors group-hover:border-[#0F766E] group-hover:bg-[#0F766E]">
                       <Icon className="h-6 w-6" aria-hidden="true" />
                     </span>
-                    <span className="font-mono text-2xl font-bold text-white/35 transition-colors group-hover:text-[#957D83]">
+                    <span className="font-mono text-2xl font-bold text-white/35 transition-colors group-hover:text-[#0F766E]">
                       {d.num}
                     </span>
                   </div>
 
                   <div className="relative z-10 mt-auto space-y-4">
-                    <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#957D83]">
+                    <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#0F766E]">
                       {d.source}
                     </p>
                     <h3 className="font-[family-name:var(--font-display)] text-4xl font-bold uppercase leading-[0.95] tracking-[-0.02em]">
                       {d.title}
                     </h3>
-                    <p className="text-sm leading-relaxed text-[#F6F2E5]/80">
+                    <p className="text-sm leading-relaxed text-[#F8F7F4]/80">
                       {d.desc}
                     </p>
 
@@ -584,7 +584,7 @@ export function SkordHomeView({
                       {d.chips.map((chip) => (
                         <span
                           key={chip}
-                          className="border border-white/20 bg-white/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-[#F6F2E5] backdrop-blur-sm"
+                          className="border border-white/20 bg-white/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-[#F8F7F4] backdrop-blur-sm"
                         >
                           {chip}
                         </span>
@@ -592,11 +592,11 @@ export function SkordHomeView({
                     </div>
 
                     <div className="flex items-center justify-between border-t border-white/15 pt-4">
-                      <span className="inline-flex items-center gap-1.5 font-mono text-xs text-[#F6F2E5]/75">
-                        <PlayCircle className="h-3.5 w-3.5 text-[#957D83]" />
+                      <span className="inline-flex items-center gap-1.5 font-mono text-xs text-[#F8F7F4]/75">
+                        <PlayCircle className="h-3.5 w-3.5 text-[#0F766E]" />
                         {d.roadmapsCount} paths · {d.videosCount} videos
                       </span>
-                      <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#957D83] transition-transform group-hover:translate-x-1">
+                      <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#0F766E] transition-transform group-hover:translate-x-1">
                         <span>Open Roadmap</span>
                         <ArrowRight className="h-4 w-4 rtl:rotate-180" />
                       </span>
@@ -612,9 +612,9 @@ export function SkordHomeView({
       {/* 04 · HOW IT WORKS (3 Simple Steps + Company Strip) */}
       <section
         id="how-it-works"
-        className="mx-auto max-w-[1440px] px-5 py-20 sm:px-10 lg:px-14"
+        className="mx-auto flex min-h-[100svh] max-w-[1440px] flex-col justify-center px-5 py-20 sm:px-10 lg:px-14"
       >
-        <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#957D83]">
+        <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#0F766E]">
           03 ·{" "}
           {locale === "fr"
             ? "COMMENT ÇA MARCHE"
@@ -636,20 +636,20 @@ export function SkordHomeView({
             return (
               <div
                 key={s.num}
-                className="border border-[#141210]/15 bg-[#FCF9F0] p-7"
+                className="border border-[#111315]/15 bg-[#FFFFFF] p-7"
               >
                 <div className="flex items-center justify-between">
-                  <span className="flex h-10 w-10 items-center justify-center bg-[#141210] text-[#F6F2E5]">
+                  <span className="flex h-10 w-10 items-center justify-center bg-[#111315] text-[#F8F7F4]">
                     <Icon className="h-5 w-5" aria-hidden="true" />
                   </span>
-                  <span className="font-mono text-xl font-bold text-[#957D83]">
+                  <span className="font-mono text-xl font-bold text-[#0F766E]">
                     {s.num}
                   </span>
                 </div>
-                <h3 className="mt-5 font-[family-name:var(--font-display)] text-2xl font-bold uppercase text-[#141210]">
+                <h3 className="mt-5 font-[family-name:var(--font-display)] text-2xl font-bold uppercase text-[#111315]">
                   {s.title}
                 </h3>
-                <p className="mt-2 text-sm leading-relaxed text-[#141210]/70">
+                <p className="mt-2 text-sm leading-relaxed text-[#111315]/70">
                   {s.desc}
                 </p>
               </div>
@@ -658,9 +658,9 @@ export function SkordHomeView({
         </div>
 
         {/* Company Reverse-Matching Callout Bar */}
-        <div className="mt-10 flex flex-wrap items-center justify-between gap-6 bg-[#957D83] p-8 text-[#F6F2E5]">
+        <div className="mt-10 flex flex-wrap items-center justify-between gap-6 bg-[#0F766E] p-8 text-[#F8F7F4]">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#F6F2E5]/85">
+            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#F8F7F4]/85">
               {locale === "fr"
                 ? "Entreprises & Startups en Tunisie"
                 : locale === "ar"
@@ -677,7 +677,7 @@ export function SkordHomeView({
           </div>
           <Link
             href="/signup?role=company"
-            className="inline-flex min-h-12 items-center gap-2 bg-[#141210] px-6 text-xs font-bold uppercase tracking-wider text-[#F6F2E5] transition-colors hover:bg-[#F6F2E5] hover:text-[#141210]"
+            className="inline-flex min-h-12 items-center gap-2 bg-[#111315] px-6 text-xs font-bold uppercase tracking-wider text-[#F8F7F4] transition-colors hover:bg-[#F8F7F4] hover:text-[#111315]"
           >
             <span>Post an Opportunity</span>
             <ArrowRight className="h-4 w-4 rtl:rotate-180" />
@@ -686,18 +686,18 @@ export function SkordHomeView({
       </section>
 
       {/* 05 · EDITORIAL 4-COLUMN FOOTER */}
-      <footer className="border-t border-white/10 bg-[#141210] text-[#F6F2E5]">
+      <footer className="border-t border-white/10 bg-[#111315] text-[#F8F7F4]">
         <div className="mx-auto max-w-[1440px] px-5 py-16 sm:px-10 lg:px-14">
           <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-12">
             {/* Brand Column */}
             <div className="space-y-4 lg:col-span-4">
               <Link
                 href="/"
-                className="font-[family-name:var(--font-display)] text-3xl font-bold lowercase tracking-[-0.03em] text-[#F6F2E5]"
+                className="font-[family-name:var(--font-display)] text-3xl font-bold lowercase tracking-[-0.03em] text-[#F8F7F4]"
               >
-                path<span className="text-[#957D83]">/</span>student
+                path<span className="text-[#0F766E]">/</span>student
               </Link>
-              <p className="max-w-sm text-sm leading-relaxed text-[#F6F2E5]/70">
+              <p className="max-w-sm text-sm leading-relaxed text-[#F8F7F4]/70">
                 {locale === "fr"
                   ? "La plateforme tunisienne qui relie étudiants, jeunes diplômés et entreprises grâce au matching IA transparent et aux roadmaps gratuites."
                   : locale === "ar"
@@ -707,13 +707,13 @@ export function SkordHomeView({
               <div className="flex flex-wrap gap-2 pt-2">
                 <Link
                   href="/signup"
-                  className="inline-flex min-h-9 items-center bg-[#957D83] px-4 text-[11px] font-bold uppercase tracking-wider text-[#F6F2E5] transition-colors hover:bg-[#F6F2E5] hover:text-[#141210]"
+                  className="inline-flex min-h-9 items-center bg-[#0F766E] px-4 text-[11px] font-bold uppercase tracking-wider text-[#F8F7F4] transition-colors hover:bg-[#F8F7F4] hover:text-[#111315]"
                 >
                   Get Started
                 </Link>
                 <Link
                   href="/about"
-                  className="inline-flex min-h-9 items-center border border-white/25 px-4 text-[11px] font-bold uppercase tracking-wider text-[#F6F2E5] transition-colors hover:border-[#957D83] hover:text-[#957D83]"
+                  className="inline-flex min-h-9 items-center border border-white/25 px-4 text-[11px] font-bold uppercase tracking-wider text-[#F8F7F4] transition-colors hover:border-[#0F766E] hover:text-[#0F766E]"
                 >
                   About Us
                 </Link>
@@ -722,27 +722,27 @@ export function SkordHomeView({
 
             {/* Platform Links */}
             <div className="lg:col-span-3">
-              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#957D83]">
+              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#0F766E]">
                 Platform
               </p>
-              <ul className="mt-4 space-y-2.5 text-sm text-[#F6F2E5]/75">
+              <ul className="mt-4 space-y-2.5 text-sm text-[#F8F7F4]/75">
                 <li>
-                  <Link href="/internships" className="hover:text-[#F6F2E5]">
+                  <Link href="/internships" className="hover:text-[#F8F7F4]">
                     Jobs & Internships
                   </Link>
                 </li>
                 <li>
-                  <Link href="/jobs" className="hover:text-[#F6F2E5]">
+                  <Link href="/jobs" className="hover:text-[#F8F7F4]">
                     Dream Job
                   </Link>
                 </li>
                 <li>
-                  <Link href="/roadmaps" className="hover:text-[#F6F2E5]">
+                  <Link href="/roadmaps" className="hover:text-[#F8F7F4]">
                     Roadmaps
                   </Link>
                 </li>
                 <li>
-                  <Link href="/portfolio" className="hover:text-[#F6F2E5]">
+                  <Link href="/portfolio" className="hover:text-[#F8F7F4]">
                     Portfolio & Profile
                   </Link>
                 </li>
@@ -751,27 +751,27 @@ export function SkordHomeView({
 
             {/* Career Domains */}
             <div className="lg:col-span-3">
-              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#957D83]">
+              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#0F766E]">
                 Domains
               </p>
-              <ul className="mt-4 space-y-2.5 text-sm text-[#F6F2E5]/75">
+              <ul className="mt-4 space-y-2.5 text-sm text-[#F8F7F4]/75">
                 <li>
-                  <Link href="/tracks/it" className="hover:text-[#F6F2E5]">
+                  <Link href="/tracks/it" className="hover:text-[#F8F7F4]">
                     IT & Software
                   </Link>
                 </li>
                 <li>
-                  <Link href="/tracks/management" className="hover:text-[#F6F2E5]">
+                  <Link href="/tracks/management" className="hover:text-[#F8F7F4]">
                     Management & Operations
                   </Link>
                 </li>
                 <li>
-                  <Link href="/tracks/economics" className="hover:text-[#F6F2E5]">
+                  <Link href="/tracks/economics" className="hover:text-[#F8F7F4]">
                     Economics & Finance
                   </Link>
                 </li>
                 <li>
-                  <Link href="/tracks/accounting" className="hover:text-[#F6F2E5]">
+                  <Link href="/tracks/accounting" className="hover:text-[#F8F7F4]">
                     Accounting & Audit
                   </Link>
                 </li>
@@ -780,27 +780,27 @@ export function SkordHomeView({
 
             {/* Company & Contact */}
             <div className="lg:col-span-2">
-              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#957D83]">
+              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#0F766E]">
                 Company
               </p>
-              <ul className="mt-4 space-y-2.5 text-sm text-[#F6F2E5]/75">
+              <ul className="mt-4 space-y-2.5 text-sm text-[#F8F7F4]/75">
                 <li>
-                  <Link href="/about" className="hover:text-[#F6F2E5]">
+                  <Link href="/about" className="hover:text-[#F8F7F4]">
                     About Us
                   </Link>
                 </li>
                 <li>
-                  <Link href="/partners" className="hover:text-[#F6F2E5]">
+                  <Link href="/partners" className="hover:text-[#F8F7F4]">
                     Partners
                   </Link>
                 </li>
                 <li>
-                  <Link href="/signup?role=company" className="hover:text-[#F6F2E5]">
+                  <Link href="/signup?role=company" className="hover:text-[#F8F7F4]">
                     For Companies
                   </Link>
                 </li>
                 <li>
-                  <Link href="/login" className="hover:text-[#F6F2E5]">
+                  <Link href="/login" className="hover:text-[#F8F7F4]">
                     Sign In
                   </Link>
                 </li>
@@ -808,7 +808,7 @@ export function SkordHomeView({
             </div>
           </div>
 
-          <div className="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-6 text-xs text-[#F6F2E5]/55">
+          <div className="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-6 text-xs text-[#F8F7F4]/55">
             <p>© {new Date().getFullYear()} PathStudent. All rights reserved.</p>
             <p>Built for students, graduates & employers in Tunisia.</p>
           </div>

@@ -185,21 +185,21 @@ function TiltJobCard({
       onPointerLeave={handlePointerLeave}
       className="h-full"
     >
-      <article className="flex h-full flex-col justify-between border border-[#141210]/15 bg-[#FCF9F0] p-5 transition-colors hover:border-[#141210] hover:bg-white">
+      <article className="flex h-full flex-col justify-between border border-[#111315]/15 bg-[#FFFFFF] p-5 transition-colors hover:border-[#111315] hover:bg-white">
         <div ref={innerRef}>
           <div className="flex items-center justify-between text-xs font-mono">
-            <span className="font-bold text-[#957D83]">
+            <span className="font-bold text-[#0F766E]">
               {job.salaryMinTnd}–{job.salaryMaxTnd} TND
             </span>
-            <span className="inline-flex items-center gap-1 text-[#141210]/75">
+            <span className="inline-flex items-center gap-1 text-[#111315]/75">
               <TrendingUp className="h-3.5 w-3.5" aria-hidden="true" />
               {job.demandScore}%
             </span>
           </div>
-          <h3 className="mt-3 font-[family-name:var(--font-display)] text-2xl font-bold uppercase leading-tight text-[#141210]">
+          <h3 className="mt-3 font-[family-name:var(--font-display)] text-2xl font-bold uppercase leading-tight text-[#111315]">
             {job.title}
           </h3>
-          <p className="mt-2 text-xs leading-relaxed text-[#141210]/75">
+          <p className="mt-2 text-xs leading-relaxed text-[#111315]/75">
             {job.summary}
           </p>
         </div>
@@ -208,7 +208,7 @@ function TiltJobCard({
           type="button"
           disabled={busy}
           onClick={() => onSelect(job.slug)}
-          className="mt-5 inline-flex min-h-10 w-full cursor-pointer items-center justify-center gap-2 bg-[#141210] px-4 text-xs font-bold uppercase tracking-wider text-[#F6F2E5] transition-colors hover:bg-[#957D83] disabled:opacity-60"
+          className="mt-5 inline-flex min-h-10 w-full cursor-pointer items-center justify-center gap-2 bg-[#111315] px-4 text-xs font-bold uppercase tracking-wider text-[#F8F7F4] transition-colors hover:bg-[#0F766E] disabled:opacity-60"
         >
           <Briefcase className="h-3.5 w-3.5" aria-hidden="true" />
           <span>{busy ? savingLabel : selectLabel}</span>
@@ -354,24 +354,24 @@ export function OnboardingWizard({
 
   if (!isPending && !session?.user) {
     return (
-      <div className="mx-auto max-w-xl border border-[#141210]/15 bg-[#FCF9F0] p-8 text-center">
-        <div className="mx-auto flex h-12 w-12 items-center justify-center bg-[#141210] text-[#F6F2E5]">
+      <div className="mx-auto max-w-xl border border-[#111315]/15 bg-[#FFFFFF] p-8 text-center">
+        <div className="mx-auto flex h-12 w-12 items-center justify-center bg-[#111315] text-[#F8F7F4]">
           <Lock className="h-5 w-5" aria-hidden="true" />
         </div>
-        <h1 className="mt-4 font-[family-name:var(--font-display)] text-3xl font-bold uppercase text-[#141210]">
+        <h1 className="mt-4 font-[family-name:var(--font-display)] text-3xl font-bold uppercase text-[#111315]">
           {copy.authRequiredTitle}
         </h1>
-        <p className="mt-2 text-sm text-[#141210]/75">{copy.authRequiredDesc}</p>
+        <p className="mt-2 text-sm text-[#111315]/75">{copy.authRequiredDesc}</p>
         <div className="mt-6 flex flex-wrap justify-center gap-3">
           <Link
             href="/signup"
-            className="inline-flex min-h-11 items-center bg-[#141210] px-5 text-xs font-bold uppercase tracking-wider text-[#F6F2E5] hover:bg-[#957D83]"
+            className="inline-flex min-h-11 items-center bg-[#111315] px-5 text-xs font-bold uppercase tracking-wider text-[#F8F7F4] hover:bg-[#0F766E]"
           >
             {copy.signUpBtn}
           </Link>
           <Link
             href="/login"
-            className="inline-flex min-h-11 items-center border border-[#141210] bg-white px-5 text-xs font-bold uppercase tracking-wider text-[#141210]"
+            className="inline-flex min-h-11 items-center border border-[#111315] bg-white px-5 text-xs font-bold uppercase tracking-wider text-[#111315]"
           >
             {copy.signInBtn}
           </Link>
@@ -526,14 +526,14 @@ export function OnboardingWizard({
   return (
     <div className="mx-auto max-w-6xl space-y-8">
       {/* Header & 5-Step Progress Rail */}
-      <header className="border-b border-[#141210]/15 pb-6">
-        <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#957D83]">
+      <header className="border-b border-[#111315]/15 pb-6">
+        <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#0F766E]">
           {copy.eyebrow}
         </p>
-        <h1 className="mt-2 font-[family-name:var(--font-display)] text-4xl font-bold uppercase leading-[0.96] tracking-[-0.02em] text-[#141210] sm:text-5xl">
+        <h1 className="mt-2 font-[family-name:var(--font-display)] text-4xl font-bold uppercase leading-[0.96] tracking-[-0.02em] text-[#111315] sm:text-5xl">
           {copy.title}
         </h1>
-        <p className="mt-2 max-w-3xl text-sm text-[#141210]/75">{copy.subtitle}</p>
+        <p className="mt-2 max-w-3xl text-sm text-[#111315]/75">{copy.subtitle}</p>
 
         <ol className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-5">
           {copy.stepLabels.map((label, idx) => {
@@ -546,10 +546,10 @@ export function OnboardingWizard({
                 className={cn(
                   "border px-3 py-2 text-xs font-bold uppercase tracking-wider",
                   active
-                    ? "border-[#141210] bg-[#141210] text-[#F6F2E5]"
+                    ? "border-[#111315] bg-[#111315] text-[#F8F7F4]"
                     : done
-                      ? "border-[#957D83] bg-[#957D83] text-[#F6F2E5]"
-                      : "border-[#141210]/15 bg-[#FCF9F0] text-[#141210]/55"
+                      ? "border-[#0F766E] bg-[#0F766E] text-[#F8F7F4]"
+                      : "border-[#111315]/15 bg-[#FFFFFF] text-[#111315]/55"
                 )}
               >
                 {label}
@@ -572,10 +572,10 @@ export function OnboardingWizard({
       {step === 1 && (
         <section className="space-y-6">
           <div>
-            <h2 className="font-[family-name:var(--font-display)] text-3xl font-bold uppercase text-[#141210]">
+            <h2 className="font-[family-name:var(--font-display)] text-3xl font-bold uppercase text-[#111315]">
               {copy.domainTitle}
             </h2>
-            <p className="mt-1 text-sm text-[#141210]/70">{copy.domainSubtitle}</p>
+            <p className="mt-1 text-sm text-[#111315]/70">{copy.domainSubtitle}</p>
           </div>
 
           <DomainMetallicCards
@@ -593,18 +593,18 @@ export function OnboardingWizard({
       {/* SCREEN 2: PAGINATED 6-CARD ROLE GRID + SEARCH + SPLITTEXT + CUSTOM DREAM JOB */}
       {step === 2 && (
         <section className="space-y-6">
-          <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#141210]/15 pb-5">
+          <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#111315]/15 pb-5">
             <div>
-              <span className="font-mono text-xs font-bold uppercase text-[#957D83]">
+              <span className="font-mono text-xs font-bold uppercase text-[#0F766E]">
                 {selectedField?.name}
               </span>
               <h2
                 ref={dreamHeadlineRef}
-                className="mt-1 font-[family-name:var(--font-display)] text-4xl font-bold uppercase tracking-[-0.02em] text-[#141210] sm:text-5xl"
+                className="mt-1 font-[family-name:var(--font-display)] text-4xl font-bold uppercase tracking-[-0.02em] text-[#111315] sm:text-5xl"
               >
                 {copy.dreamJobTagline}
               </h2>
-              <p className="mt-1.5 text-sm text-[#141210]/75">
+              <p className="mt-1.5 text-sm text-[#111315]/75">
                 {copy.jobStepTitle} — {copy.jobStepSubtitle}
               </p>
             </div>
@@ -613,7 +613,7 @@ export function OnboardingWizard({
               <button
                 type="button"
                 onClick={playDreamHeadline}
-                className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 border border-[#957D83]/45 bg-[#FCF9F0] px-3.5 text-xs font-bold uppercase tracking-wider text-[#957D83] hover:bg-[#957D83] hover:text-[#F6F2E5]"
+                className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 border border-[#0F766E]/45 bg-[#FFFFFF] px-3.5 text-xs font-bold uppercase tracking-wider text-[#0F766E] hover:bg-[#0F766E] hover:text-[#F8F7F4]"
               >
                 <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>{copy.dreamJobReplayBtn}</span>
@@ -621,7 +621,7 @@ export function OnboardingWizard({
               <button
                 type="button"
                 onClick={() => setStep(1)}
-                className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 border border-[#141210]/25 bg-white px-4 text-xs font-bold uppercase tracking-wider text-[#141210]"
+                className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 border border-[#111315]/25 bg-white px-4 text-xs font-bold uppercase tracking-wider text-[#111315]"
               >
                 <ArrowLeft className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
                 <span>{copy.backBtn}</span>
@@ -633,7 +633,7 @@ export function OnboardingWizard({
           <div className="flex flex-wrap items-center justify-between gap-3">
             <label className="relative flex-1 min-w-[240px]">
               <Search
-                className="pointer-events-none absolute top-1/2 h-4 w-4 -translate-y-1/2 text-[#141210]/45 start-3.5"
+                className="pointer-events-none absolute top-1/2 h-4 w-4 -translate-y-1/2 text-[#111315]/45 start-3.5"
                 aria-hidden="true"
               />
               <input
@@ -644,11 +644,11 @@ export function OnboardingWizard({
                   setJobPage(1);
                 }}
                 placeholder={copy.searchJobsPlaceholder}
-                className="h-11 w-full border border-[#141210]/25 bg-white pe-4 ps-10 text-sm text-[#141210] placeholder:text-[#141210]/45 focus:border-[#141210] focus:outline-none"
+                className="h-11 w-full border border-[#111315]/25 bg-white pe-4 ps-10 text-sm text-[#111315] placeholder:text-[#111315]/45 focus:border-[#111315] focus:outline-none"
               />
             </label>
 
-            <span className="font-mono text-xs font-bold uppercase text-[#141210]/65">
+            <span className="font-mono text-xs font-bold uppercase text-[#111315]/65">
               {copy.pageLabelTemplate
                 .replace("{page}", String(safePage))
                 .replace("{total}", String(totalPages))}
@@ -657,7 +657,7 @@ export function OnboardingWizard({
 
           {/* 6 Cards Per Page Grid */}
           {pageJobs.length === 0 ? (
-            <div className="border border-dashed border-[#957D83] bg-[#FCF9F0] p-6 text-center text-sm text-[#141210]/75">
+            <div className="border border-dashed border-[#0F766E] bg-[#FFFFFF] p-6 text-center text-sm text-[#111315]/75">
               {copy.noJobsMatch}
             </div>
           ) : (
@@ -686,8 +686,8 @@ export function OnboardingWizard({
                   className={cn(
                     "h-9 min-w-9 cursor-pointer border px-3 font-mono text-xs font-bold transition-colors",
                     pageNum === safePage
-                      ? "border-[#141210] bg-[#141210] text-[#F6F2E5]"
-                      : "border-[#141210]/25 bg-[#FCF9F0] text-[#141210] hover:border-[#141210]"
+                      ? "border-[#111315] bg-[#111315] text-[#F8F7F4]"
+                      : "border-[#111315]/25 bg-[#FFFFFF] text-[#111315] hover:border-[#111315]"
                   )}
                 >
                   {pageNum}
@@ -697,13 +697,13 @@ export function OnboardingWizard({
           )}
 
           {/* Write Your Own Dream Job (Gemini AI) */}
-          <div className="border border-[#141210]/20 bg-[#FCF9F0] p-5">
+          <div className="border border-[#111315]/20 bg-[#FFFFFF] p-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2.5">
-                <span className="flex h-9 w-9 items-center justify-center bg-[#957D83] text-[#F6F2E5]">
+                <span className="flex h-9 w-9 items-center justify-center bg-[#0F766E] text-[#F8F7F4]">
                   <Wand2 className="h-4 w-4" aria-hidden="true" />
                 </span>
-                <p className="font-bold text-sm text-[#141210]">
+                <p className="font-bold text-sm text-[#111315]">
                   {copy.customGoalToggleBtn}
                 </p>
               </div>
@@ -711,7 +711,7 @@ export function OnboardingWizard({
                 <button
                   type="button"
                   onClick={() => setCustomOpen(true)}
-                  className="min-h-9 cursor-pointer border border-[#141210] bg-white px-4 text-xs font-bold uppercase tracking-wider text-[#141210] hover:bg-[#141210] hover:text-[#F6F2E5]"
+                  className="min-h-9 cursor-pointer border border-[#111315] bg-white px-4 text-xs font-bold uppercase tracking-wider text-[#111315] hover:bg-[#111315] hover:text-[#F8F7F4]"
                 >
                   {copy.customGoalGenerateBtn}
                 </button>
@@ -730,12 +730,12 @@ export function OnboardingWizard({
                   value={customTitle}
                   onChange={(e) => setCustomTitle(e.target.value)}
                   placeholder={copy.customGoalPlaceholder}
-                  className="h-11 flex-1 border border-[#141210]/25 bg-white px-3.5 text-sm text-[#141210] focus:border-[#141210] focus:outline-none"
+                  className="h-11 flex-1 border border-[#111315]/25 bg-white px-3.5 text-sm text-[#111315] focus:border-[#111315] focus:outline-none"
                 />
                 <button
                   type="submit"
                   disabled={customBusy || customTitle.trim().length < 3}
-                  className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 bg-[#141210] px-5 text-xs font-bold uppercase tracking-wider text-[#F6F2E5] hover:bg-[#957D83] disabled:opacity-55"
+                  className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 bg-[#111315] px-5 text-xs font-bold uppercase tracking-wider text-[#F8F7F4] hover:bg-[#0F766E] disabled:opacity-55"
                 >
                   <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>
@@ -753,16 +753,16 @@ export function OnboardingWizard({
       {/* SCREEN 3: SYMMETRIC BEGINNER -> INTERMEDIATE ROADMAP TREE (SCROLLTRIGGER) */}
       {step === 3 && selectedJobDetail && (
         <section className="space-y-8">
-          <div className="bg-[#957D83] p-6 text-[#F6F2E5] sm:p-8">
+          <div className="bg-[#0F766E] p-6 text-[#F8F7F4] sm:p-8">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <span className="font-mono text-xs font-bold uppercase tracking-wider text-[#F6F2E5]/85">
+              <span className="font-mono text-xs font-bold uppercase tracking-wider text-[#F8F7F4]/85">
                 {selectedField?.name} · {selectedJobDetail.salaryMinTnd}–
                 {selectedJobDetail.salaryMaxTnd} TND
               </span>
               <button
                 type="button"
                 onClick={() => setStep(2)}
-                className="inline-flex cursor-pointer items-center gap-1 border border-[#F6F2E5]/40 px-3 py-1 text-xs font-bold uppercase text-[#F6F2E5] hover:bg-black/20"
+                className="inline-flex cursor-pointer items-center gap-1 border border-[#F8F7F4]/40 px-3 py-1 text-xs font-bold uppercase text-[#F8F7F4] hover:bg-black/20"
               >
                 <ArrowLeft className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
                 <span>{copy.backBtn}</span>
@@ -771,7 +771,7 @@ export function OnboardingWizard({
             <h2 className="mt-3 font-[family-name:var(--font-display)] text-4xl font-bold uppercase sm:text-5xl">
               {selectedJobDetail.title}
             </h2>
-            <p className="mt-2 max-w-3xl text-sm text-[#F6F2E5]/90">
+            <p className="mt-2 max-w-3xl text-sm text-[#F8F7F4]/90">
               {copy.blueprintTitle} — {selectedJobDetail.summary}
             </p>
           </div>
@@ -783,12 +783,12 @@ export function OnboardingWizard({
             requiredSkills={selectedJobDetail.skills}
           />
 
-          <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#141210]/15 pt-6">
-            <p className="text-xs text-[#141210]/70">
+          <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#111315]/15 pt-6">
+            <p className="text-xs text-[#111315]/70">
               {copy.settingsHint}{" "}
               <Link
                 href="/settings"
-                className="font-bold text-[#141210] underline underline-offset-4"
+                className="font-bold text-[#111315] underline underline-offset-4"
               >
                 {copy.settingsLink}
               </Link>
@@ -798,7 +798,7 @@ export function OnboardingWizard({
               type="button"
               disabled={busy}
               onClick={handleBeginTest}
-              className="inline-flex min-h-12 cursor-pointer items-center gap-2 bg-[#141210] px-7 text-xs font-bold uppercase tracking-[0.1em] text-[#F6F2E5] hover:bg-[#957D83] disabled:opacity-60"
+              className="inline-flex min-h-12 cursor-pointer items-center gap-2 bg-[#111315] px-7 text-xs font-bold uppercase tracking-[0.1em] text-[#F8F7F4] hover:bg-[#0F766E] disabled:opacity-60"
             >
               <Sparkles className="h-4 w-4" aria-hidden="true" />
               <span>{busy ? copy.loadingTest : copy.beginTestBtn}</span>
@@ -810,15 +810,15 @@ export function OnboardingWizard({
 
       {/* SCREEN 4: DYNAMIC GEMINI CALIBRATION QUIZ (EXPLICIT NEXT BUTTON UX) */}
       {step === 4 && currentQ && (
-        <section className="mx-auto max-w-3xl space-y-6 border border-[#141210]/15 bg-[#FCF9F0] p-6 sm:p-8">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#141210]/15 pb-4">
-            <span className="inline-flex items-center gap-1.5 bg-[#957D83] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#F6F2E5]">
+        <section className="mx-auto max-w-3xl space-y-6 border border-[#111315]/15 bg-[#FFFFFF] p-6 sm:p-8">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#111315]/15 pb-4">
+            <span className="inline-flex items-center gap-1.5 bg-[#0F766E] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#F8F7F4]">
               <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
               {poweredBy === "gemini"
                 ? copy.quizGeminiBadge
                 : copy.quizFallbackBadge}
             </span>
-            <span className="font-mono text-xs font-bold text-[#141210]">
+            <span className="font-mono text-xs font-bold text-[#111315]">
               {copy.quizProgressTemplate
                 .replace("{current}", String(qIndex + 1))
                 .replace("{total}", String(questions.length))}
@@ -826,13 +826,13 @@ export function OnboardingWizard({
           </div>
 
           <div>
-            <p className="text-xs font-bold uppercase tracking-wider text-[#957D83]">
+            <p className="text-xs font-bold uppercase tracking-wider text-[#0F766E]">
               {currentQ.skillName}
             </p>
-            <h2 className="mt-1 font-[family-name:var(--font-display)] text-2xl font-bold uppercase text-[#141210] sm:text-3xl">
+            <h2 className="mt-1 font-[family-name:var(--font-display)] text-2xl font-bold uppercase text-[#111315] sm:text-3xl">
               {currentQ.prompt}
             </h2>
-            <p className="mt-2 text-xs text-[#141210]/70">{copy.quizSubtitle}</p>
+            <p className="mt-2 text-xs text-[#111315]/70">{copy.quizSubtitle}</p>
           </div>
 
           <div className="space-y-2.5">
@@ -852,10 +852,10 @@ export function OnboardingWizard({
                   className={cn(
                     "flex min-h-12 w-full cursor-pointer items-center justify-between gap-3 border px-4 py-3 text-start text-sm font-semibold transition-colors",
                     selected
-                      ? "border-[#141210] bg-[#141210] text-[#F6F2E5]"
+                      ? "border-[#111315] bg-[#111315] text-[#F8F7F4]"
                       : isIdk
-                        ? "border-dashed border-[#957D83] bg-white text-[#957D83] hover:bg-[#957D83]/10"
-                        : "border-[#141210]/20 bg-white text-[#141210] hover:border-[#141210]"
+                        ? "border-dashed border-[#0F766E] bg-white text-[#0F766E] hover:bg-[#0F766E]/10"
+                        : "border-[#111315]/20 bg-white text-[#111315] hover:border-[#111315]"
                   )}
                 >
                   <span className="flex items-center gap-2.5">
@@ -863,7 +863,7 @@ export function OnboardingWizard({
                     <span>{opt.label}</span>
                   </span>
                   {selected && (
-                    <CheckCircle2 className="h-4 w-4 shrink-0 text-[#F6F2E5]" aria-hidden="true" />
+                    <CheckCircle2 className="h-4 w-4 shrink-0 text-[#F8F7F4]" aria-hidden="true" />
                   )}
                 </button>
               );
@@ -871,7 +871,7 @@ export function OnboardingWizard({
           </div>
 
           {currentAnswered && (
-            <p className="text-xs font-medium text-[#957D83]">
+            <p className="text-xs font-medium text-[#0F766E]">
               {copy.quizSelectedHint}
             </p>
           )}
@@ -882,7 +882,7 @@ export function OnboardingWizard({
               onClick={() =>
                 qIndex > 0 ? setQIndex((i) => i - 1) : setStep(3)
               }
-              className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 border border-[#141210]/25 bg-white px-4 text-xs font-bold uppercase text-[#141210]"
+              className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 border border-[#111315]/25 bg-white px-4 text-xs font-bold uppercase text-[#111315]"
             >
               <ArrowLeft className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
               <span>{copy.backBtn}</span>
@@ -893,7 +893,7 @@ export function OnboardingWizard({
                 type="button"
                 disabled={!currentAnswered}
                 onClick={() => setQIndex((i) => i + 1)}
-                className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 bg-[#141210] px-5 text-xs font-bold uppercase text-[#F6F2E5] hover:bg-[#957D83] disabled:opacity-45"
+                className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 bg-[#111315] px-5 text-xs font-bold uppercase text-[#F8F7F4] hover:bg-[#0F766E] disabled:opacity-45"
               >
                 <span>{copy.nextStepBtn}</span>
                 <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
@@ -903,7 +903,7 @@ export function OnboardingWizard({
                 type="button"
                 disabled={busy || !allAnswered}
                 onClick={handleSubmitQuiz}
-                className="inline-flex min-h-11 cursor-pointer items-center gap-2 bg-[#141210] px-6 text-xs font-bold uppercase tracking-wider text-[#F6F2E5] hover:bg-[#957D83] disabled:opacity-50"
+                className="inline-flex min-h-11 cursor-pointer items-center gap-2 bg-[#111315] px-6 text-xs font-bold uppercase tracking-wider text-[#F8F7F4] hover:bg-[#0F766E] disabled:opacity-50"
               >
                 <span>{busy ? copy.submitting : copy.quizSubmit}</span>
                 <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
@@ -916,8 +916,8 @@ export function OnboardingWizard({
       {/* SCREEN 5: READINESS RESULT + CLEAN FORMATION TITLES ONLY (NO VIDEOS / NO CARD BUTTONS) */}
       {step === 5 && diagnosticResult && (
         <section className="space-y-8">
-          <div className="bg-[#141210] p-6 text-[#F6F2E5] sm:p-8">
-            <span className="inline-flex items-center gap-1.5 bg-[#957D83] px-3 py-1 font-mono text-xs font-bold uppercase">
+          <div className="bg-[#111315] p-6 text-[#F8F7F4] sm:p-8">
+            <span className="inline-flex items-center gap-1.5 bg-[#0F766E] px-3 py-1 font-mono text-xs font-bold uppercase">
               <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
               {copy.resultsXpTemplate.replace(
                 "{xp}",
@@ -932,7 +932,7 @@ export function OnboardingWizard({
             </h2>
             <div className="mt-4 h-2.5 w-full overflow-hidden bg-white/15">
               <div
-                className="h-full bg-[#957D83] transition-all duration-700"
+                className="h-full bg-[#0F766E] transition-all duration-700"
                 style={{
                   width: `${Math.min(100, diagnosticResult.readiness.readinessPct)}%`,
                 }}
@@ -943,10 +943,10 @@ export function OnboardingWizard({
           {/* Formations — Pure Non-Button Title Cards (Zero Videos, Zero Card Buttons) */}
           <div className="space-y-4">
             <div>
-              <h3 className="font-[family-name:var(--font-display)] text-3xl font-bold uppercase text-[#141210]">
+              <h3 className="font-[family-name:var(--font-display)] text-3xl font-bold uppercase text-[#111315]">
                 {copy.resultsFormationsHeading}
               </h3>
-              <p className="mt-1 text-sm text-[#141210]/70">
+              <p className="mt-1 text-sm text-[#111315]/70">
                 {copy.resultsFormationsSubtitle}
               </p>
             </div>
@@ -957,16 +957,16 @@ export function OnboardingWizard({
                 .map((item, idx) => (
                   <div
                     key={item.id}
-                    className="flex items-start gap-3 border border-[#141210]/20 bg-[#FCF9F0] p-5"
+                    className="flex items-start gap-3 border border-[#111315]/20 bg-[#FFFFFF] p-5"
                   >
-                    <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center bg-[#957D83] font-mono text-xs font-bold text-[#F6F2E5]">
+                    <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center bg-[#0F766E] font-mono text-xs font-bold text-[#F8F7F4]">
                       {String(idx + 1).padStart(2, "0")}
                     </span>
                     <div className="min-w-0">
-                      <h4 className="font-[family-name:var(--font-display)] text-lg font-bold uppercase leading-snug text-[#141210]">
+                      <h4 className="font-[family-name:var(--font-display)] text-lg font-bold uppercase leading-snug text-[#111315]">
                         {item.course!.title}
                       </h4>
-                      <p className="mt-1 text-xs font-medium text-[#141210]/65">
+                      <p className="mt-1 text-xs font-medium text-[#111315]/65">
                         {item.skill.name}
                       </p>
                     </div>
@@ -975,10 +975,10 @@ export function OnboardingWizard({
             </div>
           </div>
 
-          <div className="flex justify-end border-t border-[#141210]/15 pt-6">
+          <div className="flex justify-end border-t border-[#111315]/15 pt-6">
             <Link
               href="/dashboard"
-              className="inline-flex min-h-12 items-center gap-2 bg-[#141210] px-7 text-xs font-bold uppercase tracking-[0.1em] text-[#F6F2E5] transition-colors hover:bg-[#957D83]"
+              className="inline-flex min-h-12 items-center gap-2 bg-[#111315] px-7 text-xs font-bold uppercase tracking-[0.1em] text-[#F8F7F4] transition-colors hover:bg-[#0F766E]"
             >
               <span>{copy.goDashboardBtn}</span>
               <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />

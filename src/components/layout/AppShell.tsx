@@ -85,15 +85,15 @@ export function AppShell({ children }: { children: ReactNode }) {
               ];
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#F6F2E5] text-[#141210] lg:flex-row">
+    <div className="flex min-h-screen flex-col bg-[#F8F7F4] text-[#111315] lg:flex-row">
       {/* Desktop Fixed Left Sidebar */}
-      <aside className="hidden w-64 shrink-0 flex-col justify-between border-e border-white/10 bg-[#141210] text-[#F6F2E5] lg:sticky lg:top-0 lg:flex lg:h-screen">
+      <aside className="hidden w-64 shrink-0 flex-col justify-between border-e border-white/10 bg-[#111315] text-[#F8F7F4] lg:sticky lg:top-0 lg:flex lg:h-screen">
         <div className="flex flex-col p-5">
           <Link
             href="/"
-            className="mb-8 font-[family-name:var(--font-display)] text-2xl font-bold lowercase tracking-[-0.03em] text-[#F6F2E5] hover:opacity-85"
+            className="mb-8 font-[family-name:var(--font-display)] text-2xl font-bold lowercase tracking-[-0.03em] text-[#F8F7F4] hover:opacity-85"
           >
-            path<span className="text-[#957D83]">/</span>student
+            path<span className="text-[#0F766E]">/</span>student
           </Link>
 
           <nav aria-label="Workspace Navigation" className="space-y-1.5">
@@ -108,8 +108,8 @@ export function AppShell({ children }: { children: ReactNode }) {
                   className={cn(
                     "flex items-center gap-3 px-3.5 py-2.5 text-xs font-bold uppercase tracking-[0.08em] transition-colors",
                     isActive
-                      ? "bg-[#957D83] text-[#F6F2E5]"
-                      : "text-[#F6F2E5]/70 hover:bg-white/5 hover:text-[#F6F2E5]"
+                      ? "bg-[#0F766E] text-[#F8F7F4]"
+                      : "text-[#F8F7F4]/70 hover:bg-white/5 hover:text-[#F8F7F4]"
                   )}
                 >
                   <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -132,8 +132,8 @@ export function AppShell({ children }: { children: ReactNode }) {
                   className={cn(
                     "cursor-pointer px-2 py-1",
                     locale === activeLocale
-                      ? "bg-white/10 text-[#F6F2E5]"
-                      : "text-[#F6F2E5]/50 hover:text-[#F6F2E5]"
+                      ? "bg-white/10 text-[#F8F7F4]"
+                      : "text-[#F8F7F4]/50 hover:text-[#F8F7F4]"
                   )}
                 >
                   {LOCALE_LABELS[locale]}
@@ -147,7 +147,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
 
           <div className="flex items-center justify-between border-t border-white/10 pt-3">
-            <span className="truncate text-xs text-[#F6F2E5]/70">
+            <span className="truncate text-xs text-[#F8F7F4]/70">
               {user?.name || "Account"}
             </span>
             <AccountMenuControl variant="inline" />
@@ -156,12 +156,12 @@ export function AppShell({ children }: { children: ReactNode }) {
       </aside>
 
       {/* Mobile Compact Header */}
-      <header className="sticky top-0 z-40 flex h-14 items-center justify-between border-b border-white/10 bg-[#141210]/95 px-4 text-[#F6F2E5] backdrop-blur-xl lg:hidden">
+      <header className="sticky top-0 z-40 flex h-14 items-center justify-between border-b border-white/10 bg-[#111315]/95 px-4 text-[#F8F7F4] backdrop-blur-xl lg:hidden">
         <Link
           href="/"
-          className="font-[family-name:var(--font-display)] text-xl font-bold lowercase tracking-[-0.03em] text-[#F6F2E5]"
+          className="font-[family-name:var(--font-display)] text-xl font-bold lowercase tracking-[-0.03em] text-[#F8F7F4]"
         >
-          path<span className="text-[#957D83]">/</span>student
+          path<span className="text-[#0F766E]">/</span>student
         </Link>
         <div className="flex items-center gap-2">
           <NotificationBell
@@ -174,7 +174,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             aria-label="Menu"
             aria-expanded={menuOpen}
             onClick={() => setMenuOpen((o) => !o)}
-            className="flex h-9 w-9 cursor-pointer items-center justify-center border border-white/15 text-[#F6F2E5]"
+            className="flex h-9 w-9 cursor-pointer items-center justify-center border border-white/15 text-[#F8F7F4]"
           >
             {menuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
           </button>
@@ -183,7 +183,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       {/* Mobile Slide-Down Drawer */}
       {menuOpen && (
-        <div className="border-b border-white/10 bg-[#141210] px-4 py-4 text-[#F6F2E5] lg:hidden">
+        <div className="border-b border-white/10 bg-[#111315] px-4 py-4 text-[#F8F7F4] lg:hidden">
           <div className="mb-3 flex gap-2 border-b border-white/10 pb-3">
             {routing.locales.map((locale) => (
               <button
@@ -193,8 +193,8 @@ export function AppShell({ children }: { children: ReactNode }) {
                 className={cn(
                   "cursor-pointer px-2.5 py-1 text-xs font-bold",
                   locale === activeLocale
-                    ? "bg-[#957D83] text-[#F6F2E5]"
-                    : "text-[#F6F2E5]/60"
+                    ? "bg-[#0F766E] text-[#F8F7F4]"
+                    : "text-[#F8F7F4]/60"
                 )}
               >
                 {LOCALE_LABELS[locale]}
@@ -214,8 +214,8 @@ export function AppShell({ children }: { children: ReactNode }) {
                   className={cn(
                     "flex min-h-10 items-center gap-2 px-3 text-xs font-bold uppercase tracking-wider",
                     active
-                      ? "bg-[#957D83] text-[#F6F2E5]"
-                      : "border border-white/10 text-[#F6F2E5]/80"
+                      ? "bg-[#0F766E] text-[#F8F7F4]"
+                      : "border border-white/10 text-[#F8F7F4]/80"
                   )}
                 >
                   <Icon className="h-3.5 w-3.5" aria-hidden="true" />
@@ -236,7 +236,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       {role === "student" && (
         <nav
           aria-label="Mobile Bottom Navigation"
-          className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-white/10 bg-[#141210]/95 py-1.5 text-[#F6F2E5] backdrop-blur-md lg:hidden"
+          className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-white/10 bg-[#111315]/95 py-1.5 text-[#F8F7F4] backdrop-blur-md lg:hidden"
         >
           {navLinks.map((tab) => {
             const Icon = tab.icon;
@@ -248,7 +248,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 href={tab.href}
                 className={cn(
                   "flex flex-col items-center justify-center gap-0.5 py-1 text-[10px] font-medium",
-                  active ? "text-[#957D83]" : "text-[#F6F2E5]/65"
+                  active ? "text-[#0F766E]" : "text-[#F8F7F4]/65"
                 )}
               >
                 <Icon className="h-4 w-4" />

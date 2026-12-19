@@ -7,7 +7,7 @@ export default function StudentPortalLayout({
   children: ReactNode;
 }) {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-[#141210]" />}>
+    <Suspense fallback={<div className="min-h-screen bg-[#111315]" />}>
       <AppShell>{children}</AppShell>
     </Suspense>
   );
