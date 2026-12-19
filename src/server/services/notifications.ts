@@ -7,7 +7,8 @@ export type NotificationType =
   | "interview_invite"
   | "stage_update"
   | "seven_day_nudge"
-  | "message";
+  | "message"
+  | "opportunity_match";
 
 /**
  * Creates an in-app notification and optionally sends a transactional email.

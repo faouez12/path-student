@@ -14,12 +14,51 @@ import {
 import {
   applicationStageEnum,
   interviewSlotStatusEnum,
+  opportunityCategoryEnum,
+  opportunitySourceStatusEnum,
+  opportunitySourceTypeEnum,
   questionStatusEnum,
   reviewStatusEnum,
+  sourceSyncStatusEnum,
   workModeEnum,
 } from "./enums";
 import { fields, skills } from "./taxonomy";
 import { companyProfiles, users } from "./users";
+
+export const opportunitySources = pgTable("opportunity_sources", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  key: text("key").notNull().unique(),
+  name: text("name").notNull(),
+  baseUrl: text("base_url").notNull(),
+  sourceType: opportunitySourceTypeEnum("source_type").notNull().default("api"),
+  status: opportunitySourceStatusEnum("status").notNull().default("active"),
+  isEnabled: boolean("is_enabled").notNull().default(true),
+  requiresKey: boolean("requires_key").notNull().default(false),
+  complianceNote: text("compliance_note"),
+  lastSyncedAt: timestamp("last_synced_at", { withTimezone: true }),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+});
+
+export const sourceSyncLogs = pgTable(
+  "source_sync_logs",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    sourceId: uuid("source_id")
+      .notNull()
+      .references(() => opportunitySources.id, { onDelete: "cascade" }),
+    status: sourceSyncStatusEnum("status").notNull().default("success"),
+    fetchedCount: integer("fetched_count").notNull().default(0),
+    insertedCount: integer("inserted_count").notNull().default(0),
+    updatedCount: integer("updated_count").notNull().default(0),
+    expiredCount: integer("expired_count").notNull().default(0),
+    durationMs: integer("duration_ms").notNull().default(0),
+    errorMessage: text("error_message"),
+    startedAt: timestamp("started_at", { withTimezone: true }).defaultNow().notNull(),
+    finishedAt: timestamp("finished_at", { withTimezone: true }),
+  },
+  (table) => [index("source_sync_logs_source_idx").on(table.sourceId)]
+);
 
 export const internships = pgTable(
   "internships",
@@ -31,6 +70,16 @@ export const internships = pgTable(
     fieldId: uuid("field_id")
       .notNull()
       .references(() => fields.id, { onDelete: "restrict" }),
+    category: opportunityCategoryEnum("category").notNull().default("internship"),
+    sourceId: uuid("source_id").references(() => opportunitySources.id, {
+      onDelete: "set null",
+    }),
+    externalId: text("external_id"),
+    externalUrl: text("external_url"),
+    externalCompanyName: text("external_company_name"),
+    contentHash: text("content_hash"),
+    publishedAt: timestamp("published_at", { withTimezone: true }),
+    collectedAt: timestamp("collected_at", { withTimezone: true }),
     title: text("title").notNull(),
     description: text("description").notNull(),
     city: text("city").notNull(),
@@ -51,6 +100,9 @@ export const internships = pgTable(
     index("internships_company_idx").on(table.companyId),
     index("internships_field_idx").on(table.fieldId),
     index("internships_city_idx").on(table.city),
+    index("internships_source_idx").on(table.sourceId),
+    index("internships_hash_idx").on(table.contentHash),
+    uniqueIndex("internships_source_external_idx").on(table.sourceId, table.externalId),
   ]
 );
 
@@ -210,6 +262,58 @@ export const applicationMessages = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
   },
   (table) => [index("application_messages_app_idx").on(table.applicationId)]
+);
+
+export const savedOpportunities = pgTable(
+  "saved_opportunities",
+  {
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    internshipId: uuid("internship_id")
+      .notNull()
+      .references(() => internships.id, { onDelete: "cascade" }),
+    savedAt: timestamp("saved_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.userId, table.internshipId] })]
+);
+
+export type MatchBreakdown = {
+  technicalSkills: number;
+  portfolioProjects: number;
+  education: number;
+  experience: number;
+  softSkills: number;
+  locationAvailability: number;
+};
+
+export const opportunityRecommendations = pgTable(
+  "opportunity_recommendations",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    internshipId: uuid("internship_id")
+      .notNull()
+      .references(() => internships.id, { onDelete: "cascade" }),
+    overallScore: integer("overall_score").notNull().default(0),
+    breakdown: jsonb("breakdown").$type<MatchBreakdown>().notNull(),
+    matchingSkills: jsonb("matching_skills").$type<string[]>().notNull().default([]),
+    missingSkills: jsonb("missing_skills").$type<string[]>().notNull().default([]),
+    reasons: jsonb("reasons").$type<string[]>().notNull().default([]),
+    concerns: jsonb("concerns").$type<string[]>().notNull().default([]),
+    notifiedAt: timestamp("notified_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    uniqueIndex("opportunity_recommendations_unique_idx").on(
+      table.userId,
+      table.internshipId
+    ),
+    index("opportunity_recommendations_user_idx").on(table.userId),
+  ]
 );
 
 export const interviewSlots = pgTable(

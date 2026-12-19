@@ -55,6 +55,9 @@ export async function GET(request: Request) {
     const offerRows = await db
       .select({
         id: internships.id,
+        category: internships.category,
+        externalUrl: internships.externalUrl,
+        externalCompanyName: internships.externalCompanyName,
         title: internships.title,
         description: internships.description,
         city: internships.city,
@@ -147,6 +150,8 @@ export async function GET(request: Request) {
 
       return {
         id: offer.id,
+        category: offer.category,
+        externalUrl: offer.externalUrl,
         title: offer.title,
         description: offer.description,
         city: offer.city,
@@ -173,9 +178,9 @@ export async function GET(request: Request) {
           ),
         },
         company: {
-          name: offer.companyName,
+          name: offer.externalCompanyName || offer.companyName,
           slug: offer.companySlug,
-          isVerifiedPartner: offer.companyVerified,
+          isVerifiedPartner: offer.externalUrl ? false : offer.companyVerified,
         },
         matchScorePct,
         alreadyApplied: appliedInternshipIds.has(offer.id),

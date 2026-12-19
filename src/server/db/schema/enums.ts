@@ -140,3 +140,29 @@ export const interviewSlotStatusEnum = pgEnum("interview_slot_status", [
   "declined",
   "cancelled",
 ]);
+export const opportunityCategoryEnum = pgEnum("opportunity_category", [
+  "employment",
+  "internship",
+  "pfe",
+  "apprenticeship",
+  "freelance",
+  "graduate",
+]);
+export const opportunitySourceTypeEnum = pgEnum("opportunity_source_type", [
+  "api",
+  "rss",
+  "public_feed",
+  "manual",
+]);
+export const opportunitySourceStatusEnum = pgEnum("opportunity_source_status", [
+  "active",
+  "needs_key",
+  "partner_required",
+  "unavailable",
+  "disabled",
+]);
+export const sourceSyncStatusEnum = pgEnum("source_sync_status", [
+  "success",
+  "partial",
+  "failed",
+]);
