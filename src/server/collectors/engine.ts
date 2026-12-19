@@ -1,5 +1,6 @@
-import { and, eq, inArray, lt, sql } from "drizzle-orm";
+import { and, count, desc, eq, gte, inArray, lt, sql } from "drizzle-orm";
 import { getDb } from "@/server/db";
+import { getEnv } from "@/server/env";
 import {
   companyProfiles,
   fields,
@@ -110,6 +111,68 @@ export async function ensureSourcesRegistered(): Promise<Map<string, typeof oppo
   return new Map(rows.map((r) => [r.key, r]));
 }
 
+export type SourceQuotaStatus = {
+  usedThisMonth: number;
+  monthlyLimit: number;
+  minHoursBetweenRuns: number;
+  nextAllowedAt: string | null;
+};
+
+/**
+ * Checks current UTC month usage and cooldown window for RapidAPI-backed JSearch using `source_sync_logs`.
+ * Free adapters (`remotive`, `arbeitnow`) are never gated by this quota.
+ */
+export async function getJSearchQuotaStatus(
+  sourceId: string,
+  now = new Date()
+): Promise<SourceQuotaStatus> {
+  const db = getDb();
+  const env = getEnv();
+  const monthlyLimit = env.JSEARCH_MAX_RUNS_PER_MONTH;
+  const minHoursBetweenRuns = env.JSEARCH_MIN_HOURS_BETWEEN_RUNS;
+  const monthStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
+
+  const [[monthRow], [latestRow]] = await Promise.all([
+    db
+      .select({ value: count() })
+      .from(sourceSyncLogs)
+      .where(
+        and(
+          eq(sourceSyncLogs.sourceId, sourceId),
+          gte(sourceSyncLogs.startedAt, monthStart)
+        )
+      ),
+    db
+      .select({ startedAt: sourceSyncLogs.startedAt })
+      .from(sourceSyncLogs)
+      .where(eq(sourceSyncLogs.sourceId, sourceId))
+      .orderBy(desc(sourceSyncLogs.startedAt))
+      .limit(1),
+  ]);
+
+  const usedThisMonth = monthRow?.value ?? 0;
+  let nextAllowedAt: string | null = null;
+
+  if (usedThisMonth >= monthlyLimit) {
+    const nextMonth = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1));
+    nextAllowedAt = nextMonth.toISOString();
+  } else if (latestRow?.startedAt && minHoursBetweenRuns > 0) {
+    const cooldownEnd = new Date(
+      latestRow.startedAt.getTime() + minHoursBetweenRuns * 60 * 60 * 1000
+    );
+    if (cooldownEnd > now) {
+      nextAllowedAt = cooldownEnd.toISOString();
+    }
+  }
+
+  return {
+    usedThisMonth,
+    monthlyLimit,
+    minHoursBetweenRuns,
+    nextAllowedAt,
+  };
+}
+
 /**
  * Runs a single permitted adapter end-to-end: fetch -> normalize -> dedupe -> upsert -> one-time skill mapping -> audit log.
  */
@@ -144,7 +207,37 @@ export async function runAdapterSync(
       updatedCount: 0,
       expiredCount: 0,
       durationMs: Date.now() - startedAt,
+      skipReason: "API key not configured",
     };
+  }
+
+  // RapidAPI-only quota & cooldown protection (free adapters bypass this completely)
+  if (adapter.key === "jsearch") {
+    const quota = await getJSearchQuotaStatus(sourceRow.id);
+    if (quota.usedThisMonth >= quota.monthlyLimit) {
+      return {
+        sourceKey: adapter.key,
+        status: "skipped",
+        fetchedCount: 0,
+        insertedCount: 0,
+        updatedCount: 0,
+        expiredCount: 0,
+        durationMs: Date.now() - startedAt,
+        skipReason: `Monthly RapidAPI cap reached (${quota.usedThisMonth}/${quota.monthlyLimit}). Resets ${quota.nextAllowedAt}.`,
+      };
+    }
+    if (quota.nextAllowedAt) {
+      return {
+        sourceKey: adapter.key,
+        status: "skipped",
+        fetchedCount: 0,
+        insertedCount: 0,
+        updatedCount: 0,
+        expiredCount: 0,
+        durationMs: Date.now() - startedAt,
+        skipReason: `RapidAPI cooldown active (${quota.minHoursBetweenRuns}h min interval). Next allowed at ${quota.nextAllowedAt}.`,
+      };
+    }
   }
 
   let fetchedCount = 0;
@@ -447,8 +540,14 @@ export async function getSourcesWithRecentLogs() {
     logsBySourceId.set(log.sourceId, list);
   }
 
-  return sources.map((s) => ({
-    ...s,
-    recentLogs: logsBySourceId.get(s.id) ?? [],
-  }));
+  const results = [];
+  for (const s of sources) {
+    const quota = s.key === "jsearch" ? await getJSearchQuotaStatus(s.id) : null;
+    results.push({
+      ...s,
+      recentLogs: logsBySourceId.get(s.id) ?? [],
+      ...(quota ? { quota } : {}),
+    });
+  }
+  return results;
 }

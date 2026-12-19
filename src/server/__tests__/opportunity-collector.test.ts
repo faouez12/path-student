@@ -7,7 +7,7 @@ import {
   inferFieldSlug,
   stripHtml,
 } from "@/server/collectors/adapters/utils";
-import { runAdapterSync } from "@/server/collectors/engine";
+import { getJSearchQuotaStatus, runAdapterSync } from "@/server/collectors/engine";
 import { LIVE_ADAPTERS } from "@/server/collectors/registry";
 import type { SourceAdapter } from "@/server/collectors/types";
 import { closeDb, getDb } from "@/server/db";
@@ -175,5 +175,43 @@ describe("Real Opportunity Collector", () => {
       .from(sourceSyncLogs)
       .where(eq(sourceSyncLogs.sourceId, remotiveSource!.id));
     expect(logs.length).toBeGreaterThanOrEqual(2);
+  });
+
+  it("skips JSearch cleanly when RapidAPI cooldown is active without calling fetchListings", async () => {
+    const db = getDb();
+    const [jsearchSource] = await db
+      .select()
+      .from(opportunitySources)
+      .where(eq(opportunitySources.key, "jsearch"))
+      .limit(1);
+    expect(jsearchSource).toBeDefined();
+
+    const quota = await getJSearchQuotaStatus(jsearchSource!.id);
+    expect(quota.monthlyLimit).toBeGreaterThanOrEqual(1);
+    expect(quota.minHoursBetweenRuns).toBeGreaterThanOrEqual(0);
+
+    // Only assert live cooldown skip if there was already a recent run in Postgres
+    if (quota.nextAllowedAt) {
+      let called = false;
+      const guardedAdapter: SourceAdapter = {
+        key: "jsearch",
+        name: "JSearch Test Guard",
+        baseUrl: "https://jsearch.p.rapidapi.com/search-v2",
+        sourceType: "api",
+        requiresKey: true,
+        defaultStatus: "needs_key",
+        complianceNote: "Test",
+        isConfigured: () => true,
+        async fetchListings() {
+          called = true;
+          return [];
+        },
+      };
+
+      const summary = await runAdapterSync(guardedAdapter);
+      expect(summary.status).toBe("skipped");
+      expect(summary.skipReason).toBeTruthy();
+      expect(called).toBe(false);
+    }
   });
 });

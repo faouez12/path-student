@@ -11,6 +11,7 @@ type JSearchJobPayload = {
   job_title: string;
   employer_name: string;
   job_description?: string;
+  job_location?: string | null;
   job_city?: string | null;
   job_country?: string | null;
   job_is_remote?: boolean;
@@ -23,10 +24,11 @@ type JSearchJobPayload = {
 };
 
 const DEFAULT_TUNISIA_QUERIES = [
-  "software developer OR web developer in Tunisia",
-  "stage PFE OR internship in Tunisia",
-  "marketing OR project manager in Tunisia",
-  "finance OR accounting OR analyst in Tunisia",
+  "developer in Tunisia",
+  "stage PFE Tunisia",
+  "marketing manager Tunisia",
+  "finance analyst Tunisia",
+  "internship Tunisia",
 ];
 
 function pickRotatingTunisiaQuery(): string {
@@ -37,7 +39,7 @@ function pickRotatingTunisiaQuery(): string {
 export const jsearchAdapter: SourceAdapter = {
   key: "jsearch",
   name: "JSearch (Google Jobs via RapidAPI)",
-  baseUrl: "https://jsearch.p.rapidapi.com/search",
+  baseUrl: "https://jsearch.p.rapidapi.com/search-v2",
   sourceType: "api",
   requiresKey: true,
   defaultStatus: "needs_key",
@@ -54,14 +56,13 @@ export const jsearchAdapter: SourceAdapter = {
     }
 
     const query = options.query?.trim() || pickRotatingTunisiaQuery();
-    const endpoint = new URL("https://jsearch.p.rapidapi.com/search");
+    const endpoint = new URL("https://jsearch.p.rapidapi.com/search-v2");
     endpoint.searchParams.set("query", query);
-    endpoint.searchParams.set("page", "1");
-    endpoint.searchParams.set("num_pages", "1");
+    endpoint.searchParams.set("country", "tn");
     endpoint.searchParams.set("date_posted", "month");
 
     const res = await fetch(endpoint.toString(), {
-      signal: AbortSignal.timeout(10000),
+      signal: AbortSignal.timeout(25000),
       headers: {
         accept: "application/json",
         "x-rapidapi-key": apiKey,
@@ -73,17 +74,24 @@ export const jsearchAdapter: SourceAdapter = {
       throw new Error(`JSearch HTTP ${res.status}`);
     }
 
-    const payload = (await res.json()) as { data?: JSearchJobPayload[] };
+    const payload = (await res.json()) as {
+      data?: JSearchJobPayload[] | { jobs?: JSearchJobPayload[] };
+    };
+    const rawJobs = Array.isArray(payload.data)
+      ? payload.data
+      : payload.data?.jobs ?? [];
     const limit = Math.min(Math.max(options.limit ?? 25, 1), 50);
 
-    return (payload.data ?? [])
+    return rawJobs
       .filter((item) => Boolean(item.job_apply_link || item.job_google_link))
       .slice(0, limit)
       .map((item) => {
         const description = stripHtml(item.job_description ?? "").slice(0, 4000);
-        const location =
+        const rawLocation =
+          item.job_location?.trim() ||
           [item.job_city, item.job_country].filter(Boolean).join(", ") ||
           (item.job_is_remote ? "Remote" : "Tunisia");
+        const location = rawLocation.split("•")[0]?.trim() || "Tunisia";
         const combinedText = `${item.job_title} ${item.job_employment_type ?? ""} ${description.slice(0, 400)}`;
         return {
           sourceKey: "jsearch",

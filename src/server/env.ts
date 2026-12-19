@@ -23,6 +23,8 @@ const envSchema = z.object({
   EMAIL_FROM: z.string().optional().default("onboarding@resend.dev"),
   OWNER_EMAIL: z.string().optional().default("gpt22376@gmail.com"),
   RAPIDAPI_KEY: z.string().optional().default(""),
+  JSEARCH_MAX_RUNS_PER_MONTH: z.coerce.number().int().min(1).max(10000).default(45),
+  JSEARCH_MIN_HOURS_BETWEEN_RUNS: z.coerce.number().min(0).max(720).default(24),
 });
 
 export type ServerEnv = z.infer<typeof envSchema>;

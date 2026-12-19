@@ -59,4 +59,5 @@ export type SourceSyncSummary = {
   expiredCount: number;
   durationMs: number;
   errorMessage?: string;
+  skipReason?: string;
 };

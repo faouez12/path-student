@@ -1,5 +1,5 @@
 import "dotenv/config";
-import { count } from "drizzle-orm";
+import { count, isNull } from "drizzle-orm";
 import { afterAll, describe, expect, it } from "vitest";
 import { closeDb, getDb } from "@/server/db";
 import {
@@ -40,7 +40,10 @@ describe("BE-106 idempotent database seed", () => {
     const [courseCount] = await db.select({ value: count() }).from(courses);
     const [questCount] = await db.select({ value: count() }).from(quests);
     const [taskCount] = await db.select({ value: count() }).from(questTasks);
-    const [internshipCount] = await db.select({ value: count() }).from(internships);
+    const [internshipCount] = await db
+      .select({ value: count() })
+      .from(internships)
+      .where(isNull(internships.sourceId));
 
     expect(fieldCount.value).toBe(4);
     expect(skillCount.value).toBe(24);
