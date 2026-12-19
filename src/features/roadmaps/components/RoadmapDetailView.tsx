@@ -9,15 +9,15 @@ import {
   ShieldCheck,
   Sparkles,
 } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 import {
   buildStreamingEmbedUrl,
-  getRoadmapCatalogEntry,
   type RoadmapCatalogEntry,
   type RoadmapTopicNode,
 } from "@/features/landing/it-roadmaps-data";
+import { getUnifiedRoadmapEntry } from "@/features/roadmaps/catalog";
 
 export type DetailCopy = {
   viewerBack: string;
@@ -75,14 +75,28 @@ export function RoadmapDetailView({
   const [saved, setSaved] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
   const [completedIds, setCompletedIds] = useState<string[]>([]);
+  const [pulseVideo, setPulseVideo] = useState(false);
+  const videoTheaterRef = useRef<HTMLElement | null>(null);
   const [activeNode, setActiveNode] = useState<ActiveVideoNode>({
     id: `${entry.slug}-featured`,
     title: featuredCourseLabel,
     summary: subtitle,
-    durationLabel: "freeCodeCamp · Full Course",
+    durationLabel: featuredCourseLabel,
     youtubeId: entry.featuredYoutubeId,
     kind: "video",
   });
+
+  function selectVideoNode(node: ActiveVideoNode) {
+    setActiveNode(node);
+    setPulseVideo(true);
+    window.setTimeout(() => setPulseVideo(false), 650);
+    if (videoTheaterRef.current) {
+      videoTheaterRef.current.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    }
+  }
 
   const totalNodes = useMemo(
     () =>
@@ -109,7 +123,7 @@ export function RoadmapDetailView({
   const relatedEntries = useMemo(
     () =>
       entry.relatedSlugs
-        .map((s) => getRoadmapCatalogEntry(s))
+        .map((s) => getUnifiedRoadmapEntry(s))
         .filter((e): e is RoadmapCatalogEntry => Boolean(e)),
     [entry.relatedSlugs]
   );
@@ -199,8 +213,16 @@ export function RoadmapDetailView({
         </div>
       </header>
 
-      {/* BUILT-IN STREAMING VIDEO THEATER (Always Visible & Interactive!) */}
-      <section className="grid gap-6 border border-[#141210]/15 bg-[#FCF9F0] p-5 sm:p-7 lg:grid-cols-12">
+      {/* BUILT-IN STREAMING VIDEO THEATER (Always Visible & Smooth-Scrolls on Click!) */}
+      <section
+        ref={videoTheaterRef}
+        className={cn(
+          "scroll-mt-24 grid gap-6 border bg-[#FCF9F0] p-5 transition-all duration-300 sm:p-7 lg:grid-cols-12",
+          pulseVideo
+            ? "border-[#957D83] ring-2 ring-[#957D83]/45"
+            : "border-[#141210]/15"
+        )}
+      >
         <div className="lg:col-span-7">
           <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.12em] text-[#957D83]">
             {copy.drawerVideoHeading} · {activeNode.durationLabel}
@@ -334,7 +356,7 @@ export function RoadmapDetailView({
                               key={topic.id}
                               type="button"
                               onClick={() =>
-                                setActiveNode({
+                                selectVideoNode({
                                   id: topic.id,
                                   title: tTitle,
                                   summary: tSummary,
@@ -370,7 +392,7 @@ export function RoadmapDetailView({
                     <button
                       type="button"
                       onClick={() =>
-                        setActiveNode({
+                        selectVideoNode({
                           id: stage.id,
                           title: coreTitle,
                           summary: coreSummary,
@@ -422,7 +444,7 @@ export function RoadmapDetailView({
                               key={topic.id}
                               type="button"
                               onClick={() =>
-                                setActiveNode({
+                                selectVideoNode({
                                   id: topic.id,
                                   title: tTitle,
                                   summary: tSummary,

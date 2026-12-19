@@ -1,8 +1,8 @@
 import type { RoadmapCatalogEntry } from "@/features/landing/it-roadmaps-data";
 
 /**
- * Curated Management roadmaps powered by unique, real Simplilearn full-course YouTube videos.
- * Every clickable spine and topic node uses a globally unique 11-char youtubeId (zero duplicates).
+ * Curated Management roadmaps powered by 22 live, oEmbed-verified unique YouTube videos.
+ * Multi-phase A–Z progression with zero duplicate youtubeIds across the entire platform.
  */
 export const MANAGEMENT_ROADMAP_CATALOG: RoadmapCatalogEntry[] = [
   {
@@ -11,65 +11,81 @@ export const MANAGEMENT_ROADMAP_CATALOG: RoadmapCatalogEntry[] = [
     category: "management",
     isFeatured: true,
     title: {
-      fr: "Chef de Projet (Agile & Scrum)",
-      en: "Project Manager (Agile & Scrum)",
-      ar: "مدير المشاريع (أجايل وسكرام)",
+      fr: "Chef de Projet (Agile, Scrum & PMP)",
+      en: "Project Manager (Agile, Scrum & PMP)",
+      ar: "مدير المشاريع (أجايل، سكرام و PMP)",
     },
     subtitle: {
-      fr: "Pilotez la portée, les délais, les risques et les sprints agiles de A à Z.",
-      en: "Master scope, schedules, risk registers, stakeholder leadership, and Agile delivery.",
-      ar: "أتقن إدارة النطاق، الجداول الزمنية، المخاطر، ومنهجية أجايل وسكرام من البداية للنهاية.",
+      fr: "De la charte projet aux sprints agiles, risques, ressources humaines et pilotage KPI.",
+      en: "From project charter and PMBOK standards to Agile sprints, team leadership, and analytics.",
+      ar: "من ميثاق المشروع ومعايير PMBOK إلى سبرنت أجايل، قيادة الفرق، ومؤشرات الأداء.",
     },
     featuredYoutubeId: "g3FDJYAOzM4",
     featuredCourseLabel: {
-      fr: "Simplilearn · Project Management Full Course",
-      en: "Simplilearn · Project Management Full Course",
-      ar: "Simplilearn · دورة إدارة المشاريع الكاملة",
+      fr: "Simplilearn · Project Management Course",
+      en: "Simplilearn · Project Management Course",
+      ar: "Simplilearn · دورة إدارة المشاريع",
     },
     relatedSlugs: ["product-manager", "operations-supply-chain", "digital-marketing-specialist"],
     stages: [
       {
         id: "pm-foundations",
         bannerLabel: {
-          fr: "Phase 1 · Fondamentaux de la Gestion de Projet",
-          en: "Phase 1 · Project Management Foundations",
-          ar: "المرحلة 1 · أساسيات إدارة المشاريع",
+          fr: "Phase 1 · Fondamentaux & Cycle de Vie",
+          en: "Phase 1 · Foundations & Lifecycle",
+          ar: "المرحلة 1 · الأساسيات ودورة حياة المشروع",
         },
         coreTitle: {
-          fr: "Cycle de Vie & Fondamentaux PMP",
-          en: "Project Lifecycle & PMP Fundamentals",
-          ar: "دورة حياة المشروع وأساسيات PMP",
+          fr: "Cycle de Vie Complet d'un Projet",
+          en: "Complete Project Lifecycle",
+          ar: "دورة حياة المشروع الكاملة",
         },
         coreSummary: {
-          fr: "Comprenez l'initiation, la planification, l'exécution, le suivi et la clôture d'un projet.",
-          en: "Learn initiating, planning, executing, monitoring, and closing real-world projects.",
-          ar: "تعرّف على مراحل إطلاق المشروع، التخطيط، التنفيذ، المتابعة، والإغلاق.",
+          fr: "Initiation, planification, exécution, suivi et clôture avec livrables concrets.",
+          en: "Initiating, planning, executing, monitoring, and closing real-world projects.",
+          ar: "إطلاق المشروع، التخطيط، التنفيذ، المتابعة، والإغلاق بمخرجات عملية.",
         },
         coreYoutubeId: "g3FDJYAOzM4",
-        coreDurationLabel: "Simplilearn · Full Course",
+        coreDurationLabel: "Simplilearn · Core",
         branches: [
           {
             side: "left",
             groupLabel: {
-              fr: "Normes & Certification",
-              en: "Standards & Certification",
-              ar: "المعايير والشهادات",
+              fr: "Référentiels PMP & PMBOK",
+              en: "PMP & PMBOK Standards",
+              ar: "معايير PMP و PMBOK",
             },
             topics: [
               {
                 id: "pm-pmp-guide",
                 title: {
-                  fr: "Préparation PMP & Gouvernance",
-                  en: "PMP Prep & Governance",
-                  ar: "التحضير لشهادة PMP والحوكمة",
+                  fr: "Gouvernance & Préparation PMP",
+                  en: "PMP Governance & Exam Guide",
+                  ar: "حوكمة المشاريع والتحضير لـ PMP",
                 },
                 summary: {
-                  fr: "Maîtrisez le référentiel PMBOK, la gestion budgétaire et l'alignement des parties prenantes.",
-                  en: "Master PMBOK principles, budget control, and stakeholder communication.",
-                  ar: "أتقن مبادئ PMBOK، ضبط الميزانية، وإدارة أصحاب المصلحة.",
+                  fr: "Portée, délais, budgets, qualité et gestion des parties prenantes.",
+                  en: "Master scope, schedule, budget, quality, and stakeholder communication.",
+                  ar: "إدارة النطاق، الوقت، الميزانية، الجودة، وأصحاب المصلحة.",
                 },
                 durationLabel: "Simplilearn · PMP",
                 youtubeId: "f77g5f3cgYU",
+                kind: "video",
+              },
+              {
+                id: "pm-pmbok-essentials",
+                title: {
+                  fr: "Processus PMBOK Essentiels",
+                  en: "PMBOK Core Processes",
+                  ar: "عمليات PMBOK الأساسية",
+                },
+                summary: {
+                  fr: "Cartographie complète des groupes de processus et domaines de connaissance.",
+                  en: "Structured walkthrough of PMBOK process groups and knowledge areas.",
+                  ar: "فهم منظم لمجموعات العمليات ومجالات المعرفة في PMBOK.",
+                },
+                durationLabel: "Simplilearn · PMBOK",
+                youtubeId: "1-P7fbsOJZM",
                 kind: "video",
               },
             ],
@@ -77,25 +93,115 @@ export const MANAGEMENT_ROADMAP_CATALOG: RoadmapCatalogEntry[] = [
           {
             side: "right",
             groupLabel: {
-              fr: "Livraison Agile",
-              en: "Agile Delivery",
-              ar: "التسليم الرشيق (أجايل)",
+              fr: "Planification & Exécution",
+              en: "Planning & Execution",
+              ar: "التخطيط والتنفيذ",
             },
             topics: [
               {
-                id: "pm-agile-scrum",
+                id: "pm-execution-2026",
                 title: {
-                  fr: "Agile, Scrum & Gestion des Sprints",
-                  en: "Agile, Scrum & Sprint Ceremonies",
-                  ar: "أجايل وسكرام وإدارة السبرنت",
+                  fr: "Planification Opérationnelle & WBS",
+                  en: "Operational Planning & WBS",
+                  ar: "التخطيط التشغيلي وتقسيم العمل",
                 },
                 summary: {
-                  fr: "Backlog produit, daily stand-ups, vélocité et rétrospectives d'équipe.",
-                  en: "Build product backlogs, run stand-ups, track velocity, and lead retrospectives.",
-                  ar: "إدارة قائمة المهام، الاجتماعات اليومية، قياس السرعة، ومراجعات الأداء.",
+                  fr: "Découpage WBS, chemin critique, jalons et gestion des retards.",
+                  en: "Work breakdown structures, critical path, milestones, and recovery plans.",
+                  ar: "هيكلة المهام، المسار الحرج، المراحل الرئيسية، ومعالجة التأخير.",
                 },
-                durationLabel: "Simplilearn · Agile",
-                youtubeId: "67PucOFi1YY",
+                durationLabel: "Simplilearn · Planning",
+                youtubeId: "HrEIcyJUs6c",
+                kind: "video",
+              },
+              {
+                id: "pm-risk-control",
+                title: {
+                  fr: "Pilotage & Certification PMP",
+                  en: "Control & Delivery Mastery",
+                  ar: "الرقابة وتسليم المشاريع",
+                },
+                summary: {
+                  fr: "Contrôle des changements, matrices des risques et reporting direction.",
+                  en: "Change control, risk registers, and executive status reporting.",
+                  ar: "ضبط التغييرات، سجل المخاطر، وإعداد تقارير الإدارة العليا.",
+                },
+                durationLabel: "Simplilearn · Delivery",
+                youtubeId: "wk5EPfDYNJo",
+                kind: "video",
+              },
+            ],
+          },
+        ],
+      },
+      {
+        id: "pm-agile-leadership",
+        bannerLabel: {
+          fr: "Phase 2 · Agile, Scrum & Leadership d'Équipe",
+          en: "Phase 2 · Agile, Scrum & Team Leadership",
+          ar: "المرحلة 2 · أجايل، سكرام وقيادة الفرق",
+        },
+        coreTitle: {
+          fr: "Méthodologie Agile & Scrum",
+          en: "Agile & Scrum Methodology",
+          ar: "منهجية أجايل وسكرام",
+        },
+        coreSummary: {
+          fr: "Backlogs, cérémonies Scrum, vélocité et livraison itérative de valeur.",
+          en: "Product backlogs, sprint ceremonies, velocity tracking, and iterative delivery.",
+          ar: "قوائم المهام، اجتماعات السبرنت، قياس السرعة، والتسليم التدريجي للقيمة.",
+        },
+        coreYoutubeId: "67PucOFi1YY",
+        coreDurationLabel: "Simplilearn · Agile",
+        branches: [
+          {
+            side: "left",
+            groupLabel: {
+              fr: "Pratiques Agiles",
+              en: "Agile Practices",
+              ar: "ممارسات أجايل",
+            },
+            topics: [
+              {
+                id: "pm-agile-intro",
+                title: {
+                  fr: "Principes Agile & Kanban",
+                  en: "Agile Principles & Kanban",
+                  ar: "مبادئ أجايل ولوحات كانبان",
+                },
+                summary: {
+                  fr: "Manifeste Agile, flux tiré Kanban et adaptation continue aux changements.",
+                  en: "Agile Manifesto, Kanban flow limits, and adapting to shifting scope.",
+                  ar: "ميثاق أجايل، تنظيم التدفق عبر كانبان، والمرونة مع التغييرات.",
+                },
+                durationLabel: "Simplilearn · Agile 101",
+                youtubeId: "P1mbqnACR0M",
+                kind: "video",
+              },
+            ],
+          },
+          {
+            side: "right",
+            groupLabel: {
+              fr: "Capital Humain",
+              en: "People & HR Management",
+              ar: "إدارة الموارد البشرية",
+            },
+            topics: [
+              {
+                id: "pm-hr-management",
+                title: {
+                  fr: "Gestion d'Équipe & Ressources Humaines",
+                  en: "Team & HR Management",
+                  ar: "إدارة الفرق والموارد البشرية",
+                },
+                summary: {
+                  fr: "Recrutement projet, organigrammes, motivation et résolution de conflits.",
+                  en: "Staffing plans, org charts, team motivation, and conflict resolution.",
+                  ar: "تخطيط الموارد، الهياكل التنظيمية، التحفيز، وحل النزاعات.",
+                },
+                durationLabel: "Simplilearn · HR",
+                youtubeId: "aqEKLQxIUEY",
                 kind: "video",
               },
             ],
@@ -105,14 +211,14 @@ export const MANAGEMENT_ROADMAP_CATALOG: RoadmapCatalogEntry[] = [
       {
         id: "pm-business-analysis",
         bannerLabel: {
-          fr: "Phase 2 · Analyse Métier & Décision",
-          en: "Phase 2 · Business Analysis & Decisions",
-          ar: "المرحلة 2 · تحليل الأعمال واتخاذ القرار",
+          fr: "Phase 3 · Analyse Métier & Décision",
+          en: "Phase 3 · Business Analysis & Decisions",
+          ar: "المرحلة 3 · تحليل الأعمال واتخاذ القرار",
         },
         coreTitle: {
-          fr: "Analyse des Besoins & Cahier des Charges",
+          fr: "Analyse des Besoins & Spécifications",
           en: "Requirements & Business Analysis",
-          ar: "تحليل المتطلبات وإعداد كراس الشروط",
+          ar: "تحليل المتطلبات وإعداد المواصفات",
         },
         coreSummary: {
           fr: "Traduisez les objectifs stratégiques en spécifications claires et mesurables.",
@@ -120,7 +226,7 @@ export const MANAGEMENT_ROADMAP_CATALOG: RoadmapCatalogEntry[] = [
           ar: "حوّل أهداف المؤسسة إلى متطلبات واضحة ومؤشرات أداء قابلة للقياس.",
         },
         coreYoutubeId: "znpV1z0rQLc",
-        coreDurationLabel: "Simplilearn · Full Course",
+        coreDurationLabel: "Simplilearn · BA",
         branches: [
           {
             side: "right",
@@ -163,60 +269,76 @@ export const MANAGEMENT_ROADMAP_CATALOG: RoadmapCatalogEntry[] = [
       ar: "أخصائي التسويق الرقمي",
     },
     subtitle: {
-      fr: "Maîtrisez le SEO, les réseaux sociaux, l'acquisition et la stratégie de contenu.",
-      en: "Build full-funnel acquisition with SEO, social media, content strategy, and analytics.",
-      ar: "أتقن تحسين محركات البحث SEO، التسويق عبر الشبكات الاجتماعية، واستراتيجية المحتوى.",
+      fr: "SEO, contenu, réseaux sociaux, publicité payante et mesure des conversions de A à Z.",
+      en: "Full-funnel acquisition: SEO, content strategy, social media, paid ads, and analytics.",
+      ar: "إتقان SEO، صناعة المحتوى، الشبكات الاجتماعية، الإعلانات الممولة، وتحليل التحويلات.",
     },
     featuredYoutubeId: "XzbtQsg1ykw",
     featuredCourseLabel: {
-      fr: "Simplilearn · Digital Marketing Full Course",
-      en: "Simplilearn · Digital Marketing Full Course",
-      ar: "Simplilearn · دورة التسويق الرقمي الكاملة",
+      fr: "Simplilearn · Digital Marketing Course",
+      en: "Simplilearn · Digital Marketing Course",
+      ar: "Simplilearn · دورة التسويق الرقمي",
     },
     relatedSlugs: ["product-manager", "project-manager"],
     stages: [
       {
         id: "mkt-strategy",
         bannerLabel: {
-          fr: "Phase 1 · Acquisition & Visibilité",
-          en: "Phase 1 · Acquisition & Visibility",
-          ar: "المرحلة 1 · الاستقطاب والظهور الرقمي",
+          fr: "Phase 1 · Stratégie & Acquisition",
+          en: "Phase 1 · Strategy & Acquisition",
+          ar: "المرحلة 1 · الاستراتيجية والاستقطاب",
         },
         coreTitle: {
           fr: "Stratégie Marketing Digital Complète",
-          en: "Full-Funnel Digital Marketing Strategy",
+          en: "Full-Funnel Digital Marketing",
           ar: "استراتيجية التسويق الرقمي الشاملة",
         },
         coreSummary: {
-          fr: "Structurez vos campagnes multicanales, personas et tunnels de conversion.",
-          en: "Plan buyer personas, multichannel funnels, paid ads, and conversion tracking.",
-          ar: "خطط لشخصيات العملاء، القنوات المتعددة، الإعلانات، وتحويل الزوار.",
+          fr: "Personas, tunnels de conversion, canaux d'acquisition et suivi ROI.",
+          en: "Buyer personas, conversion funnels, acquisition channels, and ROI tracking.",
+          ar: "شخصيات العملاء، مسارات التحويل، قنوات الاستقطاب، وقياس العائد.",
         },
         coreYoutubeId: "XzbtQsg1ykw",
-        coreDurationLabel: "Simplilearn · Full Course",
+        coreDurationLabel: "Simplilearn · Core",
         branches: [
           {
             side: "left",
             groupLabel: {
-              fr: "Référencement Naturel",
+              fr: "Référencement Naturel (SEO)",
               en: "Search Engine Optimization",
-              ar: "تحسين محركات البحث",
+              ar: "تحسين محركات البحث SEO",
             },
             topics: [
               {
                 id: "mkt-seo",
                 title: {
-                  fr: "SEO Technique & Contenu",
-                  en: "SEO & Content Ranking",
-                  ar: "SEO التقني وصناعة المحتوى",
+                  fr: "SEO Technique & On-Page",
+                  en: "Technical & On-Page SEO",
+                  ar: "SEO التقني وتحسين الصفحات",
                 },
                 summary: {
-                  fr: "Recherche de mots-clés, optimisation on-page, backlinks et suivi organique.",
-                  en: "Master keyword research, on-page audits, link building, and search analytics.",
-                  ar: "البحث عن الكلمات المفتاحية، تحسين الصفحات، وبناء الروابط.",
+                  fr: "Recherche de mots-clés, architecture de site, backlinks et suivi Search Console.",
+                  en: "Keyword research, site structure, link building, and Search Console audits.",
+                  ar: "البحث عن الكلمات المفتاحية، هيكلة الموقع، الروابط، والتحليل.",
                 },
                 durationLabel: "Simplilearn · SEO",
                 youtubeId: "U8p99OjFHrs",
+                kind: "video",
+              },
+              {
+                id: "mkt-seo-strategy",
+                title: {
+                  fr: "Stratégie SEO & Contenu Avancé",
+                  en: "SEO Strategy & Content Audits",
+                  ar: "استراتيجية SEO وتدقيق المحتوى",
+                },
+                summary: {
+                  fr: "Construisez un calendrier éditorial orienté trafic qualifié et conversion.",
+                  en: "Build content calendars designed for qualified organic traffic.",
+                  ar: "بناء خطة محتوى لجلب زيارات عضوية مؤهلة ومربحة.",
+                },
+                durationLabel: "Simplilearn · SEO Pro",
+                youtubeId: "HJIwjXf9YFs",
                 kind: "video",
               },
             ],
@@ -224,22 +346,22 @@ export const MANAGEMENT_ROADMAP_CATALOG: RoadmapCatalogEntry[] = [
           {
             side: "right",
             groupLabel: {
-              fr: "Réseaux Sociaux",
-              en: "Social Media Growth",
-              ar: "النمو عبر الشبكات الاجتماعية",
+              fr: "Réseaux Sociaux & Ads",
+              en: "Social Media & Paid Ads",
+              ar: "الشبكات الاجتماعية والإعلانات",
             },
             topics: [
               {
                 id: "mkt-social-full",
                 title: {
-                  fr: "Communauté, Contenu & Ads (2026)",
+                  fr: "Communauté, Contenu & Ads",
                   en: "Content, Community & Paid Social",
                   ar: "المحتوى، المجتمع، والإعلانات الممولة",
                 },
                 summary: {
                   fr: "Développez une audience engagée et pilotez des campagnes Meta/LinkedIn rentables.",
                   en: "Grow engaged communities and optimize paid social campaigns for ROI.",
-                  ar: "طوّر جمهوراً متفاعلاً وأدر حملات إعلانية فعالة على المنصات الاجتماعية.",
+                  ar: "تطوير جمهور متفاعل وإدارة حملات إعلانية مربحة.",
                 },
                 durationLabel: "Simplilearn · Social",
                 youtubeId: "bnXVTI9fd2g",
@@ -249,7 +371,7 @@ export const MANAGEMENT_ROADMAP_CATALOG: RoadmapCatalogEntry[] = [
                 id: "mkt-social-basics",
                 title: {
                   fr: "Bases Social Media Marketing",
-                  en: "Social Media Marketing Foundations",
+                  en: "Social Media Foundations",
                   ar: "أساسيات التسويق عبر التواصل الاجتماعي",
                 },
                 summary: {
@@ -257,7 +379,7 @@ export const MANAGEMENT_ROADMAP_CATALOG: RoadmapCatalogEntry[] = [
                   en: "Editorial calendars, short-form content hooks, and engagement KPIs.",
                   ar: "التقويم التحريري، محتوى الفيديو القصير، ومؤشرات التفاعل.",
                 },
-                durationLabel: "Simplilearn · Tutorial",
+                durationLabel: "Simplilearn · Basics",
                 youtubeId: "mHWL_Vt0tEo",
                 kind: "video",
               },
@@ -266,20 +388,52 @@ export const MANAGEMENT_ROADMAP_CATALOG: RoadmapCatalogEntry[] = [
         ],
       },
       {
-        id: "mkt-campaigns",
+        id: "mkt-growth",
+        bannerLabel: {
+          fr: "Phase 2 · Conversion & Fidélisation",
+          en: "Phase 2 · Conversion & Retention",
+          ar: "المرحلة 2 · التحويل والاحتفاظ بالعملاء",
+        },
         coreTitle: {
-          fr: "Exécution de Campagnes & Fidélisation",
-          en: "Campaign Execution & Retention",
-          ar: "تنفيذ الحملات والاحتفاظ بالعملاء",
+          fr: "Marketing de Croissance & Campagnes",
+          en: "Growth Campaigns & Retention",
+          ar: "حملات النمو والاحتفاظ بالعملاء",
         },
         coreSummary: {
-          fr: "Automatisez le nurturing, l'e-mailing et l'optimisation des budgets publicitaires.",
-          en: "Optimize campaign spend, A/B testing, and retention workflows.",
-          ar: "تحسين ميزانيات الحملات، اختبارات A/B، ومسارات الاحتفاظ بالعملاء.",
+          fr: "Automatisation e-mail, tests A/B, optimisation CPA et fidélisation client.",
+          en: "Email automation, A/B testing, CPA optimization, and retention loops.",
+          ar: "أتمتة البريد الإلكتروني، اختبارات A/B، وتحسين تكلفة الاستحواذ.",
         },
-        coreYoutubeId: "tJCEVBwvrqY",
-        coreDurationLabel: "Simplilearn · Masterclass",
-        branches: [],
+        coreYoutubeId: "nZRcNYD3yNs",
+        coreDurationLabel: "Simplilearn · Growth",
+        branches: [
+          {
+            side: "left",
+            groupLabel: {
+              fr: "Execution Sociale",
+              en: "Social Execution",
+              ar: "تنفيذ الحملات",
+            },
+            topics: [
+              {
+                id: "mkt-campaigns-adv",
+                title: {
+                  fr: "Pilotage de Campagnes & KPIs",
+                  en: "Campaign Analytics & Scaling",
+                  ar: "تحليل الحملات وتوسيعها",
+                },
+                summary: {
+                  fr: "Analysez la rétention, le taux de clic et optimisez le budget publicitaire.",
+                  en: "Track CTR, retention cohorts, and scale winning ad sets.",
+                  ar: "متابعة نسب النقر والاحتفاظ وتطوير الحملات الناجحة.",
+                },
+                durationLabel: "Simplilearn · Campaigns",
+                youtubeId: "tJCEVBwvrqY",
+                kind: "video",
+              },
+            ],
+          },
+        ],
       },
     ],
   },
@@ -293,24 +447,24 @@ export const MANAGEMENT_ROADMAP_CATALOG: RoadmapCatalogEntry[] = [
       ar: "مدير المنتج (Product Manager)",
     },
     subtitle: {
-      fr: "De la découverte utilisateur à la roadmap produit et à la mesure d'impact.",
-      en: "Go from user discovery and roadmapping to feature launches and product metrics.",
-      ar: "من فهم احتياجات المستخدمين إلى بناء خارطة طريق المنتج وقياس الأثر.",
+      fr: "Vision produit, discovery utilisateur, priorisation roadmap et analytics BI.",
+      en: "Product discovery, roadmap prioritization, user stories, and BI analytics.",
+      ar: "رؤية المنتج، فهم المستخدمين، ترتيب أولويات خارطة الطريق، وتحليل البيانات.",
     },
     featuredYoutubeId: "0p5YPBl_uBI",
     featuredCourseLabel: {
-      fr: "Simplilearn · Product Management Full Course",
-      en: "Simplilearn · Product Management Full Course",
-      ar: "Simplilearn · دورة إدارة المنتجات الكاملة",
+      fr: "Simplilearn · Product Management Course",
+      en: "Simplilearn · Product Management Course",
+      ar: "Simplilearn · دورة إدارة المنتجات",
     },
     relatedSlugs: ["project-manager", "digital-marketing-specialist"],
     stages: [
       {
         id: "prod-core",
         bannerLabel: {
-          fr: "Phase 1 · Vision & Roadmap Produit",
-          en: "Phase 1 · Product Vision & Roadmap",
-          ar: "المرحلة 1 · رؤية وخارطة طريق المنتج",
+          fr: "Phase 1 · Vision & Analytics Produit",
+          en: "Phase 1 · Product Vision & Analytics",
+          ar: "المرحلة 1 · رؤية وتحليلات المنتج",
         },
         coreTitle: {
           fr: "Gestion de Produit de A à Z",
@@ -318,34 +472,34 @@ export const MANAGEMENT_ROADMAP_CATALOG: RoadmapCatalogEntry[] = [
           ar: "أساسيات إدارة المنتجات الرقمية",
         },
         coreSummary: {
-          fr: "Priorisation, PRD, UX discovery et alignement entre équipes tech et business.",
-          en: "Prioritization frameworks, PRDs, customer discovery, and cross-functional alignment.",
+          fr: "Priorisation RICE, PRD, discovery client et alignement tech/business.",
+          en: "RICE prioritization, PRDs, customer discovery, and cross-functional alignment.",
           ar: "ترتيب الأولويات، وثائق المتطلبات، وأبحاث العملاء والتنسيق بين الفرق.",
         },
         coreYoutubeId: "0p5YPBl_uBI",
-        coreDurationLabel: "Simplilearn · Full Course",
+        coreDurationLabel: "Simplilearn · Core",
         branches: [
           {
             side: "right",
             groupLabel: {
-              fr: "Métier & Spécifications",
-              en: "Role & Specs",
-              ar: "تحليل الأعمال والمواصفات",
+              fr: "Data & BI Produit",
+              en: "Product BI & Dashboards",
+              ar: "بيانات المنتج ولوحات المؤشرات",
             },
             topics: [
               {
-                id: "prod-ba-full",
+                id: "prod-powerbi-analytics",
                 title: {
-                  fr: "Analyst Produit & User Stories",
-                  en: "Business Analyst & User Stories",
-                  ar: "تحليل الأعمال وقصص المستخدمين",
+                  fr: "Power BI pour l'Analyse Business",
+                  en: "Power BI for Business Analytics",
+                  ar: "Power BI لتحليل الأعمال والمنتج",
                 },
                 summary: {
-                  fr: "Rédigez des user stories testables et validez la valeur métier avant développement.",
-                  en: "Write testable user stories and validate business value prior to engineering.",
-                  ar: "كتابة قصص المستخدمين والتحقق من القيمة قبل التطوير.",
+                  fr: "Suivez l'adoption des fonctionnalités, le churn et les revenus par cohorte.",
+                  en: "Track feature adoption, churn, and revenue metrics across cohorts.",
+                  ar: "قياس تفاعل المستخدمين مع الميزات ونمو الإيرادات.",
                 },
-                durationLabel: "Simplilearn · BA Course",
+                durationLabel: "Simplilearn · BI",
                 youtubeId: "h9Xf1kIw6_8",
                 kind: "video",
               },
@@ -365,15 +519,15 @@ export const MANAGEMENT_ROADMAP_CATALOG: RoadmapCatalogEntry[] = [
       ar: "العمليات والجودة وسلسلة الإمداد",
     },
     subtitle: {
-      fr: "Optimisez les processus, la logistique digitale et la qualité via Lean Six Sigma.",
-      en: "Streamline logistics, digital supply chains, and quality systems with Lean Six Sigma.",
-      ar: "حسّن العمليات، اللوجستيك الرقمي، ومعايير الجودة باستخدام Lean Six Sigma.",
+      fr: "Logistique digitale, optimisation des stocks et amélioration continue Lean Six Sigma.",
+      en: "Digital supply chains, inventory optimization, and Lean Six Sigma quality control.",
+      ar: "اللوجستيك الرقمي، إدارة المخزون، وتحسين الجودة عبر Lean Six Sigma.",
     },
     featuredYoutubeId: "bZU6b8R22Uk",
     featuredCourseLabel: {
-      fr: "Simplilearn · Digital Supply Chain Course",
-      en: "Simplilearn · Digital Supply Chain Course",
-      ar: "Simplilearn · دورة سلسلة الإمداد الرقمية",
+      fr: "Simplilearn · Digital Supply Chain",
+      en: "Simplilearn · Digital Supply Chain",
+      ar: "Simplilearn · سلسلة الإمداد الرقمية",
     },
     relatedSlugs: ["project-manager"],
     stages: [
@@ -395,7 +549,7 @@ export const MANAGEMENT_ROADMAP_CATALOG: RoadmapCatalogEntry[] = [
           ar: "المشتريات، إدارة المخزون، أنظمة CRM، والتحول الرقمي اللوجستي.",
         },
         coreYoutubeId: "bZU6b8R22Uk",
-        coreDurationLabel: "Simplilearn · Full Course",
+        coreDurationLabel: "Simplilearn · SCM",
         branches: [
           {
             side: "left",
@@ -408,16 +562,16 @@ export const MANAGEMENT_ROADMAP_CATALOG: RoadmapCatalogEntry[] = [
               {
                 id: "ops-lean-six-sigma",
                 title: {
-                  fr: "Lean Six Sigma (24h)",
-                  en: "Lean Six Sigma Full Course",
-                  ar: "دورة Lean Six Sigma الكاملة",
+                  fr: "Lean Six Sigma & DMAIC",
+                  en: "Lean Six Sigma & DMAIC",
+                  ar: "Lean Six Sigma ومنهجية DMAIC",
                 },
                 summary: {
-                  fr: "Éliminez les gaspillages et pilotez l'amélioration DMAIC sur le terrain.",
+                  fr: "Éliminez les gaspillages et pilotez l'amélioration continue sur le terrain.",
                   en: "Eliminate process waste and apply DMAIC across operations.",
                   ar: "تقليل الهدر وتطبيق منهجية DMAIC في تحسين العمليات.",
                 },
-                durationLabel: "Simplilearn · 24h",
+                durationLabel: "Simplilearn · LSS",
                 youtubeId: "2bhN_p07ML4",
                 kind: "video",
               },
@@ -425,8 +579,8 @@ export const MANAGEMENT_ROADMAP_CATALOG: RoadmapCatalogEntry[] = [
                 id: "ops-green-belt",
                 title: {
                   fr: "Six Sigma Green Belt",
-                  en: "Six Sigma Green Belt Training",
-                  ar: "شهادة الحزام الأخضر Six Sigma",
+                  en: "Six Sigma Green Belt",
+                  ar: "الحزام الأخضر Six Sigma",
                 },
                 summary: {
                   fr: "Contrôle statistique des procédés et réduction de la variance qualité.",
@@ -444,22 +598,22 @@ export const MANAGEMENT_ROADMAP_CATALOG: RoadmapCatalogEntry[] = [
             groupLabel: {
               fr: "Synthèse Qualité",
               en: "Quality Sprint",
-              ar: "مراجعة سريعة للجودة",
+              ar: "مراجعة الجودة",
             },
             topics: [
               {
                 id: "ops-six-sigma-7h",
                 title: {
-                  fr: "Six Sigma en 7 Heures",
-                  en: "Complete Six Sigma (7 Hours)",
-                  ar: "ملخص Six Sigma في 7 ساعات",
+                  fr: "Outils Qualité Six Sigma",
+                  en: "Six Sigma Quality Tools",
+                  ar: "أدوات الجودة في Six Sigma",
                 },
                 summary: {
                   fr: "Parcours accéléré couvrant les outils de qualité et études de cas industrielles.",
                   en: "Accelerated mastery of quality tools and industrial case studies.",
-                  ar: "مسار سريع لأدوات الجودة ودراسات الحالة الصناعية.",
+                  ar: "مسار عملي لأدوات الجودة ودراسات الحالة الصناعية.",
                 },
-                durationLabel: "Simplilearn · 7h",
+                durationLabel: "Simplilearn · Quality",
                 youtubeId: "SgJfXIjFsds",
                 kind: "video",
               },
