@@ -3,9 +3,10 @@
 import { ArrowUpRight, Clock, Layers } from "lucide-react";
 import { useState } from "react";
 import {
-  IT_ROADMAP_CATALOG,
-  getRoadmapCatalogEntry,
-} from "@/features/landing/it-roadmaps-data";
+  getRoadmapsByDomain,
+  getUnifiedRoadmapEntry,
+  type RoadmapDomain,
+} from "@/features/roadmaps/catalog";
 import type { PublicJobSummary } from "@/features/public-pages/data";
 import {
   type DetailCopy,
@@ -43,15 +44,11 @@ const TRACK_LABELS: Record<
       ar: "مسار الإدارة وتسيير المشاريع",
     },
     subtitle: {
-      fr: "Chefs de projet, marketing digital et opérations — référentiel métiers actif en Tunisie.",
-      en: "Project coordinators, digital marketing, and business operations roles aligned with local employers.",
-      ar: "تنسيق المشاريع، التسويق الرقمي، والعمليات المرتبطة باحتياجات الشركات.",
+      fr: "Explorez nos roadmaps A–Z en gestion de projet, marketing digital, produit et supply chain avec cours vidéo Simplilearn intégrés.",
+      en: "Explore structured A–Z roadmaps in project management, digital marketing, product, and operations with embedded Simplilearn video courses.",
+      ar: "تصفّح خرائط طريق إدارة المشاريع والتسويق الرقمي وإدارة المنتجات مع دروس Simplilearn المدمجة مباشرة.",
     },
-    comingSoonNote: {
-      fr: "Roadmap vidéo interactive en cours de mise à jour — cette filière sera bientôt enrichie avec nos parcours complets.",
-      en: "Interactive video roadmap is under active curation — this track will be updated soon with full step-by-step modules.",
-      ar: "خريطة الفيديو التفاعلية قيد التحديث حالياً — سيتم إضافة المسارات التفصيلية لهذا التخصص قريباً.",
-    },
+    comingSoonNote: { fr: "", en: "", ar: "" },
   },
   economics: {
     title: {
@@ -60,15 +57,11 @@ const TRACK_LABELS: Record<
       ar: "مسار الاقتصاد والتحليل المالي",
     },
     subtitle: {
-      fr: "Analyse économique, finance d'entreprise et indicateurs de performance en TND.",
-      en: "Economic research, corporate finance, and quantitative decision tracks.",
-      ar: "التحليل الاقتصادي والمالي ومؤشرات الأداء في المؤسسات.",
+      fr: "Explorez nos roadmaps A–Z en finance, comptabilité et macro/microéconomie avec cours vidéo complets (Tony Bell, Jacob Clifford, freeCodeCamp & Simplilearn).",
+      en: "Explore structured A–Z roadmaps in corporate finance, accounting, and macro/microeconomics with full embedded video courses.",
+      ar: "تصفّح خرائط طريق المالية والمحاسبة والاقتصاد الجزئي والكلي مع دورات فيديو كاملة ومدمجة.",
     },
-    comingSoonNote: {
-      fr: "Roadmap vidéo interactive en cours de mise à jour — cette filière sera bientôt mise à jour avec nos cours dédiés.",
-      en: "Interactive video roadmap is under active curation — this track will be updated soon with full guided lessons.",
-      ar: "خريطة الفيديو التفاعلية قيد التحديث حالياً — سيتم تحديث هذا المسار قريباً بالدروس الكاملة.",
-    },
+    comingSoonNote: { fr: "", en: "", ar: "" },
   },
   accounting: {
     title: {
@@ -100,13 +93,30 @@ export function TrackLandingView({
   jobs: PublicJobSummary[];
   detailCopy: DetailCopy;
 }) {
-  const [selectedItSlug, setSelectedItSlug] = useState("frontend-developer");
+  const domainKey: RoadmapDomain | null =
+    trackSlug === "it"
+      ? "it"
+      : trackSlug === "management"
+        ? "management"
+        : trackSlug === "economics" || trackSlug === "accounting"
+          ? "economics"
+          : null;
+
+  const domainCatalog = domainKey ? getRoadmapsByDomain(domainKey) : [];
+  const defaultSlug =
+    trackSlug === "accounting"
+      ? "accountant-financial-reporting"
+      : domainCatalog[0]?.slug ?? "";
+
+  const [selectedSlug, setSelectedSlug] = useState(defaultSlug);
 
   const trackMeta = TRACK_LABELS[trackSlug] ?? TRACK_LABELS.management;
 
-  if (trackSlug === "it") {
+  if (domainKey && domainCatalog.length > 0) {
     const activeEntry =
-      getRoadmapCatalogEntry(selectedItSlug) ?? IT_ROADMAP_CATALOG[0];
+      domainCatalog.find((e) => e.slug === selectedSlug) ??
+      getUnifiedRoadmapEntry(selectedSlug) ??
+      domainCatalog[0];
 
     return (
       <div className="space-y-8">
@@ -119,13 +129,13 @@ export function TrackLandingView({
           </p>
 
           <div className="mt-5 flex flex-wrap gap-2">
-            {IT_ROADMAP_CATALOG.map((entry) => {
+            {domainCatalog.map((entry) => {
               const active = entry.slug === activeEntry.slug;
               return (
                 <button
                   key={entry.slug}
                   type="button"
-                  onClick={() => setSelectedItSlug(entry.slug)}
+                  onClick={() => setSelectedSlug(entry.slug)}
                   className={cn(
                     "cursor-pointer border px-3.5 py-2 text-xs font-bold uppercase tracking-wider transition-colors",
                     active

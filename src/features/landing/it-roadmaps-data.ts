@@ -29,7 +29,9 @@ export type RoadmapDirectoryCategory =
   | "backend"
   | "data"
   | "security"
-  | "skills";
+  | "skills"
+  | "management"
+  | "economics";
 
 export type RoadmapCatalogEntry = {
   slug: string;

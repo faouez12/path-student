@@ -5,10 +5,8 @@ import { useMemo, useState } from "react";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 import type { ItJobCardItem } from "@/features/landing/data";
-import {
-  IT_ROADMAP_CATALOG,
-  type RoadmapDirectoryCategory,
-} from "@/features/landing/it-roadmaps-data";
+import { type RoadmapDirectoryCategory } from "@/features/landing/it-roadmaps-data";
+import { ALL_ROADMAP_CATALOG } from "@/features/roadmaps/catalog";
 
 export type DirectoryCopy = {
   title: string;
@@ -55,45 +53,60 @@ export function RoadmapsDirectoryView({
     count: number;
   }> = useMemo(
     () => [
-      { id: "all", label: copy.catAll, count: IT_ROADMAP_CATALOG.length },
+      { id: "all", label: copy.catAll, count: ALL_ROADMAP_CATALOG.length },
       {
         id: "beginners",
         label: copy.catBeginners,
-        count: IT_ROADMAP_CATALOG.filter((e) => e.category === "beginners").length,
+        count: ALL_ROADMAP_CATALOG.filter((e) => e.category === "beginners").length,
       },
       {
         id: "web",
         label: copy.catWeb,
-        count: IT_ROADMAP_CATALOG.filter((e) => e.category === "web").length,
+        count: ALL_ROADMAP_CATALOG.filter((e) => e.category === "web").length,
       },
       {
         id: "backend",
         label: copy.catBackend,
-        count: IT_ROADMAP_CATALOG.filter((e) => e.category === "backend").length,
+        count: ALL_ROADMAP_CATALOG.filter((e) => e.category === "backend").length,
       },
       {
         id: "data",
         label: copy.catData,
-        count: IT_ROADMAP_CATALOG.filter((e) => e.category === "data").length,
+        count: ALL_ROADMAP_CATALOG.filter((e) => e.category === "data").length,
       },
       {
         id: "security",
         label: copy.catSecurity,
-        count: IT_ROADMAP_CATALOG.filter((e) => e.category === "security").length,
+        count: ALL_ROADMAP_CATALOG.filter((e) => e.category === "security").length,
       },
       {
         id: "skills",
         label: copy.catSkills,
-        count: IT_ROADMAP_CATALOG.filter((e) => e.category === "skills").length,
+        count: ALL_ROADMAP_CATALOG.filter((e) => e.category === "skills").length,
+      },
+      {
+        id: "management",
+        label: locale === "fr" ? "Management" : locale === "ar" ? "الإدارة" : "Management",
+        count: ALL_ROADMAP_CATALOG.filter((e) => e.category === "management").length,
+      },
+      {
+        id: "economics",
+        label:
+          locale === "fr"
+            ? "Économie & Finance"
+            : locale === "ar"
+              ? "الاقتصاد والمالية"
+              : "Economics & Finance",
+        count: ALL_ROADMAP_CATALOG.filter((e) => e.category === "economics").length,
       },
     ],
-    [copy]
+    [copy, locale]
   );
 
   const normalizedQuery = query.trim().toLowerCase();
 
   const filtered = useMemo(() => {
-    return IT_ROADMAP_CATALOG.filter((entry) => {
+    return ALL_ROADMAP_CATALOG.filter((entry) => {
       const catOk =
         selectedCategory === "all" || entry.category === selectedCategory;
       if (!catOk) return false;
@@ -123,7 +136,7 @@ export function RoadmapsDirectoryView({
   }
 
   function countVideos(slug: string): number {
-    const entry = IT_ROADMAP_CATALOG.find((e) => e.slug === slug);
+    const entry = ALL_ROADMAP_CATALOG.find((e) => e.slug === slug);
     if (!entry) return 0;
     return entry.stages.reduce(
       (sum, s) =>

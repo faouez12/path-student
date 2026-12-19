@@ -1,16 +1,14 @@
 import { describe, expect, it } from "vitest";
-import {
-  buildStreamingEmbedUrl,
-  IT_ROADMAP_CATALOG,
-} from "../it-roadmaps-data";
+import { buildStreamingEmbedUrl } from "../it-roadmaps-data";
+import { ALL_ROADMAP_CATALOG } from "@/features/roadmaps/catalog";
 
-describe("IT_ROADMAP_CATALOG (freeCodeCamp unique video invariant)", () => {
-  it("assigns a globally unique 11-char freeCodeCamp youtubeId to every clickable roadmap node button", () => {
+describe("ALL_ROADMAP_CATALOG (IT + Management + Economics unique video invariant)", () => {
+  it("assigns a globally unique 11-char youtubeId to every clickable roadmap node button across all 3 domains", () => {
     const seenVideoIds = new Map<string, string>();
     const duplicates: Array<{ youtubeId: string; first: string; second: string }> = [];
     const buttonIds: string[] = [];
 
-    for (const entry of IT_ROADMAP_CATALOG) {
+    for (const entry of ALL_ROADMAP_CATALOG) {
       expect(entry.stages.length).toBeGreaterThan(0);
 
       for (const stage of entry.stages) {
@@ -53,8 +51,8 @@ describe("IT_ROADMAP_CATALOG (freeCodeCamp unique video invariant)", () => {
   });
 
   it("ensures every relatedSlug resolves cleanly and builds youtube-nocookie streaming URLs", () => {
-    const slugs = new Set(IT_ROADMAP_CATALOG.map((e) => e.slug));
-    for (const entry of IT_ROADMAP_CATALOG) {
+    const slugs = new Set(ALL_ROADMAP_CATALOG.map((e) => e.slug));
+    for (const entry of ALL_ROADMAP_CATALOG) {
       for (const rel of entry.relatedSlugs) {
         expect(slugs.has(rel)).toBe(true);
       }

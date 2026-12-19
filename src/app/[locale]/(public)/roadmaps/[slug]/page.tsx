@@ -2,9 +2,9 @@ import { setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { RoadmapSidebarShell } from "@/components/layout/RoadmapSidebarShell";
 import {
-  getRoadmapCatalogEntry,
-  IT_ROADMAP_CATALOG,
-} from "@/features/landing/it-roadmaps-data";
+  ALL_ROADMAP_CATALOG,
+  getUnifiedRoadmapEntry,
+} from "@/features/roadmaps/catalog";
 import { RoadmapDetailView } from "@/features/roadmaps/components/RoadmapDetailView";
 import {
   getDetailCopy,
@@ -13,7 +13,7 @@ import {
 import { parseLocale } from "@/server/i18n/locale";
 
 export function generateStaticParams() {
-  return IT_ROADMAP_CATALOG.map((entry) => ({ slug: entry.slug }));
+  return ALL_ROADMAP_CATALOG.map((entry) => ({ slug: entry.slug }));
 }
 
 type RoadmapSlugPageProps = {
@@ -27,7 +27,7 @@ export default async function RoadmapSlugPage({
   const locale = parseLocale(rawLocale);
   setRequestLocale(locale);
 
-  const entry = getRoadmapCatalogEntry(slug);
+  const entry = getUnifiedRoadmapEntry(slug);
   if (!entry) {
     notFound();
   }
