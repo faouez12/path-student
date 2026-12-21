@@ -3,12 +3,16 @@
 import {
   ArrowRight,
   CheckCircle2,
+  Compass,
+  PlayCircle,
   Search,
-  Target,
   TrendingUp,
 } from "lucide-react";
 import { useEffect, useState } from "react";
-import { Link, useRouter } from "@/i18n/navigation";
+import { AuthPromptModal } from "@/components/ui/auth-prompt-modal";
+import { TravelCard } from "@/components/ui/card-7";
+import { getJobCoverImage } from "@/features/roadmaps/domain-media";
+import { Link } from "@/i18n/navigation";
 import { ApiClientError, apiFetch } from "@/lib/api";
 import { useSession } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
@@ -48,7 +52,6 @@ export function JobCatalogView({
   initialJobs: CatalogJobItem[];
   copy: JobsCopy;
 }) {
-  const router = useRouter();
   const { data: session } = useSession();
 
   const [jobsList, setJobsList] = useState<CatalogJobItem[]>(initialJobs);
@@ -62,6 +65,8 @@ export function JobCatalogView({
   const [lockingSlug, setLockingSlug] = useState<string | null>(null);
   const [upgradeRequired, setUpgradeRequired] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [pendingGoalSlug, setPendingGoalSlug] = useState<string | null>(null);
 
   useEffect(() => {
     if (!session?.user) return;
@@ -94,9 +99,10 @@ export function JobCatalogView({
     };
   }, [difficultyFilter, locale, query, workModeFilter]);
 
-  async function handleSetDreamJob(jobSlug: string) {
-    if (!session?.user) {
-      router.push("/login");
+  async function handleSetDreamJob(jobSlug: string, skipAuthCheck = false) {
+    if (!skipAuthCheck && !session?.user) {
+      setPendingGoalSlug(jobSlug);
+      setAuthModalOpen(true);
       return;
     }
 
@@ -113,7 +119,8 @@ export function JobCatalogView({
       window.dispatchEvent(new CustomEvent("pathstudent:goal-updated"));
     } catch (err) {
       if (err instanceof ApiClientError && err.status === 401) {
-        router.push("/login");
+        setPendingGoalSlug(jobSlug);
+        setAuthModalOpen(true);
         return;
       }
       if (err instanceof ApiClientError && err.status === 402) {
@@ -148,16 +155,33 @@ export function JobCatalogView({
           </Link>
           .
         </p>
-
-        {dreamJob && (
-          <div className="mt-4 inline-flex items-center gap-2 border border-[#111315] bg-[#111315] px-4 py-2 text-xs font-bold uppercase tracking-wider text-[#F8F7F4]">
-            <CheckCircle2 className="h-4 w-4 text-[#0F766E]" aria-hidden="true" />
-            <span>
-              {copy.currentGoalTemplate.replace("{title}", dreamJob.title)}
-            </span>
-          </div>
-        )}
       </header>
+
+      {/* Active Dream Job Pinned ABOVE Search Bar & All Cards */}
+      {dreamJob && (
+        <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border-2 border-[#0F766E] bg-[#111315] p-6 text-[#F8F7F4] shadow-xl">
+          <div className="space-y-1.5">
+            <p className="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-[#5EEAD4]">
+              <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+              <span>Your Active Dream Job</span>
+            </p>
+            <h2 className="font-[family-name:var(--font-display)] text-3xl font-bold uppercase leading-tight sm:text-4xl">
+              {dreamJob.title}
+            </h2>
+            <p className="text-xs text-[#F8F7F4]/70">
+              Open your personalized roadmap with direct video lessons built for this role.
+            </p>
+          </div>
+          <Link
+            href={`/jobs/${dreamJob.slug}`}
+            className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#0F766E] px-5 text-xs font-bold uppercase tracking-wider text-white transition-colors hover:bg-[#14B8A6]"
+          >
+            <PlayCircle className="h-4 w-4" aria-hidden="true" />
+            <span>Open Roadmap & Videos</span>
+            <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
+          </Link>
+        </section>
+      )}
 
       {upgradeRequired && (
         <div className="flex flex-wrap items-center justify-between gap-3 border border-[#0F766E] bg-[#FFFFFF] px-4 py-3 text-xs text-[#111315]">
@@ -238,92 +262,72 @@ export function JobCatalogView({
           </button>
         </div>
       ) : (
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {jobsList.map((job) => {
             const isActiveGoal = dreamJob?.slug === job.slug;
             return (
-              <article
+              <TravelCard
                 key={job.slug}
-                className={cn(
-                  "flex flex-col justify-between border p-5 transition-colors",
+                imageUrl={getJobCoverImage(job.field.slug, job.slug)}
+                imageAlt={job.title}
+                badge={
                   isActiveGoal
-                    ? "border-2 border-[#111315] bg-white"
-                    : "border-[#111315]/15 bg-[#FFFFFF] hover:border-[#111315] hover:bg-white"
-                )}
-              >
-                <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="border border-[#111315]/15 bg-[#F8F7F4] px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-[#111315]">
-                      {job.field.name}
-                    </span>
-                    <span className="inline-flex items-center gap-1 font-mono text-xs font-bold text-[#0F766E]">
-                      <TrendingUp className="h-3.5 w-3.5" aria-hidden="true" />
-                      {copy.demandLabel}: {job.demandScore}%
-                    </span>
-                  </div>
-
-                  <h2 className="mt-3 font-[family-name:var(--font-display)] text-2xl font-bold uppercase leading-tight text-[#111315]">
-                    {job.title}
-                  </h2>
-                  <p className="mt-1.5 text-xs leading-relaxed text-[#111315]/75">
-                    {job.summary}
-                  </p>
-
-                  <div className="mt-4 flex flex-wrap gap-1.5 text-[11px] font-mono">
-                    <span className="bg-[#0F766E]/15 px-2 py-1 font-bold text-[#111315]">
-                      {job.salaryMinTnd}–{job.salaryMaxTnd} {copy.salaryUnit}
-                    </span>
-                    <span className="border border-[#111315]/15 bg-white px-2 py-1 text-[#111315]">
-                      {copy.workModes[job.workMode]}
-                    </span>
-                    <span className="border border-[#111315]/15 bg-white px-2 py-1 text-[#111315]">
-                      {copy.difficulties[job.difficulty]}
-                    </span>
-                    {job.skillCount > 0 && (
-                      <span className="border border-[#111315]/15 bg-white px-2 py-1 text-[#111315]">
-                        {copy.skillsCountTemplate.replace(
-                          "{count}",
-                          String(job.skillCount)
-                        )}
-                      </span>
-                    )}
-                  </div>
-                </div>
-
-                <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-[#111315]/10 pt-3">
-                  <Link
-                    href={`/jobs/${job.slug}`}
-                    className="inline-flex min-h-9 items-center gap-1 text-xs font-bold uppercase tracking-wider text-[#111315] hover:text-[#0F766E]"
-                  >
-                    <span>{copy.viewDetailBtn}</span>
-                    <ArrowRight
-                      className="h-3.5 w-3.5 rtl:rotate-180"
-                      aria-hidden="true"
-                    />
-                  </Link>
-
-                  <button
-                    type="button"
-                    disabled={isActiveGoal || lockingSlug === job.slug}
-                    onClick={() => handleSetDreamJob(job.slug)}
-                    className={cn(
-                      "inline-flex min-h-9 cursor-pointer items-center gap-1.5 px-3.5 text-xs font-bold uppercase tracking-wider transition-colors",
-                      isActiveGoal
-                        ? "bg-[#0F766E] text-[#F8F7F4]"
-                        : "bg-[#111315] text-[#F8F7F4] hover:bg-[#0F766E] disabled:opacity-60"
-                    )}
-                  >
-                    <Target className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>
-                      {isActiveGoal ? copy.activeGoalBadge : copy.setGoalBtn}
-                    </span>
-                  </button>
-                </div>
-              </article>
+                    ? copy.activeGoalBadge
+                    : `${copy.demandLabel} ${job.demandScore}%`
+                }
+                logo={
+                  isActiveGoal ? (
+                    <CheckCircle2 className="h-5 w-5 text-[#5EEAD4]" aria-hidden="true" />
+                  ) : (
+                    <Compass className="h-5 w-5 text-white/90" aria-hidden="true" />
+                  )
+                }
+                topRight={
+                  <span className="inline-flex items-center gap-1 rounded-full border border-white/25 bg-black/45 px-2.5 py-1 font-mono text-[10px] font-bold text-white backdrop-blur-sm">
+                    <TrendingUp className="h-3 w-3 text-[#5EEAD4]" aria-hidden="true" />
+                    {job.demandScore}%
+                  </span>
+                }
+                title={job.title}
+                location={`${job.field.name} · ${copy.workModes[job.workMode]} · ${copy.difficulties[job.difficulty]}`}
+                overview={job.summary}
+                price={`${job.salaryMinTnd}–${job.salaryMaxTnd}`}
+                pricePeriod={copy.salaryUnit}
+                actionLabel={
+                  isActiveGoal
+                    ? copy.viewDetailBtn
+                    : lockingSlug === job.slug
+                      ? "Saving..."
+                      : copy.setGoalBtn
+                }
+                actionHref={isActiveGoal ? `/jobs/${job.slug}` : undefined}
+                onBookNow={() => {
+                  if (!isActiveGoal) {
+                    void handleSetDreamJob(job.slug);
+                  }
+                }}
+                className={cn(isActiveGoal && "ring-2 ring-[#0F766E]")}
+              />
             );
           })}
         </div>
       )}
+
+      <AuthPromptModal
+        open={authModalOpen}
+        onClose={() => {
+          setAuthModalOpen(false);
+          setPendingGoalSlug(null);
+        }}
+        title="Sign in to save"
+        subtitle="Use your email and password or continue with Google to save your Dream Job."
+        onSuccess={async () => {
+          if (pendingGoalSlug) {
+            await handleSetDreamJob(pendingGoalSlug, true);
+            setPendingGoalSlug(null);
+          }
+        }}
+      />
     </div>
   );
 }

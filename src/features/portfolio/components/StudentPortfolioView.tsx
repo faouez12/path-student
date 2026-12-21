@@ -2,9 +2,12 @@
 
 import {
   Award,
+  Check,
   CheckCircle2,
+  Copy,
   Download,
   ExternalLink,
+  FileUp,
   FolderGit2,
   Globe,
   Lock,
@@ -59,6 +62,9 @@ type PortfolioData = {
     id: string;
     name: string;
     email: string;
+    publicSlug?: string | null;
+    isPublicProfile?: boolean;
+    cvObjectKey?: string | null;
     xp: number;
     streakDays: number;
   } & Partial<StudentProfileDetails>;
@@ -108,6 +114,13 @@ export function StudentPortfolioView({
   const [publicSlug, setPublicSlug] = useState("");
   const [isPublic, setIsPublic] = useState(true);
   const [publicSavedUrl, setPublicSavedUrl] = useState<string | null>(null);
+  const [copiedLink, setCopiedLink] = useState(false);
+
+  const [cvText, setCvText] = useState("");
+  const [cvImporting, setCvImporting] = useState(false);
+  const [cvExtractedSkills, setCvExtractedSkills] = useState<
+    Array<{ slug: string; nameEn: string; nameFr: string }>
+  >([]);
 
   const [projectTitle, setProjectTitle] = useState("");
   const [projectUrl, setProjectUrl] = useState("");
@@ -135,6 +148,13 @@ export function StudentPortfolioView({
         if (cancelled) return;
         setPortfolio(pRes);
         setProjects(projRes.projects);
+        if (pRes.student.publicSlug) {
+          setPublicSlug(pRes.student.publicSlug);
+          setPublicSavedUrl(`/${locale}/p/${pRes.student.publicSlug}`);
+        }
+        if (typeof pRes.student.isPublicProfile === "boolean") {
+          setIsPublic(pRes.student.isPublicProfile);
+        }
         if (pRes.skills[0]?.slug) {
           setProjectSkill(pRes.skills[0].slug);
         }
@@ -174,7 +194,7 @@ export function StudentPortfolioView({
     setErrorMsg(null);
     setFeedbackMsg(null);
     try {
-      const res = await apiFetch<{ publicPath: string }>(
+      await apiFetch<{ publicPath: string }>(
         "/api/student/portfolio/slug",
         {
           method: "PATCH",
@@ -184,12 +204,85 @@ export function StudentPortfolioView({
           }),
         }
       );
-      setPublicSavedUrl(res.publicPath);
-      setFeedbackMsg(res.publicPath);
+      const prettyPath = `/${locale}/p/${publicSlug.trim().toLowerCase()}`;
+      setPublicSavedUrl(prettyPath);
+      setFeedbackMsg(prettyPath);
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : "Could not update URL.");
     } finally {
       setBusy(false);
+    }
+  }
+
+  async function handleCopyPublicUrl() {
+    if (!publicSavedUrl || typeof window === "undefined") return;
+    try {
+      await navigator.clipboard.writeText(`${window.location.origin}${publicSavedUrl}`);
+      setCopiedLink(true);
+      window.setTimeout(() => setCopiedLink(false), 1800);
+    } catch {
+      // Clipboard blocked
+    }
+  }
+
+  async function handleCvFileUpload(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setCvImporting(true);
+    setErrorMsg(null);
+    setFeedbackMsg(null);
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+      const res = await fetch(`/api/student/cv/import?locale=${locale}`, {
+        method: "POST",
+        body: formData,
+      });
+      const json = (await res.json()) as {
+        extractedSkills?: Array<{ slug: string; nameEn: string; nameFr: string }>;
+        seededCount?: number;
+        error?: { message?: string };
+      };
+      if (!res.ok) {
+        throw new Error(json.error?.message || "Could not parse PDF CV.");
+      }
+      setCvExtractedSkills(json.extractedSkills ?? []);
+      setFeedbackMsg(
+        `CV imported (${json.seededCount ?? 0} new skill(s) added as self-declared / AI-parsed).`
+      );
+      setRefreshTick((t) => t + 1);
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : "Could not import CV.");
+    } finally {
+      setCvImporting(false);
+      e.target.value = "";
+    }
+  }
+
+  async function handleCvTextImport(e: React.FormEvent) {
+    e.preventDefault();
+    if (cvText.trim().length < 20) return;
+    setCvImporting(true);
+    setErrorMsg(null);
+    setFeedbackMsg(null);
+    try {
+      const res = await apiFetch<{
+        extractedSkills: Array<{ slug: string; nameEn: string; nameFr: string }>;
+        seededCount: number;
+      }>(`/api/student/cv/import?locale=${locale}`, {
+        method: "POST",
+        body: JSON.stringify({ text: cvText.trim() }),
+      });
+      setCvExtractedSkills(res.extractedSkills ?? []);
+      setCvText("");
+      setFeedbackMsg(
+        `CV text analyzed (${res.seededCount} new skill(s) added as self-declared / AI-parsed).`
+      );
+      setRefreshTick((t) => t + 1);
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : "Could not analyze CV text.");
+    } finally {
+      setCvImporting(false);
     }
   }
 
@@ -296,10 +389,93 @@ export function StudentPortfolioView({
 
       {portfolio && (
         <>
-          {/* Complete Your Profile Bar + ANETI-Aligned Tunisian Editor (Optional after signup!) */}
+          {/* REQUIRED STEP: Upload & Auto-Read CV (no XP / streak / gamification) */}
+          <section
+            className={cn(
+              "space-y-4 rounded-xl border-2 bg-[#FFFFFF] p-6",
+              portfolio.student.cvObjectKey
+                ? "border-[#0F766E]"
+                : "border-amber-500"
+            )}
+          >
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#0F766E]">
+                  {portfolio.student.cvObjectKey
+                    ? "CV Active · Matching Enabled"
+                    : "Required Step · Upload Your CV"}
+                </p>
+                <h2 className="mt-1 flex items-center gap-2 font-[family-name:var(--font-display)] text-2xl font-bold uppercase text-[#111315]">
+                  <FileUp className="h-5 w-5 text-[#0F766E]" aria-hidden="true" />
+                  <span>Upload & Auto-Read Your CV</span>
+                </h2>
+              </div>
+              {portfolio.student.cvObjectKey ? (
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#0F766E] px-3 py-1 font-mono text-[11px] font-bold uppercase text-white">
+                  <CheckCircle2 className="h-3.5 w-3.5" />
+                  CV Read & Stored
+                </span>
+              ) : (
+                <span className="inline-flex items-center rounded-full bg-amber-100 px-3 py-1 font-mono text-[11px] font-bold uppercase text-amber-800">
+                  Required
+                </span>
+              )}
+            </div>
+
+            <p className="text-xs leading-relaxed text-[#111315]/70">
+              Upload your PDF CV (or paste text below). Our reader extracts your real skills, saves them to your profile, and automatically refreshes your job matches.
+            </p>
+
+            <div className="grid gap-4 md:grid-cols-2">
+              <label className="flex min-h-24 cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-[#0F766E] bg-[#F8F7F4] px-4 py-4 text-center text-xs font-bold uppercase tracking-wider text-[#111315] transition-colors hover:bg-[#0F766E] hover:text-[#F8F7F4]">
+                <FileUp className="h-5 w-5" aria-hidden="true" />
+                <span>{cvImporting ? "Reading CV..." : "Upload PDF CV"}</span>
+                <input
+                  type="file"
+                  accept=".pdf,application/pdf"
+                  disabled={cvImporting}
+                  onChange={handleCvFileUpload}
+                  className="sr-only"
+                />
+              </label>
+
+              <form onSubmit={handleCvTextImport} className="flex flex-col gap-2">
+                <textarea
+                  rows={3}
+                  value={cvText}
+                  onChange={(e) => setCvText(e.target.value)}
+                  placeholder="Or paste your CV text here (min 20 characters)..."
+                  className="flex-1 rounded-lg border border-[#111315]/20 bg-white p-2.5 text-xs text-[#111315] outline-none focus:border-[#0F766E]"
+                />
+                <button
+                  type="submit"
+                  disabled={cvImporting || cvText.trim().length < 20}
+                  className="min-h-9 cursor-pointer self-end rounded-md bg-[#111315] px-4 text-[11px] font-bold uppercase tracking-wider text-[#F8F7F4] hover:bg-[#0F766E] disabled:opacity-50"
+                >
+                  Read CV Text
+                </button>
+              </form>
+            </div>
+
+            {cvExtractedSkills.length > 0 && (
+              <div className="flex flex-wrap gap-1.5 border-t border-[#111315]/10 pt-3">
+                {cvExtractedSkills.map((sk) => (
+                  <span
+                    key={sk.slug}
+                    className="rounded-full border border-[#0F766E]/40 bg-[#F8F7F4] px-2.5 py-0.5 text-[10px] font-bold uppercase text-[#111315]"
+                  >
+                    {locale === "fr" ? sk.nameFr : sk.nameEn}
+                  </span>
+                ))}
+              </div>
+            )}
+          </section>
+
+          {/* 5-Step Career Details Wizard (Stable key prevents resetting back to Step 01!) */}
           {portfolio.completion && (
             <TunisianProfileDetailsEditor
-              key={`${portfolio.completion.completionPct}-${portfolio.student.governorate ?? ""}-${portfolio.student.languages?.length ?? 0}-${portfolio.student.formations?.length ?? 0}-${portfolio.student.experiences?.length ?? 0}`}
+              key={portfolio.student.id}
+              locale={locale}
               initial={{
                 governorate: portfolio.student.governorate ?? null,
                 delegation: portfolio.student.delegation ?? null,
@@ -321,42 +497,6 @@ export function StudentPortfolioView({
               onSaved={() => setRefreshTick((t) => t + 1)}
             />
           )}
-
-          {/* Charcoal KPI Summary Bento */}
-          <section className="grid gap-4 sm:grid-cols-4">
-            <div className="bg-[#111315] p-5 text-[#F8F7F4] sm:col-span-2">
-              <p className="font-mono text-[11px] uppercase tracking-wider text-[#0F766E]">
-                {portfolio.student.name}
-              </p>
-              <h2 className="mt-1 font-[family-name:var(--font-display)] text-2xl font-bold uppercase">
-                {portfolio.dreamJob?.title ?? "Career Path Explorer"}
-              </h2>
-              <p className="mt-2 font-mono text-3xl font-extrabold text-[#0F766E]">
-                {portfolio.readinessPct}%
-              </p>
-            </div>
-
-            <div className="border border-[#111315]/15 bg-[#FFFFFF] p-5">
-              <p className="font-mono text-[11px] uppercase tracking-wider text-[#0F766E]">
-                {copy.xpLabel}
-              </p>
-              <p className="mt-2 font-[family-name:var(--font-display)] text-4xl font-bold text-[#111315]">
-                {portfolio.student.xp}
-              </p>
-              <p className="mt-1 text-xs text-[#111315]/65">
-                {copy.streakLabel}: {portfolio.student.streakDays}
-              </p>
-            </div>
-
-            <div className="border border-[#111315]/15 bg-[#FFFFFF] p-5">
-              <p className="font-mono text-[11px] uppercase tracking-wider text-[#0F766E]">
-                {copy.verifiedProjectsLabel}
-              </p>
-              <p className="mt-2 font-[family-name:var(--font-display)] text-4xl font-bold text-[#111315]">
-                {portfolio.verifiedProjectsCount}
-              </p>
-            </div>
-          </section>
 
           <div className="grid gap-6 lg:grid-cols-12">
             {/* Badges & Skills Matrix */}
@@ -454,9 +594,28 @@ export function StudentPortfolioView({
                   <span>{copy.publicToggle}</span>
                 </label>
                 {publicSavedUrl && (
-                  <p className="font-mono text-xs text-[#0F766E]">
-                    {publicSavedUrl}
-                  </p>
+                  <div className="flex flex-wrap items-center justify-between gap-2 border border-[#0F766E]/30 bg-[#F8F7F4] px-3 py-2">
+                    <span className="truncate font-mono text-xs text-[#0F766E]">
+                      {publicSavedUrl}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={handleCopyPublicUrl}
+                      className="inline-flex cursor-pointer items-center gap-1 text-[11px] font-bold uppercase text-[#111315] hover:text-[#0F766E]"
+                    >
+                      {copiedLink ? (
+                        <>
+                          <Check className="h-3.5 w-3.5 text-[#0F766E]" />
+                          <span>Copied</span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="h-3.5 w-3.5" />
+                          <span>Copy Link</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
                 )}
               </form>
 

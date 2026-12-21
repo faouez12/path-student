@@ -16,6 +16,7 @@ import {
   parseCvTextToSkills,
 } from "@/server/services/cv-parser";
 import { computeStudentReadiness } from "@/server/services/readiness";
+import { recomputeMatchesForStudent } from "@/server/services/matching-engine";
 import { ensureBucketExists, getStorageClient } from "@/server/storage";
 
 const MAX_CV_BYTES = 10 * 1024 * 1024;
@@ -47,17 +48,23 @@ export async function POST(request: Request) {
       const buffer = Buffer.from(await file.arrayBuffer());
       extractedText = extractTextFromPdfBuffer(buffer);
 
-      await ensureBucketExists();
-      const { S3_BUCKET } = getEnv();
-      uploadedObjectKey = `cvs/${user.id}/imported-${Date.now()}.pdf`;
-      await getStorageClient().send(
-        new PutObjectCommand({
-          Bucket: S3_BUCKET,
-          Key: uploadedObjectKey,
-          Body: buffer,
-          ContentType: file.type || "application/pdf",
-        })
-      );
+      try {
+        await ensureBucketExists();
+        const { S3_BUCKET } = getEnv();
+        const candidateKey = `cvs/${user.id}/imported-${Date.now()}.pdf`;
+        await getStorageClient().send(
+          new PutObjectCommand({
+            Bucket: S3_BUCKET,
+            Key: candidateKey,
+            Body: buffer,
+            ContentType: file.type || "application/pdf",
+          })
+        );
+        uploadedObjectKey = candidateKey;
+      } catch {
+        // Storage may be offline locally; continue with text extraction & skill parsing
+        uploadedObjectKey = null;
+      }
     } else {
       const body = (await request.json()) as { text?: unknown };
       if (typeof body.text !== "string" || body.text.trim().length < 20) {
@@ -128,25 +135,37 @@ export async function POST(request: Request) {
     }
 
     const existingProfile = existingProfileRows[0];
+    const profileUpdate: Partial<typeof studentProfiles.$inferInsert> = {
+      lastActivityAt: now,
+      updatedAt: now,
+    };
     if (!existingProfile?.fieldId && suggestedFieldRows[0]) {
+      profileUpdate.fieldId = suggestedFieldRows[0].id;
+    }
+    if (uploadedObjectKey) {
+      profileUpdate.cvObjectKey = uploadedObjectKey;
+    }
+
+    if (profileUpdate.fieldId || profileUpdate.cvObjectKey) {
       await db
         .insert(studentProfiles)
         .values({
           userId: user.id,
-          fieldId: suggestedFieldRows[0].id,
-          lastActivityAt: now,
+          ...profileUpdate,
         })
         .onConflictDoUpdate({
           target: studentProfiles.userId,
-          set: {
-            fieldId: suggestedFieldRows[0].id,
-            lastActivityAt: now,
-            updatedAt: now,
-          },
+          set: profileUpdate,
         });
     }
 
-    const readiness = await computeStudentReadiness(user.id, locale);
+    const [readiness, matchRefresh] = await Promise.all([
+      computeStudentReadiness(user.id, locale),
+      recomputeMatchesForStudent(user.id).catch(() => ({
+        matchedCount: 0,
+        topScore: 0,
+      })),
+    ]);
 
     return NextResponse.json({
       detectedFieldSlug: parsed.suggestedFieldSlug,
@@ -158,6 +177,7 @@ export async function POST(request: Request) {
       })),
       seededCount,
       readiness,
+      matchRefresh,
     });
   } catch (error) {
     return handleApiError(error);

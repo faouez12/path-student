@@ -1,6 +1,7 @@
 import { setRequestLocale } from "next-intl/server";
 import { JobDetailView } from "@/features/jobs/components/JobDetailView";
 import { getJobsCopy } from "@/features/jobs/copy";
+import { getDetailCopy } from "@/features/roadmaps/copy";
 import { parseLocale } from "@/server/i18n/locale";
 
 type JobDetailPageProps = {
@@ -12,6 +13,9 @@ export default async function JobDetailPage({ params }: JobDetailPageProps) {
   const locale = parseLocale(rawLocale);
   setRequestLocale(locale);
 
-  const copy = await getJobsCopy();
-  return <JobDetailView slug={slug} locale={locale} copy={copy} />;
+  const [copy, detailCopy] = await Promise.all([
+    getJobsCopy(),
+    getDetailCopy(),
+  ]);
+  return <JobDetailView slug={slug} locale={locale} copy={copy} detailCopy={detailCopy} />;
 }

@@ -2,6 +2,8 @@
 
 import { useTranslations } from "next-intl";
 import { type ReactNode } from "react";
+import { useSession } from "@/lib/auth-client";
+import { AppShell } from "./AppShell";
 import { SkordNavbar, type SkordNavbarCopy } from "./SkordNavbar";
 
 export type RoadmapSidebarCopy = {
@@ -20,8 +22,9 @@ export type RoadmapSidebarCopy = {
 };
 
 /**
- * Unified Skørd public shell: floating smoked-glass top navbar (no left sidebar)
- * over Warm Bone Cream (#F8F7F4) editorial canvas.
+ * Auth-aware shell for Roadmaps & Tracks:
+ * - Signed-in user: keeps the left workspace AppShell sidebar (NO top public navbar).
+ * - Logged-out visitor (opened from Home): shows the public SkordNavbar exactly as before.
  */
 export function RoadmapSidebarShell({
   copy,
@@ -31,6 +34,11 @@ export function RoadmapSidebarShell({
   children: ReactNode;
 }) {
   const tNav = useTranslations("nav");
+  const { data: session } = useSession();
+
+  if (session?.user) {
+    return <AppShell>{children}</AppShell>;
+  }
 
   const skordCopy: SkordNavbarCopy = {
     menuLabel: tNav("skord.menu"),

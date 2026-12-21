@@ -15,6 +15,7 @@ import { handleApiError } from "@/server/http/errors";
 import { parseLocale, pickLocalized } from "@/server/i18n/locale";
 import { computeStudentReadiness } from "@/server/services/readiness";
 import { computeStudentProfileCompletion } from "@/server/services/profile-completion";
+import { recomputeMatchesForStudent } from "@/server/services/matching-engine";
 
 const languageItemSchema = z.object({
   code: z.enum(["ar", "fr", "en", "de", "es", "it"]),
@@ -180,6 +181,9 @@ export async function GET(request: Request) {
         githubUrl: profile?.githubUrl ?? null,
         linkedinUrl: profile?.linkedinUrl ?? null,
         publicSlug: profile?.publicSlug ?? null,
+        isPublicProfile: profile?.isPublicProfile ?? true,
+        discoverableByCompanies: profile?.discoverableByCompanies ?? false,
+        cvObjectKey: profile?.cvObjectKey ?? null,
         xp: profile?.xp ?? 0,
         streakDays: profile?.streakDays ?? 0,
       },
@@ -251,7 +255,13 @@ export async function PATCH(request: Request) {
         set: updateSet,
       });
 
-    return NextResponse.json({ ok: true });
+    // Immediately refresh AI job matches using the updated Portfolio
+    const matchRefresh = await recomputeMatchesForStudent(user.id).catch(() => ({
+      matchedCount: 0,
+      topScore: 0,
+    }));
+
+    return NextResponse.json({ ok: true, matchRefresh });
   } catch (error) {
     return handleApiError(error);
   }

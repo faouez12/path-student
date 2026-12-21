@@ -9,8 +9,14 @@ import {
   TrendingUp,
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
-import { RoadmapTreeVisualizer } from "@/features/onboarding/components/RoadmapTreeVisualizer";
-import { buildJobBlueprintStages } from "@/features/onboarding/roadmap-blueprints";
+import {
+  getRoadmapsByDomain,
+  getUnifiedRoadmapEntry,
+} from "@/features/roadmaps/catalog";
+import {
+  RoadmapDetailView,
+  type DetailCopy,
+} from "@/features/roadmaps/components/RoadmapDetailView";
 import { Link, useRouter } from "@/i18n/navigation";
 import { ApiClientError, apiFetch } from "@/lib/api";
 import { useSession } from "@/lib/auth-client";
@@ -55,10 +61,12 @@ export function JobDetailView({
   slug,
   locale,
   copy,
+  detailCopy,
 }: {
   slug: string;
   locale: SupportedLocale;
   copy: JobsCopy;
+  detailCopy: DetailCopy;
 }) {
   const router = useRouter();
   const { data: session } = useSession();
@@ -103,17 +111,34 @@ export function JobDetailView({
     };
   }, [locale, session?.user]);
 
-  const blueprintStages = useMemo(() => {
-    if (!job) return [];
-    return buildJobBlueprintStages({
-      jobSlug: job.slug,
-      fieldSlug: job.field.slug,
-      jobTitle: job.title,
-      dailyTasks: job.dailyTasks,
-      skillNames: job.skills.map((s) => s.name),
-      locale,
-    });
-  }, [job, locale]);
+  const matchedRoadmap = useMemo(() => {
+    const exact = getUnifiedRoadmapEntry(slug);
+    if (exact) return exact;
+
+    const aliasMap: Record<string, string> = {
+      "backend-api-developer": "backend-developer",
+      "ai-llm-engineer": "ai-engineer",
+      "devops-cloud-engineer": "devops-engineer",
+      "junior-cyber-security-analyst": "cyber-security",
+      "qa-automation-engineer": "qa-engineer",
+      "data-analyst": "data-bi-analyst",
+      "digital-marketer": "digital-marketing-specialist",
+      "accountant": "accountant-financial-reporting",
+      "economist": "macroeconomics-policy-analyst",
+    };
+    if (aliasMap[slug]) {
+      const aliased = getUnifiedRoadmapEntry(aliasMap[slug]);
+      if (aliased) return aliased;
+    }
+
+    const fieldSlug = job?.field.slug ?? "";
+    const domain = fieldSlug.includes("econ") || fieldSlug.includes("fin") || fieldSlug.includes("account")
+      ? "economics"
+      : fieldSlug.includes("manage") || fieldSlug.includes("market")
+        ? "management"
+        : "it";
+    return getRoadmapsByDomain(domain)[0];
+  }, [job?.field, slug]);
 
   async function handleLockGoal() {
     if (!session?.user) {
@@ -257,8 +282,23 @@ export function JobDetailView({
         </div>
       )}
 
-      {/* Daily Tasks + Required Skills */}
-      <div className="grid gap-6 lg:grid-cols-12">
+      {/* Direct Interactive Video Roadmap (Top — same clean experience as /tracks/it) */}
+      {matchedRoadmap && (
+        <section className="space-y-3 border-t border-[#111315]/15 pt-6">
+          <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#0F766E]">
+            Direct Learning Roadmap · Click any title to watch the video
+          </p>
+          <RoadmapDetailView
+            key={matchedRoadmap.slug}
+            entry={matchedRoadmap}
+            locale={locale}
+            copy={detailCopy}
+          />
+        </section>
+      )}
+
+      {/* Daily Tasks + Required Skills (Bottom) */}
+      <div className="grid gap-6 border-t border-[#111315]/15 pt-6 lg:grid-cols-12">
         <section className="border border-[#111315]/15 bg-[#FFFFFF] p-6 lg:col-span-5">
           <h2 className="font-[family-name:var(--font-display)] text-2xl font-bold uppercase text-[#111315]">
             {copy.dailyTasksTitle}
@@ -312,14 +352,6 @@ export function JobDetailView({
           </div>
         </section>
       </div>
-
-      {/* Full A-to-Z Roadmap Tree Visualizer */}
-      <RoadmapTreeVisualizer
-        stages={blueprintStages}
-        jobTitle={job.title}
-        locale={locale}
-        requiredSkills={job.skills}
-      />
 
       {/* Backup Jobs */}
       {job.backupJobs.length > 0 && (

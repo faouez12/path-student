@@ -124,6 +124,10 @@ export const studentProfiles = pgTable(
     streakDays: integer("streak_days").notNull().default(0),
     publicSlug: text("public_slug").unique(),
     isPublicProfile: boolean("is_public_profile").notNull().default(true),
+    discoverableByCompanies: boolean("discoverable_by_companies").notNull().default(false),
+    jobAlertFrequency: text("job_alert_frequency").notNull().default("weekly"),
+    jobAlertMinScore: integer("job_alert_min_score").notNull().default(70),
+    cvObjectKey: text("cv_object_key"),
     lastActivityAt: timestamp("last_activity_at", { withTimezone: true })
       .defaultNow()
       .notNull(),

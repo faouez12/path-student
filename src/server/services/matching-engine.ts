@@ -530,6 +530,180 @@ export async function matchAndNotifyForOpportunity(
 }
 
 /**
+ * Recomputes 6-factor AI recommendations across all active opportunities for a single student.
+ * Triggered whenever the student updates their Portfolio, imports a CV, or requests a refresh.
+ */
+export async function recomputeMatchesForStudent(
+  userId: string
+): Promise<{ matchedCount: number; topScore: number }> {
+  const db = getDb();
+
+  const [
+    [stu],
+    scoreRows,
+    approvedProjectRows,
+    questRows,
+    doneCourseRows,
+    offerRows,
+  ] = await Promise.all([
+    db
+      .select()
+      .from(studentProfiles)
+      .where(eq(studentProfiles.userId, userId))
+      .limit(1),
+    db
+      .select({
+        skillId: userSkillScores.skillId,
+        achievedLevel: userSkillScores.achievedLevel,
+        verificationStatus: userSkillScores.verificationStatus,
+        slug: skills.slug,
+        nameEn: skills.nameEn,
+        category: skills.category,
+      })
+      .from(userSkillScores)
+      .innerJoin(skills, eq(userSkillScores.skillId, skills.id))
+      .where(eq(userSkillScores.userId, userId)),
+    db
+      .select({ id: mentorReviews.id })
+      .from(mentorReviews)
+      .where(
+        and(
+          eq(mentorReviews.studentUserId, userId),
+          eq(mentorReviews.status, "approved")
+        )
+      ),
+    db
+      .select({ id: questAttempts.id })
+      .from(questAttempts)
+      .where(
+        and(
+          eq(questAttempts.userId, userId),
+          eq(questAttempts.status, "submitted")
+        )
+      ),
+    db
+      .select({ id: roadmapItems.id })
+      .from(roadmapItems)
+      .where(
+        and(
+          eq(roadmapItems.userId, userId),
+          eq(roadmapItems.status, "done")
+        )
+      ),
+    db
+      .select({
+        id: internships.id,
+        title: internships.title,
+        fieldId: internships.fieldId,
+        category: internships.category,
+        city: internships.city,
+        workMode: internships.workMode,
+        externalUrl: internships.externalUrl,
+        externalCompanyName: internships.externalCompanyName,
+        companyName: companyProfiles.companyName,
+      })
+      .from(internships)
+      .innerJoin(companyProfiles, eq(internships.companyId, companyProfiles.id))
+      .where(eq(internships.isActive, true)),
+  ]);
+
+  if (offerRows.length === 0) {
+    return { matchedCount: 0, topScore: 0 };
+  }
+
+  const offerIds = offerRows.map((o) => o.id);
+  const reqRows = await db
+    .select({
+      internshipId: internshipSkills.internshipId,
+      skillId: internshipSkills.skillId,
+      requiredLevel: internshipSkills.requiredLevel,
+      weight: internshipSkills.weight,
+      slug: skills.slug,
+      nameEn: skills.nameEn,
+      category: skills.category,
+    })
+    .from(internshipSkills)
+    .innerJoin(skills, eq(internshipSkills.skillId, skills.id))
+    .where(inArray(internshipSkills.internshipId, offerIds));
+
+  const reqsByOffer = new Map<string, typeof reqRows>();
+  for (const r of reqRows) {
+    const list = reqsByOffer.get(r.internshipId) ?? [];
+    list.push(r);
+    reqsByOffer.set(r.internshipId, list);
+  }
+
+  const studentMatchProfile: StudentMatchProfile = {
+    userId,
+    city: stu?.city ?? null,
+    governorate: stu?.governorate ?? null,
+    country: stu?.country ?? "TN",
+    academicLevel: stu?.academicLevel ?? "l2",
+    fieldId: stu?.fieldId ?? null,
+    xp: stu?.xp ?? 0,
+    hasPublicPortfolio: Boolean(stu?.publicSlug),
+    approvedProjectsCount: approvedProjectRows.length,
+    submittedQuestsCount: questRows.length,
+    completedCoursesCount: doneCourseRows.length,
+    experiencesCount: stu?.experiences?.length ?? 0,
+    formationsCount: stu?.formations?.length ?? 0,
+    languagesCount: stu?.languages?.length ?? 0,
+    preferredContractTypes: stu?.preferredContractTypes ?? [],
+    workModePreference: stu?.workModePreference ?? "any",
+    skillScores: scoreRows,
+  };
+
+  const now = new Date();
+  let topScore = 0;
+
+  for (const offer of offerRows) {
+    const result = computeSixFactorMatch(studentMatchProfile, {
+      id: offer.id,
+      title: offer.title,
+      companyName: offer.externalCompanyName || offer.companyName,
+      fieldId: offer.fieldId,
+      category: offer.category,
+      city: offer.city,
+      workMode: offer.workMode,
+      externalUrl: offer.externalUrl,
+      requiredSkills: reqsByOffer.get(offer.id) ?? [],
+    });
+    if (result.overallScore > topScore) topScore = result.overallScore;
+
+    await db
+      .insert(opportunityRecommendations)
+      .values({
+        userId,
+        internshipId: offer.id,
+        overallScore: result.overallScore,
+        breakdown: result.breakdown,
+        matchingSkills: result.matchingSkills,
+        missingSkills: result.missingSkills,
+        reasons: result.reasons,
+        concerns: result.concerns,
+        updatedAt: now,
+      })
+      .onConflictDoUpdate({
+        target: [
+          opportunityRecommendations.userId,
+          opportunityRecommendations.internshipId,
+        ],
+        set: {
+          overallScore: result.overallScore,
+          breakdown: result.breakdown,
+          matchingSkills: result.matchingSkills,
+          missingSkills: result.missingSkills,
+          reasons: result.reasons,
+          concerns: result.concerns,
+          updatedAt: now,
+        },
+      });
+  }
+
+  return { matchedCount: offerRows.length, topScore };
+}
+
+/**
  * Returns ranked AI recommendations for a student with transparent score breakdowns.
  */
 export async function getStudentRecommendations(userId: string, limit = 25) {

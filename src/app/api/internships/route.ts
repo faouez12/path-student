@@ -1,6 +1,7 @@
 import { and, desc, eq, ilike, inArray, or, type SQL } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { getOptionalAuth } from "@/server/auth/guards";
+import { maybeTriggerAutoSync } from "@/server/collectors/auto-sync";
 import { getDb } from "@/server/db";
 import {
   applications,
@@ -8,6 +9,8 @@ import {
   fields,
   internshipSkills,
   internships,
+  opportunityRecommendations,
+  opportunitySources,
   userSkillScores,
 } from "@/server/db/schema";
 import { handleApiError } from "@/server/http/errors";
@@ -21,6 +24,9 @@ import { computeStudentReadiness } from "@/server/services/readiness";
  */
 export async function GET(request: Request) {
   try {
+    // Non-blocking 6-hour smart auto-sync + 3-tier expiration cleanup
+    maybeTriggerAutoSync();
+
     const auth = await getOptionalAuth(request.headers);
     const { searchParams } = new URL(request.url);
     const locale = parseLocale(
@@ -31,6 +37,7 @@ export async function GET(request: Request) {
     const workMode = searchParams.get("workMode")?.trim() || "";
     const paidParam = searchParams.get("paid")?.trim();
     const query = searchParams.get("q")?.trim() || "";
+    const sortMode = searchParams.get("sort")?.trim() || "match";
 
     const db = getDb();
     const conditions: SQL[] = [eq(internships.isActive, true)];
@@ -69,7 +76,10 @@ export async function GET(request: Request) {
         minReadinessPct: internships.minReadinessPct,
         latitude: internships.latitude,
         longitude: internships.longitude,
+        publishedAt: internships.publishedAt,
+        collectedAt: internships.collectedAt,
         createdAt: internships.createdAt,
+        sourceName: opportunitySources.name,
         fieldSlug: fields.slug,
         fieldNameFr: fields.nameFr,
         fieldNameEn: fields.nameEn,
@@ -81,6 +91,7 @@ export async function GET(request: Request) {
       .from(internships)
       .innerJoin(fields, eq(internships.fieldId, fields.id))
       .innerJoin(companyProfiles, eq(internships.companyId, companyProfiles.id))
+      .leftJoin(opportunitySources, eq(internships.sourceId, opportunitySources.id))
       .where(and(...conditions))
       .orderBy(desc(internships.isSponsored), desc(internships.createdAt));
 
@@ -105,9 +116,18 @@ export async function GET(request: Request) {
     let studentReadinessPct = 0;
     let canOneClickApply = false;
     const appliedInternshipIds = new Set<string>();
+    const recByOfferId = new Map<
+      string,
+      {
+        overallScore: number;
+        matchingSkills: string[];
+        missingSkills: string[];
+        reasons: string[];
+      }
+    >();
 
     if (isStudent && auth) {
-      const [scores, readiness, entitlements, myApps] = await Promise.all([
+      const [scores, readiness, entitlements, myApps, myRecs] = await Promise.all([
         db
           .select({
             skillId: userSkillScores.skillId,
@@ -121,6 +141,16 @@ export async function GET(request: Request) {
           .select({ internshipId: applications.internshipId })
           .from(applications)
           .where(eq(applications.studentUserId, auth.user.id)),
+        db
+          .select({
+            internshipId: opportunityRecommendations.internshipId,
+            overallScore: opportunityRecommendations.overallScore,
+            matchingSkills: opportunityRecommendations.matchingSkills,
+            missingSkills: opportunityRecommendations.missingSkills,
+            reasons: opportunityRecommendations.reasons,
+          })
+          .from(opportunityRecommendations)
+          .where(eq(opportunityRecommendations.userId, auth.user.id)),
       ]);
       studentScores = scores;
       studentReadinessPct = readiness.readinessPct;
@@ -128,12 +158,16 @@ export async function GET(request: Request) {
       for (const app of myApps) {
         appliedInternshipIds.add(app.internshipId);
       }
+      for (const rec of myRecs) {
+        recByOfferId.set(rec.internshipId, rec);
+      }
     }
 
     const items = offerRows.map((offer) => {
       const offerReqs = reqsByOfferId.get(offer.id) ?? [];
+      const fullRec = recByOfferId.get(offer.id);
       const matchScorePct = isStudent
-        ? calculateMatchFromRows(offerReqs, studentScores)
+        ? (fullRec?.overallScore ?? calculateMatchFromRows(offerReqs, studentScores))
         : null;
 
       let blockReason: "sign_in_required" | "readiness_too_low" | "upgrade_required" | null =
@@ -182,18 +216,27 @@ export async function GET(request: Request) {
           slug: offer.companySlug,
           isVerifiedPartner: offer.externalUrl ? false : offer.companyVerified,
         },
+        sourceName: offer.sourceName || (offer.externalUrl ? "External" : "Partner"),
+        publishedAt: (offer.publishedAt ?? offer.collectedAt ?? offer.createdAt).toISOString(),
         matchScorePct,
+        matchingSkills: fullRec?.matchingSkills ?? [],
+        missingSkills: fullRec?.missingSkills ?? [],
+        matchReasons: fullRec?.reasons ?? [],
         alreadyApplied: appliedInternshipIds.has(offer.id),
         canApply: isStudent && blockReason === null && !appliedInternshipIds.has(offer.id),
         blockReason,
       };
     });
 
-    if (isStudent) {
+    if (isStudent && sortMode === "match") {
       items.sort((a, b) => {
         if (a.isSponsored !== b.isSponsored) return a.isSponsored ? -1 : 1;
         return (b.matchScorePct ?? 0) - (a.matchScorePct ?? 0);
       });
+    } else if (sortMode === "newest") {
+      items.sort(
+        (a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime()
+      );
     }
 
     return NextResponse.json({
