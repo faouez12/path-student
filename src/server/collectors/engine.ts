@@ -278,8 +278,19 @@ export async function runAdapterSync(
     }
 
     const now = new Date();
+    const maxAgeCutoffMs = now.getTime() - 7 * 24 * 60 * 60 * 1000;
 
     for (const item of listings) {
+      // Skip offers with missing/invalid apply URLs (prevents dead Apply buttons!)
+      if (!item.externalUrl || !/^https?:\/\//i.test(item.externalUrl.trim())) {
+        continue;
+      }
+
+      // Enforce strict max 7-day freshness on collected offers
+      if (item.publishedAt && item.publishedAt.getTime() < maxAgeCutoffMs) {
+        continue;
+      }
+
       const contentHash = computeContentHash({
         title: item.title,
         companyName: item.companyName,

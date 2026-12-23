@@ -26,7 +26,7 @@ import {
   getJobCoverImage,
 } from "@/features/roadmaps/domain-media";
 import { getRoadmapHrefForSkill } from "@/features/roadmaps/skill-links";
-import { Link } from "@/i18n/navigation";
+import { Link, useRouter } from "@/i18n/navigation";
 import { ApiClientError, apiFetch } from "@/lib/api";
 import { useSession } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
@@ -237,6 +237,7 @@ export function InternshipsHubView({
   const [offers, setOffers] = useState<InternshipOffer[]>([]);
   const [recommendations, setRecommendations] = useState<RecommendationRow[]>([]);
   const [savedRows, setSavedRows] = useState<SavedRow[]>([]);
+  const router = useRouter();
   const [applications, setApplications] = useState<ApplicationRow[]>([]);
   const [savingId, setSavingId] = useState<string | null>(null);
   const [refreshingMatches, setRefreshingMatches] = useState(false);
@@ -896,22 +897,10 @@ export function InternshipsHubView({
                   }
                   price={`${rec.overallScore}%`}
                   pricePeriod="AI Match"
-                  actionLabel="Prepare & Apply"
-                  onBookNow={() =>
-                    setLaunchpadJob({
-                      id: opp.id,
-                      title: opp.title,
-                      companyName: opp.companyName,
-                      city: opp.city,
-                      workMode: opp.workMode,
-                      category: opp.category,
-                      externalUrl: opp.externalUrl,
-                      matchScorePct: rec.overallScore,
-                      matchingSkills: rec.matchingSkills,
-                      missingSkills: rec.missingSkills,
-                      matchReasons: rec.reasons,
-                    })
-                  }
+                  actionLabel="Apply"
+                  className="cursor-pointer"
+                  onClick={() => router.push(`/internships/${opp.id}`)}
+                  onBookNow={() => router.push(`/internships/${opp.id}`)}
                 />
               );
             })}
@@ -1130,23 +1119,10 @@ export function InternshipsHubView({
                             ? `Match · ${offer.sourceName || offer.field.name}`
                             : offer.field.name
                         }
-                        actionLabel="Prepare & Apply"
-                        onBookNow={() =>
-                          setLaunchpadJob({
-                            id: offer.id,
-                            title: offer.title,
-                            companyName: offer.company.name,
-                            city: offer.city,
-                            workMode: offer.workMode,
-                            category: offer.category,
-                            description: offer.description,
-                            sourceName: offer.sourceName,
-                            externalUrl: offer.externalUrl ?? null,
-                            matchScorePct: offer.matchScorePct,
-                            matchingSkills: offer.matchingSkills ?? [],
-                            missingSkills: offer.missingSkills ?? [],
-                          })
-                        }
+                        actionLabel="Apply"
+                        className="cursor-pointer"
+                        onClick={() => router.push(`/internships/${offer.id}`)}
+                        onBookNow={() => router.push(`/internships/${offer.id}`)}
                       />
                     );
                   })}

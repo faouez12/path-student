@@ -128,8 +128,8 @@ const TravelCard = React.forwardRef<HTMLDivElement, TravelCardProps>(
             {topRight && <div className="relative z-10">{topRight}</div>}
           </div>
 
-          {/* Middle Section: Details (slides up smoothly on hover) */}
-          <div className="space-y-2.5 transition-transform duration-500 ease-in-out group-hover:-translate-y-14">
+          {/* Middle Section: Details (always lifted on mobile touch; slides up on desktop hover) */}
+          <div className="space-y-2.5 max-md:-translate-y-14 md:transition-transform md:duration-500 md:ease-in-out md:group-hover:-translate-y-14">
             <div>
               <h3 className="line-clamp-2 text-2xl font-bold leading-tight text-white">
                 {title}
@@ -149,8 +149,8 @@ const TravelCard = React.forwardRef<HTMLDivElement, TravelCardProps>(
             {secondarySlot}
           </div>
 
-          {/* Bottom Section: Metric & Action Button (revealed on hover) */}
-          <div className="absolute -bottom-24 left-0 w-full p-6 opacity-0 transition-all duration-500 ease-in-out group-hover:bottom-0 group-hover:opacity-100">
+          {/* Bottom Section: Always visible on mobile touch; revealed on desktop hover */}
+          <div className="absolute left-0 w-full p-6 max-md:bottom-0 max-md:opacity-100 md:-bottom-24 md:opacity-0 md:transition-all md:duration-500 md:ease-in-out md:group-hover:bottom-0 md:group-hover:opacity-100">
             <div className="flex items-end justify-between gap-3">
               <div className="min-w-0">
                 {price !== undefined && (

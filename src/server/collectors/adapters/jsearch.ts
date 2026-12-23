@@ -59,7 +59,7 @@ export const jsearchAdapter: SourceAdapter = {
     const endpoint = new URL("https://jsearch.p.rapidapi.com/search-v2");
     endpoint.searchParams.set("query", query);
     endpoint.searchParams.set("country", "tn");
-    endpoint.searchParams.set("date_posted", "month");
+    endpoint.searchParams.set("date_posted", "week");
 
     const res = await fetch(endpoint.toString(), {
       signal: AbortSignal.timeout(25000),
