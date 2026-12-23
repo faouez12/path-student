@@ -851,8 +851,11 @@ function PlayerRig({
 }) {
   const { camera, gl } = useThree();
   const keys = useRef<Record<string, boolean>>({});
-  // Spawn inside the larger Center Hall facing North toward the Nafoura, Kiosks, and 3 Room Doors
+  // Spawn inside the larger Center Hall facing North with a small random X offset applied on mount
   const pos = useRef<[number, number, number]>([0, 0, 6.2]);
+  useEffect(() => {
+    pos.current = [Number(((Math.random() - 0.5) * 3.2).toFixed(2)), 0, 6.2];
+  }, []);
   const rotY = useRef<number>(Math.PI);
   const pitch = useRef<number>(-0.04);
   const isMovingRef = useRef(false);

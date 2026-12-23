@@ -212,6 +212,11 @@ export function VirtualRoomClient({ roomId }: { roomId: string }) {
   const [remoteTvPresenters, setRemoteTvPresenters] = useState<Partial<Record<RoomId, string>>>({});
   const [phoneShareModalOpen, setPhoneShareModalOpen] = useState(false);
   const [phoneShareLink, setPhoneShareLink] = useState("");
+  const [joinGate, setJoinGate] = useState<
+    null | { type: "not_found" } | { type: "password"; name: string; error?: string }
+  >(null);
+  const [gatePassword, setGatePassword] = useState("");
+  const [socketInstance, setSocketInstance] = useState<Socket | null>(null);
   const mobileInputRef = useRef<MobileInputState>({ moveX: 0, moveY: 0 });
   const [joyKnob, setJoyKnob] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
   const joyOrigin = useRef<{ x: number; y: number; id: number } | null>(null);
@@ -427,11 +432,26 @@ export function VirtualRoomClient({ roomId }: { roomId: string }) {
     };
 
     socket.on("connect", () => {
+      setSocketInstance(socket);
       setMultiplayerStatus("live");
-      socket.emit("join", roomId);
+      let savedPass = "";
+      try {
+        savedPass = window.sessionStorage.getItem(`room-pass:${roomId}`) || "";
+      } catch {
+        // Ignore
+      }
+      socket.emit("join", { code: roomId, password: savedPass });
     });
     socket.on("connect_error", () => setMultiplayerStatus("solo"));
+    socket.on("join-error", (err: { error?: string; name?: string }) => {
+      if (err?.error === "ROOM_NOT_FOUND") {
+        setJoinGate({ type: "not_found" });
+      } else if (err?.error === "WRONG_PASSWORD") {
+        setJoinGate({ type: "password", name: err.name || roomId });
+      }
+    });
     socket.on("joined-room", () => {
+      setJoinGate(null);
       // Immediately publish presence so stationary players show up right away
       emitSelfPresence();
     });
@@ -779,6 +799,112 @@ export function VirtualRoomClient({ roomId }: { roomId: string }) {
             void refetchSession();
           }}
         />
+      </div>
+    );
+  }
+
+  if (joinGate?.type === "not_found") {
+    return (
+      <div className="flex h-screen w-screen items-center justify-center bg-[#111315] p-6 text-center text-[#F8F7F4]">
+        <div className="w-full max-w-md space-y-4 rounded-2xl border border-white/15 bg-[#191C20] p-8 shadow-2xl">
+          <p className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-rose-400">
+            Room Not Found
+          </p>
+          <h1 className="font-[family-name:var(--font-display)] text-3xl font-bold uppercase tracking-tight">
+            &ldquo;{roomId}&rdquo; Does Not Exist
+          </h1>
+          <p className="text-sm text-white/70">
+            Double-check the room code you entered, or head back to the Lobby to join Main Campus or create a new room.
+          </p>
+          <div className="flex flex-wrap justify-center gap-3 pt-2">
+            <button
+              type="button"
+              onClick={() => router.push("/rooms/main-campus")}
+              className="cursor-pointer rounded-xl bg-[#0F766E] px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#148078]"
+            >
+              Join Main Campus
+            </button>
+            <button
+              type="button"
+              onClick={() => router.push("/rooms")}
+              className="cursor-pointer rounded-xl border border-white/20 bg-white/5 px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-white/15"
+            >
+              Back to Rooms
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (joinGate?.type === "password") {
+    return (
+      <div className="flex h-screen w-screen items-center justify-center bg-[#111315] p-6 text-center text-[#F8F7F4]">
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            const pass = gatePassword.trim();
+            if (!pass) {
+              setJoinGate({ ...joinGate, error: "Please enter the room password." });
+              return;
+            }
+            socketRef.current?.emit(
+              "join",
+              { code: roomId, password: pass },
+              (res: { ok?: boolean }) => {
+                if (res?.ok) {
+                  try {
+                    window.sessionStorage.setItem(`room-pass:${roomId}`, pass);
+                  } catch {
+                    // Ignore
+                  }
+                  setJoinGate(null);
+                } else {
+                  setJoinGate({ ...joinGate, error: "Wrong password. Please try again." });
+                }
+              }
+            );
+          }}
+          className="w-full max-w-sm space-y-4 rounded-2xl border border-white/15 bg-[#191C20] p-8 shadow-2xl"
+        >
+          <p className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-[#5EEAD4]">
+            Private Room
+          </p>
+          <h1 className="font-[family-name:var(--font-display)] text-2xl font-bold uppercase tracking-tight">
+            {joinGate.name}
+          </h1>
+          <p className="text-xs text-white/65">
+            Enter the password shared by the room owner to join.
+          </p>
+          <input
+            type="password"
+            autoFocus
+            value={gatePassword}
+            onChange={(e) => setGatePassword(e.target.value)}
+            placeholder="Room password..."
+            className="w-full rounded-xl border border-white/20 bg-white/5 px-4 py-2.5 text-sm text-white placeholder:text-white/35 focus:border-[#5EEAD4] focus:outline-none"
+          />
+          {joinGate.error && (
+            <p className="rounded-lg border border-rose-500/40 bg-rose-500/15 px-3 py-2 text-xs text-rose-200">
+              {joinGate.error}
+            </p>
+          )}
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={() => router.push("/rooms")}
+              className="flex-1 cursor-pointer rounded-xl border border-white/20 py-2.5 text-xs font-bold uppercase tracking-wider text-white/80 hover:bg-white/10"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              className="flex-1 cursor-pointer rounded-xl bg-[#0F766E] py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#148078]"
+            >
+              Enter
+            </button>
+          </div>
+        </form>
       </div>
     );
   }
@@ -1625,7 +1751,11 @@ export function VirtualRoomClient({ roomId }: { roomId: string }) {
       )}
 
       {hubOpen && (
-        <RoomHubModal currentRoomId={roomId} onClose={() => setHubOpen(false)} />
+        <RoomHubModal
+          currentRoomId={roomId}
+          socket={socketInstance}
+          onClose={() => setHubOpen(false)}
+        />
       )}
       {/* HUD Export JSON fallback modal (works even on plain http:// LAN phones!) */}
       {hudExportJson && (
