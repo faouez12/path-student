@@ -212,6 +212,10 @@ export function VirtualRoomClient({ roomId }: { roomId: string }) {
   const [remoteTvPresenters, setRemoteTvPresenters] = useState<Partial<Record<RoomId, string>>>({});
   const [phoneShareModalOpen, setPhoneShareModalOpen] = useState(false);
   const [phoneShareLink, setPhoneShareLink] = useState("");
+  const [fullscreenTvRoom, setFullscreenTvRoom] = useState<RoomId | null>(null);
+  const [returnFsPrompt, setReturnFsPrompt] = useState(false);
+  const wasFsBeforePickerRef = useRef(false);
+  const fullscreenVideoRef = useRef<HTMLVideoElement | null>(null);
   const [joinGate, setJoinGate] = useState<
     null | { type: "not_found" } | { type: "password"; name: string; error?: string }
   >(null);
@@ -307,6 +311,10 @@ export function VirtualRoomClient({ roomId }: { roomId: string }) {
         setSharedSlideUrls((prev) => ({ ...prev, [room]: dataUrl }));
         socketRef.current?.emit("tv-slide", { roomId: room, dataUrl });
         showToast(`Slide cast to ${room} TV!`);
+        if (wasFsBeforePickerRef.current && !document.fullscreenElement) {
+          setReturnFsPrompt(true);
+        }
+        wasFsBeforePickerRef.current = false;
       };
       reader.readAsDataURL(file);
       e.target.value = "";
@@ -647,6 +655,36 @@ export function VirtualRoomClient({ roomId }: { roomId: string }) {
     });
     return out;
   }, [peerScreenStreams, remoteTvPresenters]);
+
+  // Active TV media for the room the player is currently standing inside
+  const currentRoomTvStream: MediaStream | null =
+    localRegion !== "hall"
+      ? activeScreenRoom === localRegion && screenStream
+        ? screenStream
+        : remoteScreenByRoom[localRegion] ?? null
+      : null;
+  const currentRoomTvSlide: string | null =
+    localRegion !== "hall" ? sharedSlideUrls[localRegion] ?? null : null;
+  const canWatchCurrentTv = Boolean(currentRoomTvStream || currentRoomTvSlide);
+
+  const fsTvStream: MediaStream | null = fullscreenTvRoom
+    ? activeScreenRoom === fullscreenTvRoom && screenStream
+      ? screenStream
+      : remoteScreenByRoom[fullscreenTvRoom] ?? null
+    : null;
+  const fsTvSlide: string | null = fullscreenTvRoom
+    ? sharedSlideUrls[fullscreenTvRoom] ?? null
+    : null;
+
+  useEffect(() => {
+    const el = fullscreenVideoRef.current;
+    if (!el) return;
+    el.srcObject = fsTvStream;
+    if (fsTvStream) void el.play().catch(() => {});
+    return () => {
+      el.srcObject = null;
+    };
+  }, [fsTvStream]);
 
   useSpatialAudio({
     listenerPosRef: localPosRef,
@@ -1032,6 +1070,18 @@ export function VirtualRoomClient({ roomId }: { roomId: string }) {
           </button>
         </div>
       </div>
+
+      {/* "Watch Fullscreen TV" button — appears automatically inside any room with an active share! */}
+      {canWatchCurrentTv && localRegion !== "hall" && !fullscreenTvRoom && !menuOpen && !hubOpen && (
+        <button
+          type="button"
+          onClick={() => setFullscreenTvRoom(localRegion)}
+          className="fixed left-1/2 top-16 z-30 flex -translate-x-1/2 cursor-pointer items-center gap-2 rounded-full border border-[#5EEAD4]/70 bg-[#0F766E] px-4 py-2 text-[11px] font-bold uppercase tracking-wider text-white shadow-2xl transition hover:bg-[#148078] active:scale-95"
+        >
+          <Maximize2 className="h-3.5 w-3.5" />
+          <span>Watch TV Fullscreen</span>
+        </button>
+      )}
 
       {/* Subtle center dot when pointer locked */}
       {mouseLocked && (
@@ -1706,6 +1756,7 @@ export function VirtualRoomClient({ roomId }: { roomId: string }) {
             <button
               type="button"
               onClick={() => {
+                wasFsBeforePickerRef.current = Boolean(document.fullscreenElement);
                 setPhoneShareModalOpen(false);
                 slideInputRef.current?.click();
               }}
@@ -1783,6 +1834,60 @@ export function VirtualRoomClient({ roomId }: { roomId: string }) {
             </button>
           </div>
         </div>
+      )}
+
+      {/* Fullscreen TV Cinema Overlay */}
+      {fullscreenTvRoom && (
+        <div className="fixed inset-0 z-[155] flex flex-col bg-[#0B0D0F] p-3 sm:p-5">
+          <div className="mb-3 flex items-center justify-between gap-3">
+            <span className="font-mono text-xs font-bold uppercase tracking-widest text-[#5EEAD4]">
+              {fullscreenTvRoom} TV · Fullscreen View
+            </span>
+            <button
+              type="button"
+              onClick={() => setFullscreenTvRoom(null)}
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-white/15 px-4 py-2 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#0F766E]"
+            >
+              <X className="h-4 w-4" />
+              Back to 3D Room
+            </button>
+          </div>
+          <div className="flex flex-1 items-center justify-center overflow-hidden rounded-xl border border-white/10 bg-black">
+            {fsTvStream ? (
+              <video
+                ref={fullscreenVideoRef}
+                autoPlay
+                playsInline
+                muted
+                className="h-full w-full object-contain"
+              />
+            ) : fsTvSlide ? (
+              /* eslint-disable-next-line @next/next/no-img-element */
+              <img
+                src={fsTvSlide}
+                alt="Shared slide"
+                className="h-full w-full object-contain"
+              />
+            ) : (
+              <p className="text-sm text-white/60">Screen share ended.</p>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* One-tap restore fullscreen prompt after returning from phone gallery picker */}
+      {returnFsPrompt && !isFullscreen && (
+        <button
+          type="button"
+          onClick={() => {
+            setReturnFsPrompt(false);
+            void toggleFullscreen();
+          }}
+          className="fixed left-1/2 top-4 z-[155] flex -translate-x-1/2 cursor-pointer items-center gap-2 rounded-full border border-[#5EEAD4] bg-[#0F766E] px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-white shadow-2xl"
+        >
+          <Maximize2 className="h-4 w-4" />
+          Return to Fullscreen
+        </button>
       )}
 
       {menuOpen && (
