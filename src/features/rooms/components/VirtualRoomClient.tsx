@@ -584,13 +584,25 @@ export function VirtualRoomClient({ roomId }: { roomId: string }) {
     [handRaised, isSpeaking, settings.avatar, userColor, userName]
   );
 
+  // Stop each media stream ONLY when that specific stream is replaced or on unmount
+  // (previously combined in one effect, which killed camera/screen whenever mic toggled!)
   useEffect(() => {
     return () => {
       micStream?.getTracks().forEach((t) => t.stop());
+    };
+  }, [micStream]);
+
+  useEffect(() => {
+    return () => {
       camStream?.getTracks().forEach((t) => t.stop());
+    };
+  }, [camStream]);
+
+  useEffect(() => {
+    return () => {
       screenStream?.getTracks().forEach((t) => t.stop());
     };
-  }, [camStream, micStream, screenStream]);
+  }, [screenStream]);
 
   useEffect(() => {
     if (selfVideoRef.current) selfVideoRef.current.srcObject = camStream;
@@ -871,7 +883,7 @@ export function VirtualRoomClient({ roomId }: { roomId: string }) {
               onClick={() => {
                 const json = JSON.stringify(settings.mobileHud);
                 if (navigator.clipboard?.writeText) {
-                  void navigator.clipboard.writeText(json).catch(() => {});
+                  void navigator.clipboard.writeText(json).catch(() => { });
                 }
                 setHudExportJson(json);
               }}
@@ -1344,105 +1356,105 @@ export function VirtualRoomClient({ roomId }: { roomId: string }) {
 
       {/* Floating Control Dock (Desktop only — Phones use the right-side cluster!) */}
       {!isTouchDevice && (
-      <div className="absolute bottom-5 left-1/2 z-20 flex -translate-x-1/2 items-center gap-2 rounded-full border border-white/15 bg-[#111315]/92 px-4 py-2.5 text-white shadow-2xl backdrop-blur-xl">
-        <button
-          type="button"
-          onClick={toggleMic}
-          title="Microphone"
-          className={cn(
-            "flex h-11 w-11 cursor-pointer items-center justify-center rounded-full transition-colors",
-            micOn ? "bg-[#0F766E] text-white" : "bg-white/10 hover:bg-white/20"
-          )}
-        >
-          {micOn ? <Mic className="h-4 w-4" /> : <MicOff className="h-4 w-4" />}
-        </button>
+        <div className="absolute bottom-5 left-1/2 z-20 flex -translate-x-1/2 items-center gap-2 rounded-full border border-white/15 bg-[#111315]/92 px-4 py-2.5 text-white shadow-2xl backdrop-blur-xl">
+          <button
+            type="button"
+            onClick={toggleMic}
+            title="Microphone"
+            className={cn(
+              "flex h-11 w-11 cursor-pointer items-center justify-center rounded-full transition-colors",
+              micOn ? "bg-[#0F766E] text-white" : "bg-white/10 hover:bg-white/20"
+            )}
+          >
+            {micOn ? <Mic className="h-4 w-4" /> : <MicOff className="h-4 w-4" />}
+          </button>
 
-        <button
-          type="button"
-          onClick={() => {
-            setDeafened((d) => {
-              const next = !d;
-              showToast(next ? "Incoming audio muted" : "Hearing room audio");
-              return next;
-            });
-          }}
-          title={deafened ? "Hear Room Audio" : "Mute Incoming Audio"}
-          className={cn(
-            "flex h-11 w-11 cursor-pointer items-center justify-center rounded-full transition-colors",
-            !deafened ? "bg-white/10 hover:bg-white/20" : "bg-rose-600/85 text-white"
-          )}
-        >
-          {!deafened ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
-        </button>
+          <button
+            type="button"
+            onClick={() => {
+              setDeafened((d) => {
+                const next = !d;
+                showToast(next ? "Incoming audio muted" : "Hearing room audio");
+                return next;
+              });
+            }}
+            title={deafened ? "Hear Room Audio" : "Mute Incoming Audio"}
+            className={cn(
+              "flex h-11 w-11 cursor-pointer items-center justify-center rounded-full transition-colors",
+              !deafened ? "bg-white/10 hover:bg-white/20" : "bg-rose-600/85 text-white"
+            )}
+          >
+            {!deafened ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
+          </button>
 
-        <button
-          type="button"
-          onClick={toggleCam}
-          title="Webcam"
-          className={cn(
-            "flex h-11 w-11 cursor-pointer items-center justify-center rounded-full transition-colors",
-            camOn ? "bg-[#0F766E] text-white" : "bg-white/10 hover:bg-white/20"
-          )}
-        >
-          {camOn ? <Video className="h-4 w-4" /> : <VideoOff className="h-4 w-4" />}
-        </button>
+          <button
+            type="button"
+            onClick={toggleCam}
+            title="Webcam"
+            className={cn(
+              "flex h-11 w-11 cursor-pointer items-center justify-center rounded-full transition-colors",
+              camOn ? "bg-[#0F766E] text-white" : "bg-white/10 hover:bg-white/20"
+            )}
+          >
+            {camOn ? <Video className="h-4 w-4" /> : <VideoOff className="h-4 w-4" />}
+          </button>
 
-        <button
-          type="button"
-          onClick={() => void toggleScreenShare(activeScreenRoom ?? "boardroom")}
-          title="Share Screen on TV"
-          className={cn(
-            "flex h-11 cursor-pointer items-center gap-1.5 rounded-full px-4 text-xs font-bold uppercase tracking-wider transition-colors",
-            screenStream ? "bg-[#0F766E] text-white" : "bg-white/10 hover:bg-white/20"
-          )}
-        >
-          {screenStream ? <MonitorOff className="h-4 w-4" /> : <Monitor className="h-4 w-4" />}
-          <span className="hidden sm:inline">{screenStream ? "Stop Share" : "Share TV"}</span>
-        </button>
+          <button
+            type="button"
+            onClick={() => void toggleScreenShare(activeScreenRoom ?? "boardroom")}
+            title="Share Screen on TV"
+            className={cn(
+              "flex h-11 cursor-pointer items-center gap-1.5 rounded-full px-4 text-xs font-bold uppercase tracking-wider transition-colors",
+              screenStream ? "bg-[#0F766E] text-white" : "bg-white/10 hover:bg-white/20"
+            )}
+          >
+            {screenStream ? <MonitorOff className="h-4 w-4" /> : <Monitor className="h-4 w-4" />}
+            <span className="hidden sm:inline">{screenStream ? "Stop Share" : "Share TV"}</span>
+          </button>
 
-        <button
-          type="button"
-          onClick={() => setHandRaised((h) => !h)}
-          title="Raise Hand (A)"
-          className={cn(
-            "flex h-11 w-11 cursor-pointer items-center justify-center rounded-full transition-colors",
-            handRaised ? "bg-amber-500 text-[#111315]" : "bg-white/10 hover:bg-white/20"
-          )}
-        >
-          <Hand className="h-4 w-4" />
-        </button>
+          <button
+            type="button"
+            onClick={() => setHandRaised((h) => !h)}
+            title="Raise Hand (A)"
+            className={cn(
+              "flex h-11 w-11 cursor-pointer items-center justify-center rounded-full transition-colors",
+              handRaised ? "bg-amber-500 text-[#111315]" : "bg-white/10 hover:bg-white/20"
+            )}
+          >
+            <Hand className="h-4 w-4" />
+          </button>
 
-        <button
-          type="button"
-          onClick={() => setCameraMode((m) => (m === "third" ? "first" : "third"))}
-          title="Switch 3rd / 1st Person Camera (V)"
-          className="flex h-11 cursor-pointer items-center gap-1.5 rounded-full bg-white/10 px-3.5 text-xs font-bold uppercase tracking-wider hover:bg-white/20"
-        >
-          {cameraMode === "third" ? <User className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-          <span className="hidden sm:inline">{cameraMode === "third" ? "3rd" : "1st"}</span>
-        </button>
+          <button
+            type="button"
+            onClick={() => setCameraMode((m) => (m === "third" ? "first" : "third"))}
+            title="Switch 3rd / 1st Person Camera (V)"
+            className="flex h-11 cursor-pointer items-center gap-1.5 rounded-full bg-white/10 px-3.5 text-xs font-bold uppercase tracking-wider hover:bg-white/20"
+          >
+            {cameraMode === "third" ? <User className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+            <span className="hidden sm:inline">{cameraMode === "third" ? "3rd" : "1st"}</span>
+          </button>
 
-        <button
-          type="button"
-          onClick={() => setChatOpen((o) => !o)}
-          title="Room Chat"
-          className={cn(
-            "flex h-11 w-11 cursor-pointer items-center justify-center rounded-full transition-colors",
-            chatOpen ? "bg-[#0F766E] text-white" : "bg-white/10 hover:bg-white/20"
-          )}
-        >
-          <MessageSquare className="h-4 w-4" />
-        </button>
+          <button
+            type="button"
+            onClick={() => setChatOpen((o) => !o)}
+            title="Room Chat"
+            className={cn(
+              "flex h-11 w-11 cursor-pointer items-center justify-center rounded-full transition-colors",
+              chatOpen ? "bg-[#0F766E] text-white" : "bg-white/10 hover:bg-white/20"
+            )}
+          >
+            <MessageSquare className="h-4 w-4" />
+          </button>
 
-        <button
-          type="button"
-          onClick={() => router.push("/rooms")}
-          title="Leave Room"
-          className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-rose-600 text-white hover:bg-rose-700"
-        >
-          <PhoneOff className="h-4 w-4" />
-        </button>
-      </div>
+          <button
+            type="button"
+            onClick={() => router.push("/rooms")}
+            title="Leave Room"
+            className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-rose-600 text-white hover:bg-rose-700"
+          >
+            <PhoneOff className="h-4 w-4" />
+          </button>
+        </div>
       )}
       {/* Rotate Phone to Landscape Prompt (portrait touch devices only) */}
       {isTouchDevice && !dismissRotateHint && (
