@@ -2,9 +2,35 @@
 
 import { Html } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { type AvatarConfig, DEFAULT_AVATAR } from "./room-settings";
+
+function AvatarVideoBubble({ stream }: { stream: MediaStream }) {
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+
+  useEffect(() => {
+    const el = videoRef.current;
+    if (!el) return;
+    el.srcObject = stream;
+    void el.play().catch(() => {});
+    return () => {
+      el.srcObject = null;
+    };
+  }, [stream]);
+
+  return (
+    <div className="mb-1.5 h-16 w-16 overflow-hidden rounded-full border-2 border-[#5EEAD4] bg-[#111315] shadow-2xl">
+      <video
+        ref={videoRef}
+        autoPlay
+        muted
+        playsInline
+        className="h-full w-full -scale-x-100 object-cover"
+      />
+    </div>
+  );
+}
 
 /**
  * Upgraded articulated stylized humanoid avatar (0 KB external download, 60 FPS):
@@ -25,6 +51,7 @@ export function StyledAvatar({
   isSpeaking = false,
   isSelf = false,
   hideBody = false,
+  videoStream = null,
 }: {
   name: string;
   color: string;
@@ -39,6 +66,7 @@ export function StyledAvatar({
   isSpeaking?: boolean;
   isSelf?: boolean;
   hideBody?: boolean;
+  videoStream?: MediaStream | null;
 }) {
   const skinTone = avatar?.skinTone ?? DEFAULT_AVATAR.skinTone;
   const hairStyle = avatar?.hairStyle ?? DEFAULT_AVATAR.hairStyle;
@@ -332,16 +360,21 @@ export function StyledAvatar({
         </group>
       </group>
 
-      {/* Clean floating name tag */}
-      {!isSelf && showNameTag && (
-        <Html position={[0, 2.02, 0]} center distanceFactor={9.5}>
-          <div className="flex items-center gap-1.5 whitespace-nowrap rounded-full border border-white/25 bg-[#111315]/88 px-2.5 py-0.5 text-[11px] font-bold text-[#F8F7F4] shadow-lg backdrop-blur-sm">
-            <span
-              className="h-2 w-2 rounded-full"
-              style={{ backgroundColor: isSpeaking ? "#14B8A6" : jacketColor }}
-            />
-            <span>{name}</span>
-            {handRaised && <span>✋</span>}
+      {/* Floating webcam bubble (when camera is ON) + clean name tag */}
+      {!isSelf && (showNameTag || videoStream) && (
+        <Html position={[0, videoStream ? 2.38 : 2.02, 0]} center distanceFactor={9.5}>
+          <div className="flex flex-col items-center">
+            {videoStream && <AvatarVideoBubble stream={videoStream} />}
+            {showNameTag && (
+              <div className="flex items-center gap-1.5 whitespace-nowrap rounded-full border border-white/25 bg-[#111315]/88 px-2.5 py-0.5 text-[11px] font-bold text-[#F8F7F4] shadow-lg backdrop-blur-sm">
+                <span
+                  className="h-2 w-2 rounded-full"
+                  style={{ backgroundColor: isSpeaking ? "#14B8A6" : jacketColor }}
+                />
+                <span>{name}</span>
+                {handRaised && <span>✋</span>}
+              </div>
+            )}
           </div>
         </Html>
       )}

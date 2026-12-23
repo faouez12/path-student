@@ -32,6 +32,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import { io, type Socket } from "socket.io-client";
 import { useRouter } from "@/i18n/navigation";
 import { useSession } from "@/lib/auth-client";
+import { AuthPromptModal } from "@/components/ui/auth-prompt-modal";
 import { cn } from "@/lib/utils";
 import { useSpatialAudio } from "../hooks/useSpatialAudio";
 import { useWebRTCMesh } from "../hooks/useWebRTCMesh";
@@ -119,10 +120,10 @@ function useIsTouchDevice(): boolean {
 export function VirtualRoomClient({ roomId }: { roomId: string }) {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { data: session } = useSession();
+  const { data: session, isPending: sessionPending, refetch: refetchSession } = useSession();
 
   const fallbackName =
-    searchParams.get("name")?.trim() || session?.user?.name || "Guest Student";
+    session?.user?.name || searchParams.get("name")?.trim() || "Student";
   const fallbackColor = searchParams.get("color")?.trim() || "#0F766E";
 
   const [settings, setSettings] = useState<RoomSettings>(() =>
@@ -388,8 +389,9 @@ export function VirtualRoomClient({ roomId }: { roomId: string }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [hubOpen, menuOpen, settings.keybinds, triggerNearbyInteraction]);
 
-  // Socket.io multiplayer connection (LAN-aware; gracefully falls back to solo preview)
+  // Socket.io multiplayer connection (only connects when authenticated)
   useEffect(() => {
+    if (!session?.user) return;
     const socket = io(resolveSocketUrl(), {
       transports: ["websocket", "polling"],
       reconnectionAttempts: Infinity,
@@ -521,7 +523,7 @@ export function VirtualRoomClient({ roomId }: { roomId: string }) {
       socketRef.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [roomId]);
+  }, [roomId, session?.user?.id]);
 
   const roomOccupancy = useMemo<Record<RoomId, number>>(() => {
     const counts: Record<RoomId, number> = { boardroom: 0, study: 0, interview: 0 };
@@ -538,17 +540,18 @@ export function VirtualRoomClient({ roomId }: { roomId: string }) {
     [remotePeers]
   );
 
-  const peerStreams = useWebRTCMesh({
+  const { peerAudioStreams, peerVideoStreams } = useWebRTCMesh({
     socketRef,
     remotePeerIds,
     localAudioStream: micStream,
-    connected: multiplayerStatus === "live",
+    localVideoStream: camStream,
+    connected: multiplayerStatus === "live" && Boolean(session?.user),
   });
 
   useSpatialAudio({
     listenerPosRef: localPosRef,
     remotePeers,
-    peerStreams,
+    peerStreams: peerAudioStreams,
     openDoors,
     lockedDoors,
     deafened,
@@ -628,7 +631,9 @@ export function VirtualRoomClient({ roomId }: { roomId: string }) {
       return;
     }
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { width: { ideal: 320 }, height: { ideal: 240 }, frameRate: { ideal: 15 } },
+      });
       setCamStream(stream);
       setCamOn(true);
     } catch {
@@ -660,6 +665,32 @@ export function VirtualRoomClient({ roomId }: { roomId: string }) {
     setChatInput("");
   }
 
+  // Require Skill Bridge login before entering any 3D Campus room
+  if (sessionPending) {
+    return (
+      <div className="flex h-screen w-screen items-center justify-center bg-[#111315] text-xs font-bold uppercase tracking-widest text-[#5EEAD4]">
+        Checking your Skill Bridge account...
+      </div>
+    );
+  }
+
+  if (!session?.user) {
+    return (
+      <div className="relative flex h-screen w-screen items-center justify-center overflow-hidden bg-[#111315] p-4">
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(15,118,110,0.28),transparent_60%)]" />
+        <AuthPromptModal
+          open
+          onClose={() => router.push("/rooms")}
+          title={`Sign in to join ${roomId}`}
+          subtitle="Use your Skill Bridge account or Google to enter the 3D Campus with your real name."
+          onSuccess={() => {
+            void refetchSession();
+          }}
+        />
+      </div>
+    );
+  }
+
   return (
     <div className="relative h-screen w-screen overflow-hidden bg-[#E9E7E0] text-[#111315]">
       <MeetingRoomScene
@@ -679,6 +710,7 @@ export function VirtualRoomClient({ roomId }: { roomId: string }) {
         sharedSlideUrls={sharedSlideUrls}
         nearbyInteraction={nearby}
         remotePeers={remotePeers}
+        peerVideoStreams={peerVideoStreams}
         screenStream={screenStream}
         mobileInputRef={mobileInputRef}
         onSelectChair={(seat) => {

@@ -12,42 +12,49 @@ const RTC_CONFIG: RTCConfiguration = {
 
 /**
  * Lightweight native WebRTC peer-to-peer mesh signaled over Socket.io.
- * Supports turning microphone ON/OFF at any time with automatic SDP renegotiation
- * so peers hear each other immediately through `useSpatialAudio()`.
+ * Sends local microphone audio + optional webcam video (320×240 bubble) to peers
+ * with automatic SDP renegotiation whenever mic or camera is toggled ON/OFF.
  */
 export function useWebRTCMesh({
   socketRef,
   remotePeerIds,
   localAudioStream,
+  localVideoStream,
   connected,
 }: {
   socketRef: React.RefObject<Socket | null>;
   remotePeerIds: string[];
   localAudioStream: MediaStream | null;
+  localVideoStream: MediaStream | null;
   connected: boolean;
 }) {
   const pcsRef = useRef<Map<string, RTCPeerConnection>>(new Map());
-  const localStreamRef = useRef<MediaStream | null>(localAudioStream);
-  const [peerStreams, setPeerStreams] = useState<Record<string, MediaStream>>({});
+  const localAudioRef = useRef<MediaStream | null>(localAudioStream);
+  const localVideoRef = useRef<MediaStream | null>(localVideoStream);
+  const [peerAudioStreams, setPeerAudioStreams] = useState<Record<string, MediaStream>>({});
+  const [peerVideoStreams, setPeerVideoStreams] = useState<Record<string, MediaStream>>({});
 
-  // Sync local mic track to every active peer connection + renegotiate when adding a track
-  useEffect(() => {
-    localStreamRef.current = localAudioStream;
+  // Helper to sync a single track kind ("audio" | "video") and renegotiate if newly added
+  const syncTrackKind = (
+    kind: "audio" | "video",
+    stream: MediaStream | null
+  ) => {
     const socket = socketRef.current;
     const pcs = pcsRef.current;
-    const newTrack = localAudioStream?.getAudioTracks()[0] ?? null;
+    const newTrack =
+      kind === "audio"
+        ? stream?.getAudioTracks()[0] ?? null
+        : stream?.getVideoTracks()[0] ?? null;
 
     for (const [peerId, pc] of pcs.entries()) {
-      const audioSender = pc.getSenders().find((s) => s.track?.kind === "audio");
-
-      if (audioSender) {
-        void audioSender.replaceTrack(newTrack).catch(() => {});
-      } else if (newTrack && localAudioStream) {
-        pc.addTrack(newTrack, localAudioStream);
-        // Renegotiate immediately so the remote peer receives our newly enabled mic!
+      const sender = pc.getSenders().find((s) => s.track?.kind === kind);
+      if (sender) {
+        void sender.replaceTrack(newTrack).catch(() => {});
+      } else if (newTrack && stream) {
+        pc.addTrack(newTrack, stream);
         if (socket && socket.connected && pc.signalingState === "stable") {
           void pc
-            .createOffer({ offerToReceiveAudio: true })
+            .createOffer({ offerToReceiveAudio: true, offerToReceiveVideo: true })
             .then(async (offer) => {
               await pc.setLocalDescription(offer);
               socket.emit("webrtc-offer", { to: peerId, offer });
@@ -56,7 +63,19 @@ export function useWebRTCMesh({
         }
       }
     }
+  };
+
+  useEffect(() => {
+    localAudioRef.current = localAudioStream;
+    syncTrackKind("audio", localAudioStream);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [localAudioStream, socketRef]);
+
+  useEffect(() => {
+    localVideoRef.current = localVideoStream;
+    syncTrackKind("video", localVideoStream);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [localVideoStream, socketRef]);
 
   useEffect(() => {
     const socket = socketRef.current;
@@ -69,7 +88,13 @@ export function useWebRTCMesh({
         pc.close();
         pcs.delete(peerId);
       }
-      setPeerStreams((prev) => {
+      setPeerAudioStreams((prev) => {
+        if (!(peerId in prev)) return prev;
+        const next = { ...prev };
+        delete next[peerId];
+        return next;
+      });
+      setPeerVideoStreams((prev) => {
         if (!(peerId in prev)) return prev;
         const next = { ...prev };
         delete next[peerId];
@@ -83,9 +108,14 @@ export function useWebRTCMesh({
 
       const pc = new RTCPeerConnection(RTC_CONFIG);
 
-      if (localStreamRef.current) {
-        for (const track of localStreamRef.current.getAudioTracks()) {
-          pc.addTrack(track, localStreamRef.current);
+      if (localAudioRef.current) {
+        for (const track of localAudioRef.current.getAudioTracks()) {
+          pc.addTrack(track, localAudioRef.current);
+        }
+      }
+      if (localVideoRef.current) {
+        for (const track of localVideoRef.current.getVideoTracks()) {
+          pc.addTrack(track, localVideoRef.current);
         }
       }
 
@@ -96,8 +126,22 @@ export function useWebRTCMesh({
       };
 
       pc.ontrack = (e) => {
-        const stream = e.streams[0] ?? new MediaStream([e.track]);
-        setPeerStreams((prev) => ({ ...prev, [peerId]: stream }));
+        const track = e.track;
+        if (track.kind === "audio") {
+          const stream = new MediaStream([track]);
+          setPeerAudioStreams((prev) => ({ ...prev, [peerId]: stream }));
+        } else if (track.kind === "video") {
+          const stream = new MediaStream([track]);
+          setPeerVideoStreams((prev) => ({ ...prev, [peerId]: stream }));
+          track.onended = () => {
+            setPeerVideoStreams((prev) => {
+              if (!(peerId in prev)) return prev;
+              const next = { ...prev };
+              delete next[peerId];
+              return next;
+            });
+          };
+        }
       };
 
       pc.onconnectionstatechange = () => {
@@ -120,7 +164,6 @@ export function useWebRTCMesh({
       if (!from || !offer) return;
       try {
         const pc = getOrCreatePC(from);
-        // Handle offer glare cleanly by rolling back local offer if needed
         if (pc.signalingState !== "stable") {
           await pc.setLocalDescription({ type: "rollback" });
         }
@@ -176,12 +219,11 @@ export function useWebRTCMesh({
     socket.on("webrtc-ice", onIce);
     socket.on("user-disconnected", onUserDisconnected);
 
-    // Deterministic initial offer (higher socket.id initiates)
     for (const peerId of remotePeerIds) {
       if (!pcs.has(peerId) && socket.id && socket.id > peerId) {
         const pc = getOrCreatePC(peerId);
         void pc
-          .createOffer({ offerToReceiveAudio: true })
+          .createOffer({ offerToReceiveAudio: true, offerToReceiveVideo: true })
           .then(async (offer) => {
             await pc.setLocalDescription(offer);
             socket.emit("webrtc-offer", { to: peerId, offer });
@@ -211,5 +253,5 @@ export function useWebRTCMesh({
     };
   }, []);
 
-  return peerStreams;
+  return { peerAudioStreams, peerVideoStreams };
 }

@@ -1271,6 +1271,7 @@ export function MeetingRoomScene({
   sharedSlideUrls,
   nearbyInteraction,
   remotePeers,
+  peerVideoStreams,
   screenStream,
   mobileInputRef,
   onSelectChair,
@@ -1295,6 +1296,7 @@ export function MeetingRoomScene({
   sharedSlideUrls?: Partial<Record<RoomId, string>>;
   nearbyInteraction: NearbyInteraction;
   remotePeers: RemotePeerState[];
+  peerVideoStreams?: Record<string, MediaStream>;
   screenStream: MediaStream | null;
   mobileInputRef?: React.RefObject<MobileInputState>;
   onSelectChair: (seat: ChairSeat) => void;
@@ -1615,6 +1617,7 @@ export function MeetingRoomScene({
           isSitting={peer.isSitting}
           handRaised={peer.handRaised}
           isSpeaking={peer.isSpeaking}
+          videoStream={peerVideoStreams?.[peer.id] ?? null}
         />
       ))}
     </Canvas>
