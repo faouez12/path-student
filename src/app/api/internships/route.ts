@@ -1,7 +1,7 @@
 import { and, desc, eq, ilike, inArray, or, type SQL } from "drizzle-orm";
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { getOptionalAuth } from "@/server/auth/guards";
-import { maybeTriggerAutoSync } from "@/server/collectors/auto-sync";
+import { runAutoSyncIfStale } from "@/server/collectors/auto-sync";
 import { getDb } from "@/server/db";
 import {
   applications,
@@ -24,8 +24,8 @@ import { computeStudentReadiness } from "@/server/services/readiness";
  */
 export async function GET(request: Request) {
   try {
-    // Non-blocking 6-hour smart auto-sync + 3-tier expiration cleanup
-    maybeTriggerAutoSync();
+    // Keep Vercel serverless alive via Next.js after() until the 6-hour collector finishes
+    after(() => runAutoSyncIfStale());
 
     const auth = await getOptionalAuth(request.headers);
     const { searchParams } = new URL(request.url);

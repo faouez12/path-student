@@ -116,7 +116,12 @@ export async function cleanupStaleOpportunities(now = new Date()): Promise<{
  * running), kicks off `runAllActiveCollectors()` + `cleanupStaleOpportunities()` in background.
  * RapidAPI JSearch continues enforcing its built-in 24h cooldown / monthly cap automatically.
  */
-export function maybeTriggerAutoSync(): void {
+/**
+ * Runs the 6-hour smart auto-sync + 3-tier expiration cleanup if enabled sources are stale.
+ * Safe to pass directly into Next.js 16 `after(() => runAutoSyncIfStale())` so Vercel
+ * keeps the serverless function alive until the collector finishes writing to Neon.
+ */
+export async function runAutoSyncIfStale(): Promise<void> {
   if (process.env.NODE_ENV === "test") return;
   if (syncInFlight) return;
 
@@ -124,31 +129,33 @@ export function maybeTriggerAutoSync(): void {
   if (nowMs - lastCheckedAtMs < CHECK_DEBOUNCE_MS) return;
   lastCheckedAtMs = nowMs;
 
-  void (async () => {
-    try {
-      const db = getDb();
-      const [row] = await db
-        .select({
-          latestSync: sql<string | null>`MAX(${opportunitySources.lastSyncedAt})`,
-        })
-        .from(opportunitySources)
-        .where(eq(opportunitySources.isEnabled, true));
+  try {
+    const db = getDb();
+    const [row] = await db
+      .select({
+        latestSync: sql<string | null>`MAX(${opportunitySources.lastSyncedAt})`,
+      })
+      .from(opportunitySources)
+      .where(eq(opportunitySources.isEnabled, true));
 
-      const latestSyncMs = row?.latestSync ? new Date(row.latestSync).getTime() : 0;
-      const staleAfterMs = AUTO_SYNC_INTERVAL_HOURS * 60 * 60 * 1000;
-      if (latestSyncMs && Date.now() - latestSyncMs < staleAfterMs) {
-        return;
-      }
-
-      if (syncInFlight) return;
-      syncInFlight = true;
-
-      await runAllActiveCollectors();
-      await cleanupStaleOpportunities();
-    } catch (err) {
-      console.warn("[auto-sync] Background sync failed:", err);
-    } finally {
-      syncInFlight = false;
+    const latestSyncMs = row?.latestSync ? new Date(row.latestSync).getTime() : 0;
+    const staleAfterMs = AUTO_SYNC_INTERVAL_HOURS * 60 * 60 * 1000;
+    if (latestSyncMs && Date.now() - latestSyncMs < staleAfterMs) {
+      return;
     }
-  })();
+
+    if (syncInFlight) return;
+    syncInFlight = true;
+
+    await runAllActiveCollectors();
+    await cleanupStaleOpportunities();
+  } catch (err) {
+    console.warn("[auto-sync] Background sync failed:", err);
+  } finally {
+    syncInFlight = false;
+  }
+}
+
+export function maybeTriggerAutoSync(): void {
+  void runAutoSyncIfStale();
 }

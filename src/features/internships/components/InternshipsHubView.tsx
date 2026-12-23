@@ -10,6 +10,7 @@ import {
   Search,
   SlidersHorizontal,
   Sparkles,
+  Trash2,
   X,
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
@@ -341,6 +342,49 @@ export function InternshipsHubView({
   }, [offers]);
 
   // Combinable filtering + 5-option sorting
+  const filteredRecommendations = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    const list = recommendations.filter((rec) => {
+      const opp = rec.opportunity;
+      if (minMatchPct > 0 && rec.overallScore < minMatchPct) return false;
+      if (categoryFilter !== "any" && opp.category !== categoryFilter) return false;
+      if (workModeFilter !== "any" && opp.workMode !== workModeFilter) return false;
+      if (locationFilter !== "any") {
+        const isTun = isTunisiaListing(opp.city);
+        if (locationFilter === "tunisia" && !isTun) return false;
+        if (locationFilter === "international" && isTun) return false;
+      }
+      if (q) {
+        const hay = `${opp.title} ${opp.companyName} ${opp.city} ${rec.matchingSkills.join(" ")}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    if (sortOption === "company") {
+      return [...list].sort((a, b) => a.opportunity.companyName.localeCompare(b.opportunity.companyName));
+    }
+    if (sortOption === "tunisia") {
+      return [...list].sort(
+        (a, b) =>
+          Number(isTunisiaListing(b.opportunity.city)) - Number(isTunisiaListing(a.opportunity.city)) ||
+          b.overallScore - a.overallScore
+      );
+    }
+    return [...list].sort((a, b) => b.overallScore - a.overallScore);
+  }, [categoryFilter, locationFilter, minMatchPct, query, recommendations, sortOption, workModeFilter]);
+
+  async function removeAppliedReminder(appId: string) {
+    setApplications((prev) => prev.filter((a) => a.id !== appId));
+    try {
+      await apiFetch(`/api/student/applications/track?id=${encodeURIComponent(appId)}`, {
+        method: "DELETE",
+      });
+    } catch {
+      setRefreshTick((t) => t + 1);
+    }
+  }
+
   const filteredOffers = useMemo(() => {
     const result = offers.filter((offer) => {
       if (domainFilter !== "all" && normalizeDomain(offer.field.slug) !== domainFilter) {
@@ -616,8 +660,8 @@ export function InternshipsHubView({
         ))}
       </div>
 
-      {/* Row 2 + Multi-Filter Bar (only on All Jobs view) */}
-      {activeView === "all" && (
+      {/* Row 2 + Multi-Filter Bar (All Jobs & AI Matches views) */}
+      {(activeView === "all" || activeView === "matches") && (
         <section className="space-y-4 rounded-xl border border-[#111315]/15 bg-[#FFFFFF] p-4">
           {/* 3-Domain Split Pills */}
           <div className="flex flex-wrap gap-2">
@@ -783,7 +827,9 @@ export function InternshipsHubView({
           {/* Live Count + Removable Active Filter Chips */}
           <div className="flex flex-wrap items-center gap-2 border-t border-[#111315]/10 pt-3">
             <span className="me-1 font-mono text-xs font-bold text-[#111315]">
-              {filteredOffers.length} job{filteredOffers.length === 1 ? "" : "s"} found
+              {activeView === "matches"
+                ? `${filteredRecommendations.length} match${filteredRecommendations.length === 1 ? "" : "es"} found`
+                : `${filteredOffers.length} job${filteredOffers.length === 1 ? "" : "s"} found`}
             </span>
             {activeChips.map((chip) => (
               <button
@@ -834,9 +880,22 @@ export function InternshipsHubView({
               {hasUser ? "Complete Profile" : "Sign In"}
             </Link>
           </div>
+        ) : filteredRecommendations.length === 0 ? (
+          <div className="rounded-xl border border-[#111315]/15 bg-[#FFFFFF] p-10 text-center">
+            <p className="text-sm text-[#111315]/70">
+              No AI matches fit your current filters. Try loosening one filter or clearing all.
+            </p>
+            <button
+              type="button"
+              onClick={clearAllFilters}
+              className="mt-4 inline-flex min-h-9 cursor-pointer items-center rounded-md bg-[#111315] px-4 text-xs font-bold uppercase tracking-wider text-[#F8F7F4] hover:bg-[#0F766E]"
+            >
+              Clear all filters
+            </button>
+          </div>
         ) : (
           <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-            {recommendations.map((rec, idx) => {
+            {filteredRecommendations.map((rec, idx) => {
               const opp = rec.opportunity;
               const city = cleanCityName(opp.city);
               const isSaved = savedIdSet.has(opp.id);
@@ -1019,6 +1078,15 @@ export function InternshipsHubView({
                   <span className="rounded-full bg-[#0F766E] px-3 py-1 font-mono text-[11px] font-bold uppercase text-[#F8F7F4]">
                     {stageBadge(app.stage)}
                   </span>
+                  <button
+                    type="button"
+                    onClick={() => void removeAppliedReminder(app.id)}
+                    aria-label={`Remove ${app.internshipTitle} reminder`}
+                    title="Remove reminder"
+                    className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-[#111315]/15 text-[#111315]/60 transition hover:border-rose-500 hover:bg-rose-50 hover:text-rose-600"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </button>
                 </div>
               </div>
             ))}

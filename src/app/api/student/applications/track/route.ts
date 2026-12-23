@@ -88,3 +88,39 @@ export async function POST(request: Request) {
     return handleApiError(error);
   }
 }
+
+/**
+ * Deletes an applied job reminder belonging to the current student.
+ */
+export async function DELETE(request: Request) {
+  try {
+    const { user } = await requireRole(["student"], request.headers);
+    const { searchParams } = new URL(request.url);
+    const appId = searchParams.get("id");
+    const internshipId = searchParams.get("internshipId");
+
+    if (!appId && !internshipId) {
+      throw new AppError(400, "INVALID_REQUEST", "Provide id or internshipId");
+    }
+
+    const db = getDb();
+    const condition = appId
+      ? and(eq(applications.id, appId), eq(applications.studentUserId, user.id))
+      : and(
+          eq(applications.internshipId, internshipId!),
+          eq(applications.studentUserId, user.id)
+        );
+
+    const deleted = await db
+      .delete(applications)
+      .where(condition)
+      .returning({ id: applications.id });
+
+    return NextResponse.json({
+      ok: true,
+      deletedCount: deleted.length,
+    });
+  } catch (error) {
+    return handleApiError(error);
+  }
+}
