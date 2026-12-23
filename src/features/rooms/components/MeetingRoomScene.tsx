@@ -741,10 +741,24 @@ function RoomTvScreen({
     video.srcObject = screenStream;
     video.muted = true;
     video.playsInline = true;
-    void video.play().catch(() => {});
+    video.autoplay = true;
+    video.setAttribute("playsinline", "true");
     const tex = new THREE.VideoTexture(video);
     tex.colorSpace = THREE.SRGBColorSpace;
-    return { tex, video };
+    tex.minFilter = THREE.LinearFilter;
+    tex.magFilter = THREE.LinearFilter;
+    tex.generateMipmaps = false;
+    const refresh = () => {
+      tex.needsUpdate = true;
+      void video.play().catch(() => {});
+    };
+    video.addEventListener("loadeddata", refresh);
+    video.addEventListener("canplay", refresh);
+    video.addEventListener("playing", () => {
+      tex.needsUpdate = true;
+    });
+    void video.play().catch(() => {});
+    return { tex, video, refresh };
   }, [isSharingHere, screenStream]);
 
   const slideTexture = useMemo(() => {
@@ -768,6 +782,8 @@ function RoomTvScreen({
   useEffect(() => {
     return () => {
       if (videoBundle) {
+        videoBundle.video.removeEventListener("loadeddata", videoBundle.refresh);
+        videoBundle.video.removeEventListener("canplay", videoBundle.refresh);
         videoBundle.tex.dispose();
         videoBundle.video.srcObject = null;
       }

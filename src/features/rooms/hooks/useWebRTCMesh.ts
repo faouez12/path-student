@@ -10,12 +10,13 @@ const RTC_CONFIG: RTCConfiguration = {
   ],
 };
 
+type TrackKindLabel = "cam" | "screen";
+
 /**
  * Native WebRTC peer-to-peer mesh signaled over Socket.io.
- * Sends and receives:
- * - Microphone audio (`peerAudioStreams`) → routed through `useSpatialAudio()`
- * - Webcam bubble video (`peerVideoStreams`) → floated above each avatar's head
- * - PC screen share video (`peerScreenStreams`) → rendered live on the 3D room TV
+ * Sends `trackMeta: { [trackId]: "cam" | "screen" }` inside EVERY offer & answer so
+ * receivers (including late-joining phones!) ALWAYS classify webcam bubbles vs. 3D TV
+ * screen shares deterministically BEFORE `ontrack` even fires.
  */
 export function useWebRTCMesh({
   socketRef,
@@ -41,14 +42,45 @@ export function useWebRTCMesh({
   const localVideoRef = useRef<MediaStream | null>(localVideoStream);
   const localScreenRef = useRef<MediaStream | null>(localScreenStream);
 
-  // Maps remote video track IDs -> whether they belong to screen share
-  const screenTrackIdsRef = useRef<Set<string>>(new Set());
+  const trackMetaRef = useRef<Map<string, TrackKindLabel>>(new Map());
 
   const [peerAudioStreams, setPeerAudioStreams] = useState<Record<string, MediaStream>>({});
   const [peerVideoStreams, setPeerVideoStreams] = useState<Record<string, MediaStream>>({});
   const [peerScreenStreams, setPeerScreenStreams] = useState<Record<string, MediaStream>>({});
 
-  // Register incoming screen-share trackId whenever Socket.io delivers `tv-share`
+  const buildLocalTrackMeta = (): Record<string, TrackKindLabel> => {
+    const meta: Record<string, TrackKindLabel> = {};
+    const camId = localVideoRef.current?.getVideoTracks()[0]?.id;
+    const screenId = localScreenRef.current?.getVideoTracks()[0]?.id;
+    if (camId) meta[camId] = "cam";
+    if (screenId) meta[screenId] = "screen";
+    return meta;
+  };
+
+  const applyIncomingTrackMeta = (
+    peerId: string,
+    trackMeta?: Record<string, TrackKindLabel>
+  ) => {
+    if (!trackMeta) return;
+    for (const [trackId, label] of Object.entries(trackMeta)) {
+      trackMetaRef.current.set(trackId, label);
+      if (label === "screen") {
+        // Promote track if it already arrived under cam
+        setPeerVideoStreams((prev) => {
+          const existing = prev[peerId];
+          if (existing && existing.getVideoTracks()[0]?.id === trackId) {
+            const next = { ...prev };
+            delete next[peerId];
+            setPeerScreenStreams((sp) => ({ ...sp, [peerId]: existing }));
+            return next;
+          }
+          return prev;
+        });
+      }
+    }
+  };
+
+  // Also absorb Socket.io `tv-share` track IDs (works even for replayed late-join snapshots)
   useEffect(() => {
     const socket = socketRef.current;
     if (!socket || !connected) return;
@@ -60,17 +92,8 @@ export function useWebRTCMesh({
     }) => {
       if (!payload?.presenterId) return;
       if (payload.active && payload.videoTrackId) {
-        screenTrackIdsRef.current.add(payload.videoTrackId);
-        // If track already arrived as a cam bubble, promote it to screen stream
-        setPeerVideoStreams((prev) => {
-          const existing = prev[payload.presenterId!];
-          if (existing && existing.getVideoTracks()[0]?.id === payload.videoTrackId) {
-            const next = { ...prev };
-            delete next[payload.presenterId!];
-            setPeerScreenStreams((sp) => ({ ...sp, [payload.presenterId!]: existing }));
-            return next;
-          }
-          return prev;
+        applyIncomingTrackMeta(payload.presenterId, {
+          [payload.videoTrackId]: "screen",
         });
       } else if (!payload.active) {
         setPeerScreenStreams((prev) => {
@@ -112,7 +135,11 @@ export function useWebRTCMesh({
             .createOffer({ offerToReceiveAudio: true, offerToReceiveVideo: true })
             .then(async (offer) => {
               await pc.setLocalDescription(offer);
-              socket.emit("webrtc-offer", { to: peerId, offer });
+              socket.emit("webrtc-offer", {
+                to: peerId,
+                offer,
+                trackMeta: buildLocalTrackMeta(),
+              });
             })
             .catch(() => {});
         }
@@ -209,7 +236,8 @@ export function useWebRTCMesh({
         if (track.kind === "audio") {
           setPeerAudioStreams((prev) => ({ ...prev, [peerId]: stream }));
         } else if (track.kind === "video") {
-          if (screenTrackIdsRef.current.has(track.id)) {
+          const isScreen = trackMetaRef.current.get(track.id) === "screen";
+          if (isScreen) {
             setPeerScreenStreams((prev) => ({ ...prev, [peerId]: stream }));
             track.onended = () => {
               setPeerScreenStreams((prev) => {
@@ -246,12 +274,15 @@ export function useWebRTCMesh({
     const onOffer = async ({
       from,
       offer,
+      trackMeta,
     }: {
       from?: string;
       offer?: RTCSessionDescriptionInit;
+      trackMeta?: Record<string, TrackKindLabel>;
     }) => {
       if (!from || !offer) return;
       try {
+        applyIncomingTrackMeta(from, trackMeta);
         const pc = getOrCreatePC(from);
         if (pc.signalingState !== "stable") {
           await pc.setLocalDescription({ type: "rollback" });
@@ -259,7 +290,11 @@ export function useWebRTCMesh({
         await pc.setRemoteDescription(new RTCSessionDescription(offer));
         const answer = await pc.createAnswer();
         await pc.setLocalDescription(answer);
-        socket.emit("webrtc-answer", { to: from, answer });
+        socket.emit("webrtc-answer", {
+          to: from,
+          answer,
+          trackMeta: buildLocalTrackMeta(),
+        });
       } catch {
         // Ignore transient negotiation errors
       }
@@ -268,11 +303,14 @@ export function useWebRTCMesh({
     const onAnswer = async ({
       from,
       answer,
+      trackMeta,
     }: {
       from?: string;
       answer?: RTCSessionDescriptionInit;
+      trackMeta?: Record<string, TrackKindLabel>;
     }) => {
       if (!from || !answer) return;
+      applyIncomingTrackMeta(from, trackMeta);
       const pc = pcs.get(from);
       if (!pc) return;
       try {
@@ -315,7 +353,11 @@ export function useWebRTCMesh({
           .createOffer({ offerToReceiveAudio: true, offerToReceiveVideo: true })
           .then(async (offer) => {
             await pc.setLocalDescription(offer);
-            socket.emit("webrtc-offer", { to: peerId, offer });
+            socket.emit("webrtc-offer", {
+              to: peerId,
+              offer,
+              trackMeta: buildLocalTrackMeta(),
+            });
           })
           .catch(() => {});
       }

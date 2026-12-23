@@ -523,6 +523,14 @@ export function VirtualRoomClient({ roomId }: { roomId: string }) {
           ...prev,
           [target]: payload.dataUrl || undefined,
         }));
+        if (payload.dataUrl) {
+          setRemoteTvPresenters((prev) => {
+            if (!(target in prev)) return prev;
+            const next = { ...prev };
+            delete next[target];
+            return next;
+          });
+        }
       }
     );
 
@@ -539,8 +547,39 @@ export function VirtualRoomClient({ roomId }: { roomId: string }) {
           delete next[target];
           return next;
         });
+        if (payload.active) {
+          setSharedSlideUrls((prev) => {
+            if (!prev[target]) return prev;
+            const next = { ...prev };
+            delete next[target];
+            return next;
+          });
+        }
       }
     );
+
+    // Server tells previous presenter to stop when someone else takes over the same TV
+    socket.on("tv-taken-over", (payload: { roomId?: RoomId }) => {
+      const target = payload?.roomId;
+      if (!target) return;
+      setActiveScreenRoom((curr) => {
+        if (curr === target) {
+          setScreenStream((s) => {
+            s?.getTracks().forEach((t) => t.stop());
+            return null;
+          });
+          showToast(`Another student took over the ${target} TV`);
+          return null;
+        }
+        return curr;
+      });
+      setSharedSlideUrls((prev) => {
+        if (!prev[target]) return prev;
+        const next = { ...prev };
+        delete next[target];
+        return next;
+      });
+    });
 
     const pollTimer = window.setInterval(() => {
       if (socket.connected) socket.emit("get-all-users");
