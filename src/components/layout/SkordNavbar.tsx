@@ -159,6 +159,15 @@ export function SkordNavbar({ copy }: { copy: SkordNavbarCopy }) {
                 </li>
                 <li>
                   <Link
+                    href="/rooms"
+                    onClick={() => setOpen(false)}
+                    className="block text-[#5EEAD4] transition-opacity hover:opacity-80"
+                  >
+                    3D Rooms
+                  </Link>
+                </li>
+                <li>
+                  <Link
                     href="/fields"
                     onClick={() => setOpen(false)}
                     className="block transition-opacity hover:opacity-65"

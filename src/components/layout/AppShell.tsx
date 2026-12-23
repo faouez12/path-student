@@ -80,6 +80,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 { label: "Jobs", href: "/internships", icon: Briefcase },
                 { label: "Dream Job", href: "/jobs", icon: Compass },
                 { label: "Roadmaps", href: "/roadmaps", icon: Map },
+                { label: "3D Rooms", href: "/rooms", icon: Users },
                 { label: "Portfolio", href: "/portfolio", icon: FolderGit2 },
                 { label: "Settings", href: "/settings", icon: Settings },
               ];
