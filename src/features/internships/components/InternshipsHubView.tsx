@@ -223,6 +223,8 @@ function JobLogoBadge({ url, name }: { url?: string | null; name: string }) {
  * - 5 Sort options: Best Match, Newest, Highest Paid, Company A–Z, Tunisia First
  * - Removable active filter chips + role-matched diverse TravelCard photography
  */
+const PAGE_SIZE = 12;
+
 export function InternshipsHubView({
   locale,
 }: {
@@ -258,6 +260,7 @@ export function InternshipsHubView({
   const [paidOnly, setPaidOnly] = useState(false);
   const [partnerOnly, setPartnerOnly] = useState(false);
   const [minMatchPct, setMinMatchPct] = useState(0);
+  const [currentPage, setCurrentPage] = useState(1);
   const [showMoreFilters, setShowMoreFilters] = useState(false);
   const [sortOption, setSortOption] = useState<SortOption>("match");
 
@@ -1046,76 +1049,161 @@ export function InternshipsHubView({
           </button>
         </div>
       ) : (
-        <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-          {filteredOffers.map((offer, idx) => {
-            const city = cleanCityName(offer.city);
-            const tunisia = isTunisiaListing(city);
-            const isSaved = savedIdSet.has(offer.id);
-            const age = formatAge(offer.publishedAt);
-            const locText = `${offer.company.name} · ${
-              tunisia ? `Tunisia (${city})` : `${offer.workMode} · ${city}`
-            }${age ? ` · ${age}` : ""}`;
+        <div className="space-y-8">
+          {(() => {
+            const totalPages = Math.max(1, Math.ceil(filteredOffers.length / PAGE_SIZE));
+            const safePage = Math.min(currentPage, totalPages);
+            const startIdx = (safePage - 1) * PAGE_SIZE;
+            const paginatedOffers = filteredOffers.slice(startIdx, startIdx + PAGE_SIZE);
+            const endIdx = Math.min(startIdx + PAGE_SIZE, filteredOffers.length);
+
+            const goToPage = (p: number) => {
+              const clamped = Math.max(1, Math.min(totalPages, p));
+              setCurrentPage(clamped);
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            };
+
+            // Build compact page number list (e.g. 1 ... 4 5 6 ... 18)
+            const pages: Array<number | "dots"> = [];
+            for (let p = 1; p <= totalPages; p++) {
+              if (
+                p === 1 ||
+                p === totalPages ||
+                (p >= safePage - 1 && p <= safePage + 1)
+              ) {
+                pages.push(p);
+              } else if (pages[pages.length - 1] !== "dots") {
+                pages.push("dots");
+              }
+            }
 
             return (
-              <TravelCard
-                key={offer.id}
-                imageUrl={getJobCoverImage(offer.field.slug, offer.id, offer.title, idx)}
-                imageAlt={offer.title}
-                tintClassName={getCardTintClass(offer.category, offer.workMode)}
-                imagePositionClassName={getCardObjectPosition(idx)}
-                badge={categoryBadge(offer.category)}
-                logo={<JobLogoBadge url={offer.externalUrl} name={offer.company.name} />}
-                topRight={
-                  <button
-                    type="button"
-                    disabled={savingId === offer.id}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      void toggleSave(offer.id);
-                    }}
-                    aria-label={isSaved ? "Remove saved job" : "Save job"}
-                    className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-white/30 bg-black/40 text-white backdrop-blur-sm hover:border-[#14B8A6] hover:bg-[#0F766E]"
+              <>
+                <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+                  {paginatedOffers.map((offer, idx) => {
+                    const globalIdx = startIdx + idx;
+                    const city = cleanCityName(offer.city);
+                    const tunisia = isTunisiaListing(city);
+                    const isSaved = savedIdSet.has(offer.id);
+                    const age = formatAge(offer.publishedAt);
+                    const locText = `${offer.company.name} · ${
+                      tunisia ? `Tunisia (${city})` : `${offer.workMode} · ${city}`
+                    }${age ? ` · ${age}` : ""}`;
+
+                    return (
+                      <TravelCard
+                        key={offer.id}
+                        imageUrl={getJobCoverImage(offer.field.slug, offer.id, offer.title, globalIdx)}
+                        imageAlt={offer.title}
+                        tintClassName={getCardTintClass(offer.category, offer.workMode)}
+                        imagePositionClassName={getCardObjectPosition(globalIdx)}
+                        badge={categoryBadge(offer.category)}
+                        logo={<JobLogoBadge url={offer.externalUrl} name={offer.company.name} />}
+                        topRight={
+                          <button
+                            type="button"
+                            disabled={savingId === offer.id}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              void toggleSave(offer.id);
+                            }}
+                            aria-label={isSaved ? "Remove saved job" : "Save job"}
+                            className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-white/30 bg-black/40 text-white backdrop-blur-sm hover:border-[#14B8A6] hover:bg-[#0F766E]"
+                          >
+                            {isSaved ? (
+                              <BookmarkCheck className="h-4 w-4" />
+                            ) : (
+                              <Bookmark className="h-4 w-4" />
+                            )}
+                          </button>
+                        }
+                        title={offer.title}
+                        location={locText}
+                        overview={offer.description}
+                        price={
+                          offer.matchScorePct !== null
+                            ? `${offer.matchScorePct}%`
+                            : offer.sourceName || offer.field.name
+                        }
+                        pricePeriod={
+                          offer.matchScorePct !== null
+                            ? `Match · ${offer.sourceName || offer.field.name}`
+                            : offer.field.name
+                        }
+                        actionLabel="Prepare & Apply"
+                        onBookNow={() =>
+                          setLaunchpadJob({
+                            id: offer.id,
+                            title: offer.title,
+                            companyName: offer.company.name,
+                            city: offer.city,
+                            workMode: offer.workMode,
+                            category: offer.category,
+                            description: offer.description,
+                            sourceName: offer.sourceName,
+                            externalUrl: offer.externalUrl ?? null,
+                            matchScorePct: offer.matchScorePct,
+                            matchingSkills: offer.matchingSkills ?? [],
+                            missingSkills: offer.missingSkills ?? [],
+                          })
+                        }
+                      />
+                    );
+                  })}
+                </div>
+
+                {totalPages > 1 && (
+                  <nav
+                    aria-label="Jobs pagination"
+                    className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[#111315]/12 bg-white px-5 py-3.5"
                   >
-                    {isSaved ? (
-                      <BookmarkCheck className="h-4 w-4" />
-                    ) : (
-                      <Bookmark className="h-4 w-4" />
-                    )}
-                  </button>
-                }
-                title={offer.title}
-                location={locText}
-                overview={offer.description}
-                price={
-                  offer.matchScorePct !== null
-                    ? `${offer.matchScorePct}%`
-                    : offer.sourceName || offer.field.name
-                }
-                pricePeriod={
-                  offer.matchScorePct !== null
-                    ? `Match · ${offer.sourceName || offer.field.name}`
-                    : offer.field.name
-                }
-                actionLabel="Prepare & Apply"
-                onBookNow={() =>
-                  setLaunchpadJob({
-                    id: offer.id,
-                    title: offer.title,
-                    companyName: offer.company.name,
-                    city: offer.city,
-                    workMode: offer.workMode,
-                    category: offer.category,
-                    description: offer.description,
-                    sourceName: offer.sourceName,
-                    externalUrl: offer.externalUrl ?? null,
-                    matchScorePct: offer.matchScorePct,
-                    matchingSkills: offer.matchingSkills ?? [],
-                    missingSkills: offer.missingSkills ?? [],
-                  })
-                }
-              />
+                    <p className="font-mono text-xs text-[#111315]/65">
+                      Showing <span className="font-bold text-[#111315]">{startIdx + 1}–{endIdx}</span> of{" "}
+                      <span className="font-bold text-[#111315]">{filteredOffers.length}</span> jobs
+                    </p>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <button
+                        type="button"
+                        disabled={safePage === 1}
+                        onClick={() => goToPage(safePage - 1)}
+                        className="min-h-9 cursor-pointer rounded-lg border border-[#111315]/15 px-3 text-xs font-bold uppercase tracking-wider text-[#111315] hover:border-[#0F766E] hover:text-[#0F766E] disabled:cursor-not-allowed disabled:opacity-40"
+                      >
+                        Prev
+                      </button>
+                      {pages.map((p, i) =>
+                        p === "dots" ? (
+                          <span key={`dots-${i}`} className="px-2 text-xs text-[#111315]/45">
+                            …
+                          </span>
+                        ) : (
+                          <button
+                            key={p}
+                            type="button"
+                            onClick={() => goToPage(p)}
+                            className={`flex h-9 min-w-9 cursor-pointer items-center justify-center rounded-lg px-2.5 font-mono text-xs font-bold transition ${
+                              p === safePage
+                                ? "bg-[#0F766E] text-white"
+                                : "border border-[#111315]/15 text-[#111315] hover:border-[#0F766E] hover:text-[#0F766E]"
+                            }`}
+                          >
+                            {p}
+                          </button>
+                        )
+                      )}
+                      <button
+                        type="button"
+                        disabled={safePage === totalPages}
+                        onClick={() => goToPage(safePage + 1)}
+                        className="min-h-9 cursor-pointer rounded-lg border border-[#111315]/15 px-3 text-xs font-bold uppercase tracking-wider text-[#111315] hover:border-[#0F766E] hover:text-[#0F766E] disabled:cursor-not-allowed disabled:opacity-40"
+                      >
+                        Next
+                      </button>
+                    </div>
+                  </nav>
+                )}
+              </>
             );
-          })}
+          })()}
         </div>
       )}
 

@@ -1,4 +1,4 @@
-import { and, eq, isNotNull, lt, notInArray, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, isNotNull, lt, notInArray, sql } from "drizzle-orm";
 import { getDb } from "@/server/db";
 import {
   applications,
@@ -11,6 +11,7 @@ import { runAllActiveCollectors } from "./engine";
 export const AUTO_SYNC_INTERVAL_HOURS = 6;
 export const ARCHIVE_AFTER_DAYS = 30;
 export const DELETE_AFTER_DAYS = 90;
+export const MAX_ACTIVE_JOBS = 500;
 
 const CHECK_DEBOUNCE_MS = 2 * 60 * 1000;
 
@@ -78,9 +79,34 @@ export async function cleanupStaleOpportunities(now = new Date()): Promise<{
     .where(and(...deleteConditions))
     .returning({ id: internships.id });
 
+  // 4) Keep at most MAX_ACTIVE_JOBS (500) newest active collected opportunities
+  const activeCollected = await db
+    .select({ id: internships.id })
+    .from(internships)
+    .where(and(isNotNull(internships.sourceId), eq(internships.isActive, true)))
+    .orderBy(
+      desc(sql`COALESCE(${internships.publishedAt}, ${internships.collectedAt}, ${internships.createdAt})`)
+    );
+
+  let overflowDeleted = 0;
+  if (activeCollected.length > MAX_ACTIVE_JOBS) {
+    const protectedSet = new Set(protectedIds);
+    const excessIds = activeCollected
+      .slice(MAX_ACTIVE_JOBS)
+      .map((r) => r.id)
+      .filter((id) => !protectedSet.has(id));
+    if (excessIds.length > 0) {
+      const removed = await db
+        .delete(internships)
+        .where(inArray(internships.id, excessIds))
+        .returning({ id: internships.id });
+      overflowDeleted = removed.length;
+    }
+  }
+
   return {
     archivedCount: archivedRows.length,
-    deletedCount: deletedRows.length,
+    deletedCount: deletedRows.length + overflowDeleted,
   };
 }
 
