@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { and, desc, eq } from "drizzle-orm";
 import {
   Award,
@@ -46,7 +47,7 @@ const ACADEMIC_LABELS: Record<string, string> = {
  * Designed for recruiters clicking a student's 1-line proof link.
  * Never exposes private email, phone, or CV file.
  */
-export default async function PublicProofCardPage({
+async function PublicProofCardContent({
   params,
 }: ProofCardPageProps) {
   const { locale: rawLocale, slug } = await params;
@@ -364,5 +365,19 @@ export default async function PublicProofCardPage({
         </footer>
       </div>
     </div>
+  );
+}
+
+export default function PublicProofCardPage({ params }: ProofCardPageProps) {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-[#F8F7F4] p-12 text-center text-xs font-bold uppercase tracking-widest text-[#111315]/60">
+          Loading proof card...
+        </div>
+      }
+    >
+      <PublicProofCardContent params={params} />
+    </Suspense>
   );
 }
