@@ -38,13 +38,17 @@ type SettingsTab = "character" | "audio" | "controls" | "graphics";
 export function RoomPauseMenu({
   open,
   settings,
+  isTouchDevice = false,
   onChange,
+  onEditMobileHud,
   onResume,
   onLeave,
 }: {
   open: boolean;
   settings: RoomSettings;
+  isTouchDevice?: boolean;
   onChange: (next: RoomSettings) => void;
+  onEditMobileHud?: () => void;
   onResume: () => void;
   onLeave: () => void;
 }) {
@@ -409,6 +413,17 @@ export function RoomPauseMenu({
                     className="h-4 w-4 accent-[#0F766E]"
                   />
                 </label>
+
+                {isTouchDevice && onEditMobileHud && (
+                  <button
+                    type="button"
+                    onClick={onEditMobileHud}
+                    className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#5EEAD4]/50 bg-[#0F766E]/25 px-4 py-3 text-xs font-bold uppercase tracking-wider text-[#5EEAD4] hover:bg-[#0F766E] hover:text-white"
+                  >
+                    <Gamepad2 className="h-4 w-4" />
+                    Customize Controls Position
+                  </button>
+                )}
 
                 <div className="space-y-2 border-t border-white/10 pt-4">
                   <div className="flex items-center justify-between">

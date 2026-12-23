@@ -46,6 +46,7 @@ export function StyledAvatar({
   const jacketColor = avatar?.jacketColor ?? color ?? DEFAULT_AVATAR.jacketColor;
   const pantsColor = avatar?.pantsColor ?? DEFAULT_AVATAR.pantsColor;
 
+  const outerRef = useRef<THREE.Group>(null);
   const rootRef = useRef<THREE.Group>(null);
   const torsoRef = useRef<THREE.Group>(null);
   const headRef = useRef<THREE.Group>(null);
@@ -53,10 +54,37 @@ export function StyledAvatar({
   const rightLegRef = useRef<THREE.Group>(null);
   const leftArmRef = useRef<THREE.Group>(null);
   const rightArmRef = useRef<THREE.Group>(null);
+  const targetPosRef = useRef(new THREE.Vector3(position[0], position[1], position[2]));
+  const targetRotRef = useRef(rotationY);
+  const initializedRef = useRef(false);
 
-  useFrame((state) => {
+  useFrame((state, delta) => {
+    const dt = Math.min(delta, 0.05);
     const t = state.clock.elapsedTime;
-    const movingNow = movingRef ? movingRef.current : isMoving;
+    targetPosRef.current.set(position[0], position[1], position[2]);
+    targetRotRef.current = rotationY;
+
+    let remoteMoving = false;
+    if (outerRef.current && !isSelf) {
+      if (!initializedRef.current) {
+        outerRef.current.position.copy(targetPosRef.current);
+        outerRef.current.rotation.y = targetRotRef.current;
+        initializedRef.current = true;
+      } else {
+        const distToTarget = outerRef.current.position.distanceTo(targetPosRef.current);
+        remoteMoving = distToTarget > 0.03;
+        const alpha = 1 - Math.exp(-12 * dt);
+        outerRef.current.position.lerp(targetPosRef.current, alpha);
+
+        // Shortest-arc yaw interpolation so avatar never spins 350° across ±π
+        let diff = targetRotRef.current - outerRef.current.rotation.y;
+        while (diff > Math.PI) diff -= Math.PI * 2;
+        while (diff < -Math.PI) diff += Math.PI * 2;
+        outerRef.current.rotation.y += diff * alpha;
+      }
+    }
+
+    const movingNow = movingRef ? movingRef.current : isSelf ? isMoving : isMoving || remoteMoving;
     const swing = movingNow && !isSitting ? Math.sin(t * 9.5) * 0.52 : 0;
     const breath = Math.sin(t * 2.2) * 0.015;
 
@@ -120,7 +148,11 @@ export function StyledAvatar({
   if (hideBody) return null;
 
   return (
-    <group position={position} rotation={[0, rotationY, 0]}>
+    <group
+      ref={outerRef}
+      position={isSelf ? position : undefined}
+      rotation={isSelf ? [0, rotationY, 0] : undefined}
+    >
       {/* Speaking halo ring on floor */}
       {isSpeaking && (
         <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.025, 0]}>

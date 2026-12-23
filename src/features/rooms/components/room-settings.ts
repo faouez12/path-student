@@ -20,12 +20,33 @@ export type KeybindAction =
 
 export type KeybindConfig = Record<KeybindAction, string>;
 
+export type HudControlId = "joystick" | "interact" | "raiseHand" | "controls";
+
+export type HudControlPlacement = {
+  /** Horizontal position as % from left edge of screen (5 .. 95) */
+  xPct: number;
+  /** Vertical position as % from top edge of screen (10 .. 92) */
+  yPct: number;
+  /** Individual button scale (0.65 .. 1.45) */
+  scale: number;
+};
+
+export type MobileHudConfig = Record<HudControlId, HudControlPlacement>;
+
+export const DEFAULT_MOBILE_HUD: MobileHudConfig = {
+  joystick: { xPct: 17.8, yPct: 73.7, scale: 1.45 },
+  interact: { xPct: 81.8, yPct: 74.6, scale: 1.35 },
+  raiseHand: { xPct: 89.5, yPct: 60.2, scale: 1 },
+  controls: { xPct: 91.1, yPct: 79, scale: 1 },
+};
+
 export type RoomSettings = {
   displayName: string;
   avatar: AvatarConfig;
   keybinds: KeybindConfig;
   mouseSensitivity: number; // 0.4 .. 2.5
   touchSensitivity: number; // 0.4 .. 2.5
+  mobileHud: MobileHudConfig;
   invertY: boolean;
   defaultCamera: "third" | "first";
   graphics: GraphicsPreset;
@@ -114,6 +135,7 @@ export function createDefaultRoomSettings(
     keybinds: { ...DEFAULT_KEYBINDS },
     mouseSensitivity: 1,
     touchSensitivity: 1,
+    mobileHud: { ...DEFAULT_MOBILE_HUD },
     invertY: false,
     defaultCamera: "third",
     graphics: "balanced",
@@ -142,6 +164,12 @@ export function loadRoomSettings(
       displayName: parsed.displayName?.trim() || fallbackName,
       avatar: { ...base.avatar, ...(parsed.avatar ?? {}) },
       keybinds: { ...base.keybinds, ...(parsed.keybinds ?? {}) },
+      mobileHud: {
+        joystick: { ...base.mobileHud.joystick, ...(parsed.mobileHud?.joystick ?? {}) },
+        interact: { ...base.mobileHud.interact, ...(parsed.mobileHud?.interact ?? {}) },
+        raiseHand: { ...base.mobileHud.raiseHand, ...(parsed.mobileHud?.raiseHand ?? {}) },
+        controls: { ...base.mobileHud.controls, ...(parsed.mobileHud?.controls ?? {}) },
+      },
     };
   } catch {
     return base;

@@ -5,6 +5,7 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import {
+  BOARDROOM_HALF_X,
   CAMPUS_CHAIRS,
   CAMPUS_DOORS,
   CAMPUS_KIOSKS,
@@ -30,6 +31,7 @@ import {
   createAtriumTileTexture,
   createKioskTexture,
   createOakFloorTexture,
+  createRoomCodeBoardTexture,
   createRoomSignTexture,
   createStreetBackdropTexture,
 } from "./textures";
@@ -55,7 +57,7 @@ export type NearbyInteraction =
   | { type: "tv"; roomId: RoomId; label: string }
   | { type: "button"; roomId: RoomId; label: string }
   | { type: "hub"; label: string }
-  | { type: "career"; label: string }
+  | { type: "room_code"; label: string }
   | null;
 
 export { type ChairSeat, type RoomId };
@@ -80,106 +82,206 @@ function RoomPlant({ position }: { position: [number, number, number] }) {
 }
 
 /**
- * Modern Tiered Nafoura (Water Fountain) in the middle of the Center Hall.
- * Animated shimmering water rings + emerald center column + curved wooden bench lip.
+ * Upgraded Architectural Tiered Nafoura (Water Fountain) for the 18m × 18m Center Hall.
+ * Features:
+ * - Stepped terrazzo plinth + emerald ceramic band + warm recessed LED rim glow
+ * - 4 curved timber bench segments with 4 greenery planter pockets between them
+ * - 3-tier water basin + 8 animated arching rim jets + dual concentric ripple rings
  */
-function NafouraFountain() {
+function NafouraFountain({ enableLight }: { enableLight: boolean }) {
   const waterRef = useRef<THREE.Mesh>(null);
   const jetRef = useRef<THREE.Group>(null);
-  const rippleRef = useRef<THREE.Mesh>(null);
+  const ripple1Ref = useRef<THREE.Mesh>(null);
+  const ripple2Ref = useRef<THREE.Mesh>(null);
+  const arcJetsRef = useRef<THREE.Group>(null);
 
   useFrame((state) => {
     const t = state.clock.elapsedTime;
     if (waterRef.current) {
-      waterRef.current.position.y = 0.56 + Math.sin(t * 2.2) * 0.008;
+      waterRef.current.position.y = 0.62 + Math.sin(t * 2.1) * 0.008;
     }
     if (jetRef.current) {
-      jetRef.current.scale.y = 0.92 + Math.sin(t * 5.0) * 0.09;
+      jetRef.current.scale.y = 0.92 + Math.sin(t * 4.8) * 0.1;
     }
-    if (rippleRef.current) {
-      const s = 0.62 + ((t * 0.35) % 0.42);
-      rippleRef.current.scale.set(s, s, 1);
-      const mat = rippleRef.current.material as THREE.MeshBasicMaterial;
-      mat.opacity = Math.max(0, 0.55 * (1 - ((t * 0.35) % 0.42) / 0.42));
+    if (ripple1Ref.current) {
+      const p1 = (t * 0.34) % 1;
+      const s1 = 0.55 + p1 * 1.45;
+      ripple1Ref.current.scale.set(s1, s1, 1);
+      (ripple1Ref.current.material as THREE.MeshBasicMaterial).opacity = Math.max(0, 0.5 * (1 - p1));
+    }
+    if (ripple2Ref.current) {
+      const p2 = ((t * 0.34) + 0.5) % 1;
+      const s2 = 0.55 + p2 * 1.45;
+      ripple2Ref.current.scale.set(s2, s2, 1);
+      (ripple2Ref.current.material as THREE.MeshBasicMaterial).opacity = Math.max(0, 0.45 * (1 - p2));
+    }
+    if (arcJetsRef.current) {
+      arcJetsRef.current.rotation.y = Math.sin(t * 0.4) * 0.04;
+      arcJetsRef.current.scale.y = 0.95 + Math.sin(t * 3.8) * 0.06;
     }
   });
 
+  const rimAngles = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => (i * Math.PI) / 4);
+  const benchAngles = [0, Math.PI / 2, Math.PI, (Math.PI * 3) / 2];
+  const planterAngles = [Math.PI / 4, (3 * Math.PI) / 4, (5 * Math.PI) / 4, (7 * Math.PI) / 4];
+
   return (
     <group position={[0, 0, 0]}>
-      {/* Outer curved wooden bench lip */}
-      <mesh position={[0, 0.44, 0]} castShadow receiveShadow>
-        <cylinderGeometry args={[2.32, 2.32, 0.08, 36]} />
-        <meshStandardMaterial color="#8B6B4D" roughness={0.55} />
+      {/* Stepped outer terrazzo platform */}
+      <mesh position={[0, 0.08, 0]} castShadow receiveShadow>
+        <cylinderGeometry args={[3.32, 3.42, 0.16, 48]} />
+        <meshStandardMaterial color="#DFDCD3" roughness={0.62} />
       </mesh>
-      {/* Charcoal plinth */}
-      <mesh position={[0, 0.2, 0]} castShadow receiveShadow>
-        <cylinderGeometry args={[2.18, 2.24, 0.4, 36]} />
-        <meshStandardMaterial color="#1F2429" roughness={0.65} />
+      {/* Charcoal architectural plinth */}
+      <mesh position={[0, 0.28, 0]} castShadow receiveShadow>
+        <cylinderGeometry args={[2.98, 3.06, 0.38, 48]} />
+        <meshStandardMaterial color="#1F2429" roughness={0.62} />
       </mesh>
-      {/* Inner terrazzo stone basin */}
-      <mesh position={[0, 0.36, 0]} castShadow receiveShadow>
-        <cylinderGeometry args={[1.82, 1.88, 0.5, 36]} />
-        <meshStandardMaterial color="#E5E1D8" roughness={0.55} />
+      {/* Emerald ceramic accent band */}
+      <mesh position={[0, 0.38, 0]}>
+        <cylinderGeometry args={[3.01, 3.01, 0.085, 48]} />
+        <meshStandardMaterial color="#0F766E" roughness={0.32} metalness={0.2} />
       </mesh>
-      {/* Recessed water pool */}
-      <mesh ref={waterRef} position={[0, 0.56, 0]} receiveShadow>
-        <cylinderGeometry args={[1.66, 1.66, 0.14, 36]} />
+      {/* Glowing LED rim under basin lip */}
+      <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 0.47, 0]}>
+        <torusGeometry args={[3.03, 0.032, 10, 56]} />
+        <meshStandardMaterial color="#5EEAD4" emissive="#14B8A6" emissiveIntensity={1.35} />
+      </mesh>
+
+      {/* 4 Curved Timber Bench Segments */}
+      {benchAngles.map((ang, i) => (
+        <mesh
+          key={`bench-${i}`}
+          position={[0, 0.5, 0]}
+          rotation={[Math.PI / 2, 0, ang - 0.55]}
+          castShadow
+          receiveShadow
+        >
+          <torusGeometry args={[3.16, 0.17, 10, 20, 1.1]} />
+          <meshStandardMaterial color="#8B6B4D" roughness={0.5} />
+        </mesh>
+      ))}
+
+      {/* 4 Corner Greenery Planter Pockets between benches */}
+      {planterAngles.map((ang, i) => {
+        const px = Math.cos(ang) * 3.12;
+        const pz = Math.sin(ang) * 3.12;
+        return (
+          <group key={`planter-${i}`} position={[px, 0.25, pz]}>
+            <mesh castShadow>
+              <cylinderGeometry args={[0.3, 0.24, 0.46, 12]} />
+              <meshStandardMaterial color="#111315" roughness={0.55} />
+            </mesh>
+            <mesh position={[0, 0.36, 0]} castShadow>
+              <dodecahedronGeometry args={[0.3, 0]} />
+              <meshStandardMaterial color="#0F766E" roughness={0.72} />
+            </mesh>
+            <mesh position={[0.1, 0.56, 0.08]}>
+              <dodecahedronGeometry args={[0.18, 0]} />
+              <meshStandardMaterial color="#148078" roughness={0.72} />
+            </mesh>
+          </group>
+        );
+      })}
+
+      {/* Main lower water pool basin */}
+      <mesh position={[0, 0.46, 0]} castShadow receiveShadow>
+        <cylinderGeometry args={[2.56, 2.62, 0.54, 44]} />
+        <meshStandardMaterial color="#E5E1D8" roughness={0.5} />
+      </mesh>
+      <mesh ref={waterRef} position={[0, 0.62, 0]} receiveShadow>
+        <cylinderGeometry args={[2.36, 2.36, 0.18, 44]} />
         <meshStandardMaterial
           color="#2EA39A"
           emissive="#0F766E"
-          emissiveIntensity={0.22}
-          roughness={0.08}
-          metalness={0.25}
+          emissiveIntensity={0.26}
+          roughness={0.07}
+          metalness={0.28}
           transparent
           opacity={0.86}
         />
       </mesh>
-      {/* Expanding ripple ring */}
-      <mesh ref={rippleRef} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.64, 0]}>
-        <ringGeometry args={[0.92, 1.0, 36]} />
-        <meshBasicMaterial color="#CCFBF1" transparent opacity={0.45} />
+
+      {/* Dual concentric animated ripple rings */}
+      <mesh ref={ripple1Ref} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.72, 0]}>
+        <ringGeometry args={[1.02, 1.08, 44]} />
+        <meshBasicMaterial color="#CCFBF1" transparent opacity={0.48} />
       </mesh>
-      {/* Subtle glowing emerald rim under lip */}
-      <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 0.4, 0]}>
-        <torusGeometry args={[2.22, 0.028, 10, 48]} />
+      <mesh ref={ripple2Ref} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.725, 0]}>
+        <ringGeometry args={[1.02, 1.08, 44]} />
+        <meshBasicMaterial color="#99F6E4" transparent opacity={0.42} />
+      </mesh>
+
+      {/* 8 Animated Arching Rim Water Jets */}
+      <group ref={arcJetsRef}>
+        {rimAngles.map((ang, i) => (
+          <group key={`jet-${i}`} rotation={[0, ang, 0]}>
+            <mesh position={[1.45, 0.94, 0]} rotation={[Math.PI / 2, 0, 0.25]}>
+              <torusGeometry args={[0.78, 0.026, 8, 20, Math.PI * 0.68]} />
+              <meshStandardMaterial
+                color="#CCFBF1"
+                emissive="#99F6E4"
+                emissiveIntensity={0.55}
+                transparent
+                opacity={0.62}
+              />
+            </mesh>
+          </group>
+        ))}
+      </group>
+
+      {/* Mid-tier emerald tiled column & stone bowl */}
+      <mesh position={[0, 0.96, 0]} castShadow>
+        <cylinderGeometry args={[0.56, 0.78, 0.72, 28]} />
+        <meshStandardMaterial color="#0F766E" roughness={0.3} metalness={0.25} />
+      </mesh>
+      <mesh position={[0, 1.28, 0]} castShadow>
+        <cylinderGeometry args={[1.18, 0.72, 0.18, 32]} />
+        <meshStandardMaterial color="#F8F7F4" roughness={0.42} />
+      </mesh>
+      <mesh position={[0, 1.38, 0]}>
+        <cylinderGeometry args={[1.02, 1.02, 0.05, 32]} />
         <meshStandardMaterial
-          color="#5EEAD4"
+          color="#2EA39A"
           emissive="#14B8A6"
-          emissiveIntensity={1.25}
+          emissiveIntensity={0.32}
+          roughness={0.08}
+          transparent
+          opacity={0.85}
         />
       </mesh>
-      {/* Emerald tiled center tier */}
-      <mesh position={[0, 0.86, 0]} castShadow>
-        <cylinderGeometry args={[0.42, 0.58, 0.62, 24]} />
-        <meshStandardMaterial color="#0F766E" roughness={0.32} metalness={0.2} />
+
+      {/* Upper bronze-charcoal nozzle & animated vertical plume */}
+      <mesh position={[0, 1.54, 0]} castShadow>
+        <cylinderGeometry args={[0.16, 0.28, 0.34, 18]} />
+        <meshStandardMaterial color="#1F2429" metalness={0.65} roughness={0.3} />
       </mesh>
-      <mesh position={[0, 1.15, 0]} castShadow>
-        <cylinderGeometry args={[0.82, 0.54, 0.14, 28]} />
-        <meshStandardMaterial color="#F8F7F4" roughness={0.45} />
-      </mesh>
-      {/* Animated vertical water spout */}
-      <group ref={jetRef} position={[0, 1.22, 0]}>
-        <mesh position={[0, 0.36, 0]}>
-          <cylinderGeometry args={[0.045, 0.1, 0.72, 12]} />
+      <group ref={jetRef} position={[0, 1.66, 0]}>
+        <mesh position={[0, 0.42, 0]}>
+          <cylinderGeometry args={[0.055, 0.12, 0.84, 14]} />
           <meshStandardMaterial
             color="#CCFBF1"
             emissive="#99F6E4"
-            emissiveIntensity={0.6}
+            emissiveIntensity={0.65}
             transparent
             opacity={0.72}
           />
         </mesh>
-        <mesh position={[0, 0.72, 0]}>
-          <sphereGeometry args={[0.14, 14, 14]} />
+        <mesh position={[0, 0.86, 0]}>
+          <sphereGeometry args={[0.18, 16, 16]} />
           <meshStandardMaterial
             color="#E6FFFA"
             emissive="#CCFBF1"
-            emissiveIntensity={0.55}
+            emissiveIntensity={0.6}
             transparent
-            opacity={0.7}
+            opacity={0.68}
           />
         </mesh>
       </group>
+
+      {enableLight && (
+        <pointLight position={[0, 1.85, 0]} color="#99F6E4" intensity={1.8} distance={7.5} />
+      )}
     </group>
   );
 }
@@ -206,31 +308,31 @@ function MainEntranceStreet() {
 
   return (
     <group>
-      {/* Sealed South Wall flank panels around the big 5.8m entrance door */}
-      <mesh position={[-4.95, 2.4, HALL_HALF]} receiveShadow>
-        <boxGeometry args={[4.1, 4.8, 0.24]} />
+      {/* Sealed South Wall flank panels around the big 6.6m entrance door */}
+      <mesh position={[-6.15, 2.7, HALL_HALF]} receiveShadow>
+        <boxGeometry args={[5.7, 5.4, 0.24]} />
         <meshStandardMaterial color="#F1EFE8" roughness={0.9} />
       </mesh>
-      <mesh position={[4.95, 2.4, HALL_HALF]} receiveShadow>
-        <boxGeometry args={[4.1, 4.8, 0.24]} />
+      <mesh position={[6.15, 2.7, HALL_HALF]} receiveShadow>
+        <boxGeometry args={[5.7, 5.4, 0.24]} />
         <meshStandardMaterial color="#F1EFE8" roughness={0.9} />
       </mesh>
       {/* Header above entrance glass door */}
-      <mesh position={[0, 4.25, HALL_HALF]}>
-        <boxGeometry args={[5.8, 1.1, 0.24]} />
+      <mesh position={[0, 4.7, HALL_HALF]}>
+        <boxGeometry args={[6.6, 1.4, 0.24]} />
         <meshStandardMaterial color="#111315" roughness={0.65} />
       </mesh>
 
       {/* Entrance Sign facing inward toward the hall */}
-      <mesh position={[0, 4.18, HALL_HALF - 0.14]} rotation={[0, Math.PI, 0]}>
-        <planeGeometry args={[2.8, 0.72]} />
+      <mesh position={[0, 4.62, HALL_HALF - 0.14]} rotation={[0, Math.PI, 0]}>
+        <planeGeometry args={[3.2, 0.8]} />
         <meshBasicMaterial map={entranceSign} />
       </mesh>
 
       {/* Big Double Glass Entrance Door (PERMANENTLY CLOSED — steel mullions + push bars) */}
       <group position={[0, 0, HALL_HALF]}>
-        <mesh position={[0, 1.85, 0]}>
-          <boxGeometry args={[5.76, 3.7, 0.08]} />
+        <mesh position={[0, 2.0, 0]}>
+          <boxGeometry args={[6.56, 4.0, 0.08]} />
           <meshStandardMaterial
             color="#DCECEF"
             transparent
@@ -240,15 +342,15 @@ function MainEntranceStreet() {
           />
         </mesh>
         {/* Vertical charcoal frame mullions */}
-        {[-2.85, -1.45, 0, 1.45, 2.85].map((mx) => (
-          <mesh key={mx} position={[mx, 1.85, 0]} castShadow>
-            <boxGeometry args={[0.14, 3.7, 0.22]} />
+        {[-3.25, -1.65, 0, 1.65, 3.25].map((mx) => (
+          <mesh key={mx} position={[mx, 2.0, 0]} castShadow>
+            <boxGeometry args={[0.14, 4.0, 0.22]} />
             <meshStandardMaterial color="#111315" metalness={0.55} roughness={0.35} />
           </mesh>
         ))}
         {/* Horizontal transom bar & push bars */}
-        <mesh position={[0, 2.9, 0]}>
-          <boxGeometry args={[5.8, 0.12, 0.2]} />
+        <mesh position={[0, 3.1, 0]}>
+          <boxGeometry args={[6.6, 0.12, 0.2]} />
           <meshStandardMaterial color="#111315" metalness={0.55} roughness={0.35} />
         </mesh>
         <mesh position={[-0.72, 1.15, -0.1]}>
@@ -316,9 +418,17 @@ function MainEntranceStreet() {
 }
 
 /**
- * Interactive Center Hall Kiosk (Room Hub / Career Board)
+ * Interactive Center Hall Kiosk (Room Hub / Live Room Code Board)
  */
-function CampusKiosk({ kiosk }: { kiosk: KioskDef }) {
+function CampusKiosk({
+  kiosk,
+  roomCode,
+  participantCount,
+}: {
+  kiosk: KioskDef;
+  roomCode: string;
+  participantCount: number;
+}) {
   const tex = useMemo(() => {
     if (kiosk.id === "room_hub") {
       return createKioskTexture(
@@ -334,19 +444,8 @@ function CampusKiosk({ kiosk }: { kiosk: KioskDef }) {
         "#0F766E"
       );
     }
-    return createKioskTexture(
-      "Skill Bridge Opportunities",
-      "Career Board",
-      [
-        "• Browse verified internships",
-        "• Match skills to live roles",
-        "• Track saved & applied jobs",
-        "• Open your Dream Job road",
-      ],
-      "INTERACT TO VIEW JOBS",
-      "#0F766E"
-    );
-  }, [kiosk.id]);
+    return createRoomCodeBoardTexture(roomCode, participantCount);
+  }, [kiosk.id, participantCount, roomCode]);
 
   useEffect(() => () => tex.dispose(), [tex]);
 
@@ -367,8 +466,8 @@ function CampusKiosk({ kiosk }: { kiosk: KioskDef }) {
         <boxGeometry args={[1.1, 0.04, 0.2]} />
         <meshStandardMaterial color="#5EEAD4" emissive="#14B8A6" emissiveIntensity={1.1} />
       </mesh>
-      {/* Screen face */}
-      <mesh position={[0, 1.44, 0.098]}>
+      {/* Screen face (bumped forward to prevent mobile 16-bit depth-buffer z-fighting) */}
+      <mesh position={[0, 1.44, 0.115]}>
         <planeGeometry args={[0.92, 1.16]} />
         <meshBasicMaterial map={tex} toneMapped={false} />
       </mesh>
@@ -589,10 +688,12 @@ function RoomTvScreen({
   tv,
   screenStream,
   isSharingHere,
+  slideUrl,
 }: {
   tv: TvScreenDef;
   screenStream: MediaStream | null;
   isSharingHere: boolean;
+  slideUrl?: string | null;
 }) {
   const idleTexture = useMemo(() => {
     const canvas = document.createElement("canvas");
@@ -625,6 +726,12 @@ function RoomTvScreen({
     }
     const tex = new THREE.CanvasTexture(canvas);
     tex.colorSpace = THREE.SRGBColorSpace;
+    tex.minFilter = THREE.LinearFilter;
+    tex.magFilter = THREE.LinearFilter;
+    tex.generateMipmaps = false;
+    tex.wrapS = THREE.ClampToEdgeWrapping;
+    tex.wrapT = THREE.ClampToEdgeWrapping;
+    tex.needsUpdate = true;
     return tex;
   }, [tv.label]);
 
@@ -640,7 +747,24 @@ function RoomTvScreen({
     return { tex, video };
   }, [isSharingHere, screenStream]);
 
+  const slideTexture = useMemo(() => {
+    if (!slideUrl) return null;
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    const tex = new THREE.Texture(img);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.minFilter = THREE.LinearFilter;
+    tex.magFilter = THREE.LinearFilter;
+    tex.generateMipmaps = false;
+    img.onload = () => {
+      tex.needsUpdate = true;
+    };
+    img.src = slideUrl;
+    return tex;
+  }, [slideUrl]);
+
   useEffect(() => () => idleTexture.dispose(), [idleTexture]);
+  useEffect(() => () => slideTexture?.dispose(), [slideTexture]);
   useEffect(() => {
     return () => {
       if (videoBundle) {
@@ -660,9 +784,12 @@ function RoomTvScreen({
         <boxGeometry args={[tv.width + 0.18, tv.height + 0.16, 0.08]} />
         <meshStandardMaterial color="#111315" roughness={0.45} />
       </mesh>
-      <mesh position={[0, 0, 0.05]}>
+      <mesh position={[0, 0, 0.068]}>
         <planeGeometry args={[tv.width, tv.height]} />
-        <meshBasicMaterial map={videoBundle?.tex ?? idleTexture} toneMapped={false} />
+        <meshBasicMaterial
+          map={videoBundle?.tex ?? slideTexture ?? idleTexture}
+          toneMapped={false}
+        />
       </mesh>
     </group>
   );
@@ -708,13 +835,14 @@ function PlayerRig({
 }) {
   const { camera, gl } = useThree();
   const keys = useRef<Record<string, boolean>>({});
-  // Spawn inside the Center Hall facing North toward the Nafoura, Kiosks, and 3 Room Doors
-  const pos = useRef<[number, number, number]>([0, 0, 4.65]);
+  // Spawn inside the larger Center Hall facing North toward the Nafoura, Kiosks, and 3 Room Doors
+  const pos = useRef<[number, number, number]>([0, 0, 6.2]);
   const rotY = useRef<number>(Math.PI);
   const pitch = useRef<number>(-0.04);
   const isMovingRef = useRef(false);
   const avatarGroupRef = useRef<THREE.Group>(null);
   const lastBroadcast = useRef(0);
+  const wasMovingRef = useRef(false);
   const lastNearbyKey = useRef<string>("none");
   const openDoorsRef = useRef(openDoors);
   const lockedDoorsRef = useRef(lockedDoors);
@@ -964,14 +1092,14 @@ function PlayerRig({
         if (d < 2.2 && (!bestKiosk || d < bestKiosk.d)) bestKiosk = { kiosk, d };
       }
 
-      // 3. Room TVs
+      // 3. Room TVs (tight 1.55m zone right by screen so Presenter/Study chairs stay cleanly clickable)
       let bestTv: { tv: TvScreenDef; d: number } | null = null;
       for (const tv of CAMPUS_TVS) {
         const d = Math.hypot(
           pos.current[0] - tv.interactSpot[0],
           pos.current[2] - tv.interactSpot[2]
         );
-        if (d < 2.35 && (!bestTv || d < bestTv.d)) bestTv = { tv, d };
+        if (d < 1.55 && (!bestTv || d < bestTv.d)) bestTv = { tv, d };
       }
 
       // 4. Sliding room doors (respect lock when outside in the hall!)
@@ -1005,7 +1133,7 @@ function PlayerRig({
         nearby =
           bestKiosk.kiosk.id === "room_hub"
             ? { type: "hub", label: "Open Room Hub (Create / Join)" }
-            : { type: "career", label: "Open Live Jobs Board" };
+            : { type: "room_code", label: "Copy Room Code & Invite Link" };
       } else if (bestTv) {
         nearby = {
           type: "tv",
@@ -1048,7 +1176,9 @@ function PlayerRig({
     }
 
     const now = state.clock.elapsedTime;
-    if (now - lastBroadcast.current > 0.085 && moving) {
+    const justStopped = wasMovingRef.current && !moving;
+    wasMovingRef.current = moving;
+    if ((moving && now - lastBroadcast.current > 0.05) || justStopped) {
       lastBroadcast.current = now;
       onMoveBroadcast(pos.current, rotY.current, false);
     }
@@ -1103,15 +1233,15 @@ function WallWithDoorOpening({
             <boxGeometry args={[sideW, 2.86, 0.08]} />
             <meshStandardMaterial color="#D4E8E7" transparent opacity={0.38} roughness={0.1} />
           </mesh>
-          <mesh position={[0, 4.38, 0]}>
-            <boxGeometry args={[sideW, 0.84, 0.2]} />
+          <mesh position={[0, 4.68, 0]}>
+            <boxGeometry args={[sideW, 1.44, 0.2]} />
             <meshStandardMaterial color="#111315" roughness={0.7} />
           </mesh>
         </group>
       ))}
       {/* Header directly above door opening */}
-      <mesh position={[0, 3.88, 0]}>
-        <boxGeometry args={[doorWidth, 1.84, 0.2]} />
+      <mesh position={[0, 4.18, 0]}>
+        <boxGeometry args={[doorWidth, 2.44, 0.2]} />
         <meshStandardMaterial color="#111315" roughness={0.7} />
       </mesh>
     </group>
@@ -1125,6 +1255,7 @@ function WallWithDoorOpening({
  * - 3 spacious rooms behind sliding glass doors with live occupancy signs & red lock buttons beside each TV.
  */
 export function MeetingRoomScene({
+  roomCode,
   userName,
   userColor,
   settings,
@@ -1137,6 +1268,7 @@ export function MeetingRoomScene({
   lockedDoors,
   roomOccupancy,
   activeScreenRoom,
+  sharedSlideUrls,
   nearbyInteraction,
   remotePeers,
   screenStream,
@@ -1147,6 +1279,7 @@ export function MeetingRoomScene({
   onPointerLockChange,
   onNearbyChange,
 }: {
+  roomCode: string;
   userName: string;
   userColor: string;
   settings: RoomSettings;
@@ -1159,6 +1292,7 @@ export function MeetingRoomScene({
   lockedDoors: Record<RoomId, boolean>;
   roomOccupancy: Record<RoomId, number>;
   activeScreenRoom: RoomId | null;
+  sharedSlideUrls?: Partial<Record<RoomId, string>>;
   nearbyInteraction: NearbyInteraction;
   remotePeers: RemotePeerState[];
   screenStream: MediaStream | null;
@@ -1218,14 +1352,14 @@ export function MeetingRoomScene({
       />
 
       {/* ─── FLOORS ───────────────────────────────────────────────────── */}
-      {/* Center Hall (Terrazzo 14×14m) */}
+      {/* Center Hall (Terrazzo 18×18m) */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.002, 0]} receiveShadow>
         <planeGeometry args={[HALL_HALF * 2, HALL_HALF * 2]} />
         <meshStandardMaterial map={tileTex} roughness={0.6} />
       </mesh>
       {/* Boardroom (Warm Oak 14×13m) */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, -(HALL_HALF + ROOM_HALF_SPAN)]} receiveShadow>
-        <planeGeometry args={[HALL_HALF * 2, ROOM_HALF_SPAN * 2]} />
+        <planeGeometry args={[BOARDROOM_HALF_X * 2, ROOM_HALF_SPAN * 2]} />
         <meshStandardMaterial map={oakTex} roughness={0.78} />
       </mesh>
       {/* Study Lounge (Warm Oak 13×13m) */}
@@ -1240,40 +1374,40 @@ export function MeetingRoomScene({
       </mesh>
 
       {enableShadows && (
-        <ContactShadows position={[0, 0.01, -2]} opacity={0.26} scale={42} blur={2.4} far={6} />
+        <ContactShadows position={[0, 0.01, -2]} opacity={0.26} scale={48} blur={2.4} far={6} />
       )}
 
       {/* ─── CEILINGS & SKYLIGHTS ─────────────────────────────────────── */}
       {[
-        { pos: [0, 4.8, 0] as [number, number, number], size: [14, 14] as [number, number] },
-        { pos: [0, 4.8, -13.5] as [number, number, number], size: [14, 13] as [number, number] },
-        { pos: [-13.5, 4.8, 0] as [number, number, number], size: [13, 13] as [number, number] },
-        { pos: [13.5, 4.8, 0] as [number, number, number], size: [13, 13] as [number, number] },
+        { pos: [0, 5.4, 0] as [number, number, number], size: [18, 18] as [number, number] },
+        { pos: [0, 4.8, -(HALL_HALF + ROOM_HALF_SPAN)] as [number, number, number], size: [14, 13] as [number, number] },
+        { pos: [-(HALL_HALF + ROOM_HALF_SPAN), 4.8, 0] as [number, number, number], size: [13, 13] as [number, number] },
+        { pos: [HALL_HALF + ROOM_HALF_SPAN, 4.8, 0] as [number, number, number], size: [13, 13] as [number, number] },
       ].map((c, i) => (
         <group key={i}>
           <mesh rotation={[Math.PI / 2, 0, 0]} position={c.pos}>
             <planeGeometry args={c.size} />
             <meshStandardMaterial color="#F8F7F4" roughness={0.95} />
           </mesh>
-          <mesh position={[c.pos[0], 4.74, c.pos[2]]}>
-            <boxGeometry args={[i === 0 ? 5.4 : 3.6, 0.06, i === 0 ? 5.4 : 1.1]} />
+          <mesh position={[c.pos[0], i === 0 ? 5.34 : 4.74, c.pos[2]]}>
+            <boxGeometry args={[i === 0 ? 7.6 : 3.6, 0.06, i === 0 ? 7.6 : 1.1]} />
             <meshStandardMaterial color="#E6F4F3" emissive="#FFFFFF" emissiveIntensity={1.3} />
           </mesh>
         </group>
       ))}
 
       {/* ─── CENTER HALL WALLS & 3 DOORS ──────────────────────────────── */}
-      <WallWithDoorOpening position={[0, 0, -HALL_HALF]} totalWidth={14} doorWidth={2.6} />
+      <WallWithDoorOpening position={[0, 0, -HALL_HALF]} totalWidth={18} doorWidth={2.6} />
       <WallWithDoorOpening
         position={[-HALL_HALF, 0, 0]}
         rotationY={Math.PI / 2}
-        totalWidth={14}
+        totalWidth={18}
         doorWidth={2.4}
       />
       <WallWithDoorOpening
         position={[HALL_HALF, 0, 0]}
         rotationY={-Math.PI / 2}
-        totalWidth={14}
+        totalWidth={18}
         doorWidth={2.4}
       />
 
@@ -1286,11 +1420,11 @@ export function MeetingRoomScene({
         <boxGeometry args={[14.2, 4.8, 0.24]} />
         <meshStandardMaterial color="#F8F7F4" roughness={0.9} />
       </mesh>
-      <mesh position={[-HALL_HALF, 2.4, -13.5]}>
+      <mesh position={[-BOARDROOM_HALF_X, 2.4, -(HALL_HALF + ROOM_HALF_SPAN)]}>
         <boxGeometry args={[0.24, 4.8, 13.2]} />
         <meshStandardMaterial color="#F1EFE8" roughness={0.9} />
       </mesh>
-      <mesh position={[HALL_HALF, 2.4, -13.5]}>
+      <mesh position={[BOARDROOM_HALF_X, 2.4, -(HALL_HALF + ROOM_HALF_SPAN)]}>
         <boxGeometry args={[0.24, 4.8, 13.2]} />
         <meshStandardMaterial color="#F1EFE8" roughness={0.9} />
       </mesh>
@@ -1307,11 +1441,11 @@ export function MeetingRoomScene({
         <boxGeometry args={[0.24, 4.8, 13.2]} />
         <meshStandardMaterial color="#F8F7F4" roughness={0.9} />
       </mesh>
-      <mesh position={[-13.5, 2.4, -ROOM_HALF_SPAN]}>
+      <mesh position={[-(HALL_HALF + ROOM_HALF_SPAN), 2.4, -ROOM_HALF_SPAN]}>
         <boxGeometry args={[13.2, 4.8, 0.24]} />
         <meshStandardMaterial color="#F1EFE8" roughness={0.9} />
       </mesh>
-      <mesh position={[-13.5, 2.4, ROOM_HALF_SPAN]}>
+      <mesh position={[-(HALL_HALF + ROOM_HALF_SPAN), 2.4, ROOM_HALF_SPAN]}>
         <boxGeometry args={[13.2, 4.8, 0.24]} />
         <meshStandardMaterial color="#F1EFE8" roughness={0.9} />
       </mesh>
@@ -1321,23 +1455,28 @@ export function MeetingRoomScene({
         <boxGeometry args={[0.24, 4.8, 13.2]} />
         <meshStandardMaterial color="#F8F7F4" roughness={0.9} />
       </mesh>
-      <mesh position={[13.5, 2.4, -ROOM_HALF_SPAN]}>
+      <mesh position={[HALL_HALF + ROOM_HALF_SPAN, 2.4, -ROOM_HALF_SPAN]}>
         <boxGeometry args={[13.2, 4.8, 0.24]} />
         <meshStandardMaterial color="#F1EFE8" roughness={0.9} />
       </mesh>
-      <mesh position={[13.5, 2.4, ROOM_HALF_SPAN]}>
+      <mesh position={[HALL_HALF + ROOM_HALF_SPAN, 2.4, ROOM_HALF_SPAN]}>
         <boxGeometry args={[13.2, 4.8, 0.24]} />
         <meshStandardMaterial color="#F1EFE8" roughness={0.9} />
       </mesh>
 
       {/* ─── CENTER HALL FEATURES ─────────────────────────────────────── */}
-      <NafouraFountain />
+      <NafouraFountain enableLight={enableShadows} />
       {CAMPUS_KIOSKS.map((kiosk) => (
-        <CampusKiosk key={kiosk.id} kiosk={kiosk} />
+        <CampusKiosk
+          key={kiosk.id}
+          kiosk={kiosk}
+          roomCode={roomCode}
+          participantCount={remotePeers.length + 1}
+        />
       ))}
 
       {/* Café Corner high-top table near the street entrance window */}
-      <group position={[4.8, 0, 4.9]}>
+      <group position={[6.4, 0, 6.45]}>
         <mesh position={[0, 0.92, 0]} castShadow receiveShadow>
           <cylinderGeometry args={[0.52, 0.52, 0.06, 22]} />
           <meshStandardMaterial color="#8B6B4D" roughness={0.5} />
@@ -1365,6 +1504,7 @@ export function MeetingRoomScene({
           tv={tv}
           screenStream={screenStream}
           isSharingHere={activeScreenRoom === tv.roomId}
+          slideUrl={sharedSlideUrls?.[tv.roomId] ?? null}
         />
       ))}
 
@@ -1379,7 +1519,7 @@ export function MeetingRoomScene({
 
       {/* ─── SPACIOUS ROOM TABLES ─────────────────────────────────────── */}
       {/* Boardroom Table (3.2 × 6.4m) */}
-      <group position={[0, 0, -13.2]}>
+      <group position={[0, 0, -15.2]}>
         <mesh position={[0, 0.74, 0]} castShadow receiveShadow>
           <boxGeometry args={[3.2, 0.09, 6.4]} />
           <meshStandardMaterial color="#6D4F3A" roughness={0.48} />
@@ -1397,7 +1537,7 @@ export function MeetingRoomScene({
       </group>
 
       {/* Study Lounge Table (5.0 × 2.8m) */}
-      <group position={[-13.3, 0, 0]}>
+      <group position={[-15.3, 0, 0]}>
         <mesh position={[0, 0.74, 0]} castShadow receiveShadow>
           <boxGeometry args={[5.0, 0.09, 2.8]} />
           <meshStandardMaterial color="#8B6B4D" roughness={0.52} />
@@ -1411,7 +1551,7 @@ export function MeetingRoomScene({
       </group>
 
       {/* Interview Pod Table (2.8 × 3.8m) */}
-      <group position={[13.3, 0, 0]}>
+      <group position={[15.3, 0, 0]}>
         <mesh position={[0, 0.74, 0]} castShadow receiveShadow>
           <boxGeometry args={[2.8, 0.08, 3.8]} />
           <meshStandardMaterial color="#5D4433" roughness={0.48} />
@@ -1434,15 +1574,15 @@ export function MeetingRoomScene({
       ))}
 
       {/* ─── PLANTS ACROSS CAMPUS ──────────────────────────────────────── */}
-      <RoomPlant position={[-5.7, 0, 5.7]} />
-      <RoomPlant position={[-5.7, 0, -5.7]} />
-      <RoomPlant position={[5.7, 0, -5.7]} />
-      <RoomPlant position={[-5.8, 0, -18.7]} />
-      <RoomPlant position={[5.8, 0, -18.7]} />
-      <RoomPlant position={[-18.7, 0, -5.3]} />
-      <RoomPlant position={[-18.7, 0, 5.3]} />
-      <RoomPlant position={[18.7, 0, -5.3]} />
-      <RoomPlant position={[18.7, 0, 5.3]} />
+      <RoomPlant position={[-7.5, 0, 7.5]} />
+      <RoomPlant position={[-7.5, 0, -7.5]} />
+      <RoomPlant position={[7.5, 0, -7.5]} />
+      <RoomPlant position={[-5.8, 0, -20.7]} />
+      <RoomPlant position={[5.8, 0, -20.7]} />
+      <RoomPlant position={[-20.7, 0, -5.3]} />
+      <RoomPlant position={[-20.7, 0, 5.3]} />
+      <RoomPlant position={[20.7, 0, -5.3]} />
+      <RoomPlant position={[20.7, 0, 5.3]} />
 
       {/* ─── PLAYERS ──────────────────────────────────────────────────── */}
       <PlayerRig

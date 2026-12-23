@@ -104,7 +104,7 @@ export const CAMPUS_DOORS: DoorDef[] = [
   },
 ];
 
-// 3 large room TVs (one per room)
+// 3 large room TVs (tight interact spots right in front of each screen so nearby chairs never get shadowed)
 export const CAMPUS_TVS: TvScreenDef[] = [
   {
     roomId: "boardroom",
@@ -113,7 +113,7 @@ export const CAMPUS_TVS: TvScreenDef[] = [
     rotationY: 0,
     width: 5.8,
     height: 3.25,
-    interactSpot: [0, 0, -ROOM_OUTER + 2.1],
+    interactSpot: [0, 0, -ROOM_OUTER + 1.15],
   },
   {
     roomId: "study",
@@ -122,7 +122,7 @@ export const CAMPUS_TVS: TvScreenDef[] = [
     rotationY: Math.PI / 2,
     width: 4.8,
     height: 2.7,
-    interactSpot: [-ROOM_OUTER + 2.1, 0, 0],
+    interactSpot: [-ROOM_OUTER + 1.15, 0, 0],
   },
   {
     roomId: "interview",
@@ -131,7 +131,7 @@ export const CAMPUS_TVS: TvScreenDef[] = [
     rotationY: -Math.PI / 2,
     width: 4.4,
     height: 2.48,
-    interactSpot: [ROOM_OUTER - 2.1, 0, 0],
+    interactSpot: [ROOM_OUTER - 1.15, 0, 0],
   },
 ];
 
@@ -188,14 +188,14 @@ export const CAMPUS_CHAIRS: ChairSeat[] = [
   { id: "b-4", roomId: "boardroom", label: "Boardroom Seat 5", position: [2.35, 0, -15.2], rotationY: -Math.PI / 2 },
   { id: "b-5", roomId: "boardroom", label: "Boardroom Seat 6", position: [2.35, 0, -13.1], rotationY: -Math.PI / 2 },
   { id: "b-6", roomId: "boardroom", label: "Boardroom Head Seat", position: [0, 0, -11.25], rotationY: Math.PI },
-  { id: "b-7", roomId: "boardroom", label: "Presenter Seat", position: [0, 0, -19.15], rotationY: 0 },
+  { id: "b-7", roomId: "boardroom", label: "Presenter Seat", position: [0, 0, -18.75], rotationY: 0 },
 
   // Study Lounge (6 seats around 5.0m × 2.8m table at [-15.3, 0, 0])
   { id: "s-0", roomId: "study", label: "Study Seat 1", position: [-16.7, 0, -2.15], rotationY: 0 },
   { id: "s-1", roomId: "study", label: "Study Seat 2", position: [-13.9, 0, -2.15], rotationY: 0 },
   { id: "s-2", roomId: "study", label: "Study Seat 3", position: [-16.7, 0, 2.15], rotationY: Math.PI },
   { id: "s-3", roomId: "study", label: "Study Seat 4", position: [-13.9, 0, 2.15], rotationY: Math.PI },
-  { id: "s-4", roomId: "study", label: "Study Seat 5", position: [-18.6, 0, 0], rotationY: Math.PI / 2 },
+  { id: "s-4", roomId: "study", label: "Study Seat 5", position: [-18.35, 0, 0], rotationY: Math.PI / 2 },
   { id: "s-5", roomId: "study", label: "Study Seat 6", position: [-12.0, 0, 0], rotationY: -Math.PI / 2 },
 
   // Interview Pod (4 seats around 2.8m × 3.8m table at [15.3, 0, 0])

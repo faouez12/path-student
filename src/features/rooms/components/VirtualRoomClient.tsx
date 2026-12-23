@@ -6,26 +6,36 @@ import {
   Copy,
   Eye,
   Hand,
+  Lock,
+  Maximize2,
   MessageSquare,
   Mic,
   MicOff,
+  Minimize2,
   Monitor,
   MonitorOff,
   PhoneOff,
+  RotateCw,
   Send,
   Settings,
+  SlidersHorizontal,
   User,
   Video,
   VideoOff,
+  Volume2,
+  VolumeX,
   X,
 } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { io, type Socket } from "socket.io-client";
 import { useRouter } from "@/i18n/navigation";
 import { useSession } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
+import { useSpatialAudio } from "../hooks/useSpatialAudio";
+import { useWebRTCMesh } from "../hooks/useWebRTCMesh";
+import { getAcousticZoneBadge } from "../lib/audio-routing";
 import { getRoomAtPosition, type CampusRegion } from "./campus-layout";
 import type {
   CameraMode,
@@ -38,7 +48,9 @@ import type {
 import { RoomHubModal } from "./RoomHubModal";
 import { RoomPauseMenu } from "./RoomPauseMenu";
 import {
+  DEFAULT_MOBILE_HUD,
   formatKeyCode,
+  type HudControlId,
   loadRoomSettings,
   type RoomSettings,
   saveRoomSettings,
@@ -63,8 +75,40 @@ type ChatMessage = {
   time: string;
 };
 
-const SOCKET_URL =
-  process.env.NEXT_PUBLIC_MEET_SOCKET_URL || "http://localhost:3002";
+function resolveSocketUrl(): string {
+  if (process.env.NEXT_PUBLIC_MEET_SOCKET_URL) {
+    return process.env.NEXT_PUBLIC_MEET_SOCKET_URL;
+  }
+  if (typeof window !== "undefined") {
+    return `${window.location.protocol}//${window.location.hostname}:3002`;
+  }
+  return "http://localhost:3002";
+}
+
+function detectMobileTouchDevice(): boolean {
+  if (typeof window === "undefined") return false;
+  const coarse = window.matchMedia("(pointer: coarse)").matches;
+  const noHover = window.matchMedia("(hover: none)").matches;
+  const mobileUA = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+  return (coarse && noHover) || mobileUA;
+}
+
+function useIsTouchDevice(): boolean {
+  return useSyncExternalStore(
+    (onStoreChange) => {
+      const mq1 = window.matchMedia("(pointer: coarse)");
+      const mq2 = window.matchMedia("(hover: none)");
+      mq1.addEventListener("change", onStoreChange);
+      mq2.addEventListener("change", onStoreChange);
+      return () => {
+        mq1.removeEventListener("change", onStoreChange);
+        mq2.removeEventListener("change", onStoreChange);
+      };
+    },
+    detectMobileTouchDevice,
+    () => false
+  );
+}
 
 /**
  * Full-screen 3-Room Virtual Campus client:
@@ -112,7 +156,19 @@ export function VirtualRoomClient({ roomId }: { roomId: string }) {
   const [handRaised, setHandRaised] = useState(false);
 
   const [micOn, setMicOn] = useState(false);
+  const [deafened, setDeafened] = useState(false);
   const [camOn, setCamOn] = useState(false);
+  const [mobileControlsOpen, setMobileControlsOpen] = useState(false);
+  const [editingHud, setEditingHud] = useState(false);
+  const [selectedHudId, setSelectedHudId] = useState<HudControlId>("joystick");
+  const [hudExportJson, setHudExportJson] = useState<string | null>(null);
+  const dragHudRef = useRef<{
+    target: HudControlId;
+    startX: number;
+    startY: number;
+    origXPct: number;
+    origYPct: number;
+  } | null>(null);
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [screenStream, setScreenStream] = useState<MediaStream | null>(null);
   const [activeScreenRoom, setActiveScreenRoom] = useState<RoomId | null>(null);
@@ -137,9 +193,22 @@ export function VirtualRoomClient({ roomId }: { roomId: string }) {
   const [copiedCode, setCopiedCode] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [mouseLocked, setMouseLocked] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [dismissRotateHint, setDismissRotateHint] = useState(false);
+  const isTouchDevice = useIsTouchDevice();
+
+  useEffect(() => {
+    const onFsChange = () => setIsFullscreen(Boolean(document.fullscreenElement));
+    document.addEventListener("fullscreenchange", onFsChange);
+    return () => document.removeEventListener("fullscreenchange", onFsChange);
+  }, []);
 
   const socketRef = useRef<Socket | null>(null);
   const selfVideoRef = useRef<HTMLVideoElement | null>(null);
+  const slideInputRef = useRef<HTMLInputElement | null>(null);
+  const slideTargetRoomRef = useRef<RoomId>("boardroom");
+  const localPosRef = useRef<[number, number, number]>([0, 0, 6.2]);
+  const [sharedSlideUrls, setSharedSlideUrls] = useState<Partial<Record<RoomId, string>>>({});
   const mobileInputRef = useRef<MobileInputState>({ moveX: 0, moveY: 0 });
   const [joyKnob, setJoyKnob] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
   const joyOrigin = useRef<{ x: number; y: number; id: number } | null>(null);
@@ -148,6 +217,23 @@ export function VirtualRoomClient({ roomId }: { roomId: string }) {
     setToast(msg);
     window.setTimeout(() => setToast(null), 2400);
   }, []);
+
+  const toggleFullscreen = useCallback(async () => {
+    try {
+      if (!document.fullscreenElement) {
+        await document.documentElement.requestFullscreen?.();
+        const orientation = screen.orientation as ScreenOrientation & {
+          lock?: (type: string) => Promise<void>;
+        };
+        await orientation?.lock?.("landscape").catch(() => { });
+      } else {
+        screen.orientation?.unlock?.();
+        await document.exitFullscreen?.();
+      }
+    } catch {
+      showToast("Fullscreen not supported by this browser");
+    }
+  }, [showToast]);
 
   const toggleScreenShare = useCallback(
     async (targetRoom: RoomId = "boardroom") => {
@@ -163,6 +249,14 @@ export function VirtualRoomClient({ roomId }: { roomId: string }) {
         showToast(`Moved screen share to ${targetRoom} TV`);
         return;
       }
+
+      // Mobile browsers block getDisplayMedia() → fall back to Present Slide / Photo!
+      if (!navigator.mediaDevices?.getDisplayMedia) {
+        slideTargetRoomRef.current = targetRoom;
+        slideInputRef.current?.click();
+        return;
+      }
+
       try {
         const stream = await navigator.mediaDevices.getDisplayMedia({
           video: true,
@@ -180,6 +274,25 @@ export function VirtualRoomClient({ roomId }: { roomId: string }) {
       }
     },
     [activeScreenRoom, screenStream, showToast]
+  );
+
+  const handleSlideSelected = useCallback(
+    (e: React.ChangeEvent<HTMLInputElement>) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const room = slideTargetRoomRef.current;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const dataUrl = typeof reader.result === "string" ? reader.result : null;
+        if (!dataUrl) return;
+        setSharedSlideUrls((prev) => ({ ...prev, [room]: dataUrl }));
+        socketRef.current?.emit("tv-slide", { roomId: room, dataUrl });
+        showToast(`Slide cast to ${room} TV!`);
+      };
+      reader.readAsDataURL(file);
+      e.target.value = "";
+    },
+    [showToast]
   );
 
   const toggleRoomLock = useCallback(
@@ -212,9 +325,11 @@ export function VirtualRoomClient({ roomId }: { roomId: string }) {
     } else if (nearby.type === "hub") {
       if (document.pointerLockElement) document.exitPointerLock?.();
       setHubOpen(true);
-    } else if (nearby.type === "career") {
-      if (document.pointerLockElement) document.exitPointerLock?.();
-      router.push("/jobs");
+    } else if (nearby.type === "room_code") {
+      void navigator.clipboard
+        ?.writeText(`${roomId} — ${window.location.href}`)
+        .catch(() => { });
+      showToast(`Copied room code: ${roomId.toUpperCase()}`);
     } else if (nearby.type === "door") {
       const isInside = localRegion === nearby.doorId;
       if (lockedDoors[nearby.doorId] && !isInside) {
@@ -227,13 +342,14 @@ export function VirtualRoomClient({ roomId }: { roomId: string }) {
       }
       setOpenDoors((prev) => {
         const nextOpen = !prev[nearby.doorId];
+        socketRef.current?.emit("door-state", { doorId: nearby.doorId, open: nextOpen });
         showToast(`${nextOpen ? "Opened" : "Closed"} ${nearby.doorId} door`);
         return { ...prev, [nearby.doorId]: nextOpen };
       });
     } else if (nearby.type === "tv") {
       void toggleScreenShare(nearby.roomId);
     }
-  }, [localRegion, lockedDoors, nearby, router, showToast, toggleRoomLock, toggleScreenShare]);
+  }, [localRegion, lockedDoors, nearby, roomId, showToast, toggleRoomLock, toggleScreenShare]);
 
   // Keyboard shortcuts: Esc = Close modal / Pause Menu, customizable Interact / Raise Hand / Camera
   useEffect(() => {
@@ -272,22 +388,37 @@ export function VirtualRoomClient({ roomId }: { roomId: string }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [hubOpen, menuOpen, settings.keybinds, triggerNearbyInteraction]);
 
-  // Socket.io multiplayer connection (gracefully falls back to solo preview)
+  // Socket.io multiplayer connection (LAN-aware; gracefully falls back to solo preview)
   useEffect(() => {
-    const socket = io(SOCKET_URL, {
+    const socket = io(resolveSocketUrl(), {
       transports: ["websocket", "polling"],
-      reconnectionAttempts: 2,
-      timeout: 2500,
+      reconnectionAttempts: Infinity,
+      reconnectionDelay: 1000,
+      timeout: 5000,
     });
     socketRef.current = socket;
+
+    const emitSelfPresence = () => {
+      socket.emit("user-model", {
+        name: userName,
+        color: userColor,
+        avatar: settings.avatar,
+        position: localPosRef.current,
+        rotationY: Math.PI,
+        isSitting: Boolean(seatedChair),
+        handRaised,
+        isSpeaking,
+      });
+    };
 
     socket.on("connect", () => {
       setMultiplayerStatus("live");
       socket.emit("join", roomId);
     });
     socket.on("connect_error", () => setMultiplayerStatus("solo"));
-    socket.on("joined-room", (joined: string | false) => {
-      if (!joined) socket.emit("join");
+    socket.on("joined-room", () => {
+      // Immediately publish presence so stationary players show up right away
+      emitSelfPresence();
     });
 
     socket.on("all-users", (all: Record<string, RemotePeerState>) => {
@@ -295,11 +426,12 @@ export function VirtualRoomClient({ roomId }: { roomId: string }) {
         const position: [number, number, number] =
           Array.isArray(data?.position) && data.position.length === 3
             ? [Number(data.position[0]), Number(data.position[1]), Number(data.position[2])]
-            : [0, 0, 4.5];
+            : [0, 0, 6.2];
         return {
           id,
           name: data?.name || "Participant",
           color: data?.color || "#3B82F6",
+          avatar: data?.avatar,
           position,
           rotationY: typeof data?.rotationY === "number" ? data.rotationY : 0,
           isSitting: Boolean(data?.isSitting),
@@ -308,6 +440,33 @@ export function VirtualRoomClient({ roomId }: { roomId: string }) {
         };
       });
       setRemotePeers(list);
+    });
+
+    socket.on("user-moved", (data: Partial<RemotePeerState> & { id?: string }) => {
+      if (!data?.id || data.id === socket.id) return;
+      const peerId = data.id;
+      const position: [number, number, number] =
+        Array.isArray(data.position) && data.position.length === 3
+          ? [Number(data.position[0]), Number(data.position[1]), Number(data.position[2])]
+          : [0, 0, 6.2];
+      const nextPeer: RemotePeerState = {
+        id: peerId,
+        name: data.name || "Participant",
+        color: data.color || "#3B82F6",
+        avatar: data.avatar,
+        position,
+        rotationY: typeof data.rotationY === "number" ? data.rotationY : 0,
+        isSitting: Boolean(data.isSitting),
+        handRaised: Boolean(data.handRaised),
+        isSpeaking: Boolean(data.isSpeaking),
+      };
+      setRemotePeers((prev) => {
+        const idx = prev.findIndex((p) => p.id === peerId);
+        if (idx === -1) return [...prev, nextPeer];
+        const copy = [...prev];
+        copy[idx] = nextPeer;
+        return copy;
+      });
     });
 
     socket.on("user-disconnected", ({ socketId }: { socketId: string }) => {
@@ -325,15 +484,43 @@ export function VirtualRoomClient({ roomId }: { roomId: string }) {
       }
     );
 
+    socket.on(
+      "door-state",
+      (payload: { doorId?: RoomId; open?: boolean }) => {
+        if (!payload?.doorId || typeof payload.open !== "boolean") return;
+        const target = payload.doorId;
+        const open = payload.open;
+        setOpenDoors((prev) => ({ ...prev, [target]: open }));
+      }
+    );
+
+    socket.on("chat-message", (msg: ChatMessage) => {
+      if (!msg?.id || !msg?.text) return;
+      setMessages((prev) => (prev.some((m) => m.id === msg.id) ? prev : [...prev, msg]));
+    });
+
+    socket.on(
+      "tv-slide",
+      (payload: { roomId?: RoomId; dataUrl?: string | null }) => {
+        if (!payload?.roomId) return;
+        const target = payload.roomId;
+        setSharedSlideUrls((prev) => ({
+          ...prev,
+          [target]: payload.dataUrl || undefined,
+        }));
+      }
+    );
+
     const pollTimer = window.setInterval(() => {
       if (socket.connected) socket.emit("get-all-users");
-    }, 250);
+    }, 2000);
 
     return () => {
       window.clearInterval(pollTimer);
       socket.disconnect();
       socketRef.current = null;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [roomId]);
 
   const roomOccupancy = useMemo<Record<RoomId, number>>(() => {
@@ -346,8 +533,35 @@ export function VirtualRoomClient({ roomId }: { roomId: string }) {
     return counts;
   }, [localRegion, remotePeers]);
 
+  const remotePeerIds = useMemo(
+    () => remotePeers.map((p) => p.id).sort(),
+    [remotePeers]
+  );
+
+  const peerStreams = useWebRTCMesh({
+    socketRef,
+    remotePeerIds,
+    localAudioStream: micStream,
+    connected: multiplayerStatus === "live",
+  });
+
+  useSpatialAudio({
+    listenerPosRef: localPosRef,
+    remotePeers,
+    peerStreams,
+    openDoors,
+    lockedDoors,
+    deafened,
+  });
+
+  const acousticBadge = useMemo(
+    () => getAcousticZoneBadge(localRegion, openDoors, lockedDoors),
+    [localRegion, lockedDoors, openDoors]
+  );
+
   const broadcastState = useCallback(
     (pos: [number, number, number], rotY: number, isSitting: boolean) => {
+      localPosRef.current = pos;
       const reg = getRoomAtPosition(pos[0], pos[2]);
       setLocalRegion((prev) => (prev === reg ? prev : reg));
       const socket = socketRef.current;
@@ -387,12 +601,16 @@ export function VirtualRoomClient({ roomId }: { roomId: string }) {
       setIsSpeaking(false);
       return;
     }
+    if (!navigator.mediaDevices?.getUserMedia) {
+      showToast("Mic requires HTTPS or localhost on phones");
+      return;
+    }
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       setMicStream(stream);
       setMicOn(true);
       setIsSpeaking(true);
-      showToast("Microphone live");
+      showToast("Microphone live (spatial audio active)");
     } catch {
       showToast("Microphone permission denied");
     }
@@ -403,6 +621,10 @@ export function VirtualRoomClient({ roomId }: { roomId: string }) {
       camStream.getTracks().forEach((t) => t.stop());
       setCamStream(null);
       setCamOn(false);
+      return;
+    }
+    if (!navigator.mediaDevices?.getUserMedia) {
+      showToast("Camera requires HTTPS or localhost on phones");
       return;
     }
     try {
@@ -427,21 +649,21 @@ export function VirtualRoomClient({ roomId }: { roomId: string }) {
   function handleSendChat(e: React.FormEvent) {
     e.preventDefault();
     if (!chatInput.trim()) return;
-    setMessages((prev) => [
-      ...prev,
-      {
-        id: `${Date.now()}`,
-        sender: userName,
-        text: chatInput.trim(),
-        time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
-      },
-    ]);
+    const msg: ChatMessage = {
+      id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      sender: userName,
+      text: chatInput.trim(),
+      time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+    };
+    setMessages((prev) => [...prev, msg]);
+    socketRef.current?.emit("chat-message", msg);
     setChatInput("");
   }
 
   return (
     <div className="relative h-screen w-screen overflow-hidden bg-[#E9E7E0] text-[#111315]">
       <MeetingRoomScene
+        roomCode={roomId}
         userName={userName}
         userColor={userColor}
         settings={settings}
@@ -454,6 +676,7 @@ export function VirtualRoomClient({ roomId }: { roomId: string }) {
         lockedDoors={lockedDoors}
         roomOccupancy={roomOccupancy}
         activeScreenRoom={activeScreenRoom}
+        sharedSlideUrls={sharedSlideUrls}
         nearbyInteraction={nearby}
         remotePeers={remotePeers}
         screenStream={screenStream}
@@ -495,6 +718,23 @@ export function VirtualRoomClient({ roomId }: { roomId: string }) {
               ? `Live · ${remotePeers.length + 1}/8`
               : "Solo Preview"}
           </span>
+          <span
+            className={cn(
+              "hidden items-center gap-1 rounded-full px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase sm:inline-flex",
+              acousticBadge.tone === "private"
+                ? "bg-rose-500/20 text-rose-200 ring-1 ring-rose-400/40"
+                : acousticBadge.tone === "open"
+                  ? "bg-[#0F766E]/35 text-[#5EEAD4] ring-1 ring-[#5EEAD4]/40"
+                  : "bg-white/10 text-white/80"
+            )}
+          >
+            {acousticBadge.tone === "private" ? (
+              <Lock className="h-3 w-3" />
+            ) : (
+              <Volume2 className="h-3 w-3" />
+            )}
+            {acousticBadge.label} · {acousticBadge.detail}
+          </span>
         </div>
 
         <div className="pointer-events-auto flex items-center gap-2">
@@ -518,6 +758,20 @@ export function VirtualRoomClient({ roomId }: { roomId: string }) {
 
           <button
             type="button"
+            onClick={() => void toggleFullscreen()}
+            aria-label={isFullscreen ? "Exit Fullscreen" : "Enter Fullscreen"}
+            title={isFullscreen ? "Exit Fullscreen" : "Fullscreen"}
+            className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-white/25 bg-[#111315]/88 text-white shadow-lg backdrop-blur-md hover:border-[#5EEAD4] hover:bg-[#0F766E]"
+          >
+            {isFullscreen ? (
+              <Minimize2 className="h-4 w-4" />
+            ) : (
+              <Maximize2 className="h-4 w-4" />
+            )}
+          </button>
+
+          <button
+            type="button"
             onClick={() => setMenuOpen(true)}
             aria-label="Open Room Settings & Menu"
             className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-white/25 bg-[#111315]/88 text-white shadow-lg backdrop-blur-md hover:border-[#5EEAD4] hover:bg-[#0F766E]"
@@ -532,78 +786,462 @@ export function VirtualRoomClient({ roomId }: { roomId: string }) {
         <div className="pointer-events-none fixed left-1/2 top-1/2 z-20 h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/85 ring-1 ring-[#111315]/60" />
       )}
 
-      {/* Smart Context Interaction Prompt (shows key badge on PC, clean "Interact" pill on phone!) */}
-      {nearby && !menuOpen && !hubOpen && (
+      {/* Smart Context Interaction Prompt (DESKTOP bottom-center; PHONE lives on the RIGHT!) */}
+      {!isTouchDevice && nearby && !menuOpen && !hubOpen && (
         <button
           type="button"
           onClick={triggerNearbyInteraction}
           className="fixed bottom-24 left-1/2 z-30 flex -translate-x-1/2 cursor-pointer items-center gap-2.5 rounded-full border border-[#5EEAD4]/60 bg-[#111315]/92 px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-white shadow-2xl backdrop-blur-md active:scale-95"
         >
-          <kbd className="hidden rounded bg-[#0F766E] px-2 py-0.5 font-mono text-[11px] text-white md:inline">
+          <kbd className="rounded bg-[#0F766E] px-2 py-0.5 font-mono text-[11px] text-white">
             {formatKeyCode(settings.keybinds.interact)}
           </kbd>
-          <span className="rounded bg-[#0F766E] px-2 py-0.5 text-[10px] text-white md:hidden">
-            Interact
-          </span>
           <span>{nearby.label}</span>
         </button>
       )}
 
-      {/* Mobile Virtual Game Joystick (visible on touch/small screens) */}
-      <div
-        aria-label="Movement joystick"
-        onTouchStart={(e) => {
-          const t = e.changedTouches[0];
-          if (!t) return;
-          joyOrigin.current = { x: t.clientX, y: t.clientY, id: t.identifier };
-        }}
-        onTouchMove={(e) => {
-          const orig = joyOrigin.current;
-          if (!orig) return;
-          for (let i = 0; i < e.changedTouches.length; i++) {
-            const t = e.changedTouches[i]!;
-            if (t.identifier === orig.id) {
-              const maxR = 36;
-              const rawX = t.clientX - orig.x;
-              const rawY = t.clientY - orig.y;
-              const dist = Math.hypot(rawX, rawY);
-              const clamped = Math.min(dist, maxR);
-              const angle = Math.atan2(rawY, rawX);
-              const dx = Math.cos(angle) * clamped;
-              const dy = Math.sin(angle) * clamped;
-              setJoyKnob({ x: dx, y: dy });
-              mobileInputRef.current.moveX = dx / maxR;
-              mobileInputRef.current.moveY = -dy / maxR;
-              break;
-            }
-          }
-        }}
-        onTouchEnd={() => {
-          joyOrigin.current = null;
-          setJoyKnob({ x: 0, y: 0 });
-          mobileInputRef.current.moveX = 0;
-          mobileInputRef.current.moveY = 0;
-        }}
-        onTouchCancel={() => {
-          joyOrigin.current = null;
-          setJoyKnob({ x: 0, y: 0 });
-          mobileInputRef.current.moveX = 0;
-          mobileInputRef.current.moveY = 0;
-        }}
-        className="fixed bottom-24 left-4 z-30 flex h-24 w-24 touch-none items-center justify-center rounded-full border-2 border-white/30 bg-[#111315]/55 backdrop-blur-md md:hidden"
-      >
-        <div
-          style={{ transform: `translate(${joyKnob.x}px, ${joyKnob.y}px)` }}
-          className="h-10 w-10 rounded-full border border-white/60 bg-[#0F766E]/90 shadow-lg"
-        />
-      </div>
+      {/* Mobile HUD Edit Mode Banner (Tap any circle to select, drag to move, resize individually!) */}
+      {editingHud && (
+        <div className="fixed inset-x-0 top-3 z-[140] flex flex-wrap items-center justify-center gap-2 px-3">
+          <div className="flex flex-wrap items-center gap-2.5 rounded-full border border-[#5EEAD4]/60 bg-[#111315]/95 px-4 py-2 text-xs text-white shadow-2xl backdrop-blur-md">
+            <span className="font-bold uppercase tracking-wider text-[#5EEAD4]">
+              Editing: {selectedHudId}
+            </span>
+            <label className="flex items-center gap-2 text-[11px] text-white/85">
+              <span>Size</span>
+              <input
+                type="range"
+                min={0.65}
+                max={1.45}
+                step={0.05}
+                value={settings.mobileHud[selectedHudId].scale}
+                onChange={(e) => {
+                  const nextScale = Number(e.target.value);
+                  updateSettings({
+                    ...settings,
+                    mobileHud: {
+                      ...settings.mobileHud,
+                      [selectedHudId]: {
+                        ...settings.mobileHud[selectedHudId],
+                        scale: nextScale,
+                      },
+                    },
+                  });
+                }}
+                className="w-24 accent-[#0F766E]"
+              />
+              <span className="font-mono text-[#5EEAD4]">
+                {settings.mobileHud[selectedHudId].scale.toFixed(2)}×
+              </span>
+            </label>
+            <button
+              type="button"
+              onClick={() => {
+                const json = JSON.stringify(settings.mobileHud);
+                if (navigator.clipboard?.writeText) {
+                  void navigator.clipboard.writeText(json).catch(() => {});
+                }
+                setHudExportJson(json);
+              }}
+              className="cursor-pointer rounded-full border border-[#5EEAD4]/50 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[#5EEAD4] hover:bg-[#0F766E]/30"
+            >
+              Copy Defaults
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                updateSettings({ ...settings, mobileHud: { ...DEFAULT_MOBILE_HUD } })
+              }
+              className="cursor-pointer rounded-full border border-white/20 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-white/80 hover:bg-white/10"
+            >
+              Reset
+            </button>
+            <button
+              type="button"
+              onClick={() => setEditingHud(false)}
+              className="cursor-pointer rounded-full bg-[#0F766E] px-4 py-1 text-[10px] font-bold uppercase tracking-wider text-white hover:bg-[#148078]"
+            >
+              Done
+            </button>
+          </div>
+        </div>
+      )}
 
-      {/* Compact Control Hint Pill (desktop only) */}
-      <div className="pointer-events-none absolute bottom-24 left-4 z-10 hidden rounded-full bg-[#111315]/75 px-3.5 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-white/85 backdrop-blur-sm md:block">
-        {mouseLocked
-          ? "Right-click / Esc: Release mouse · ZQSD Move · A Hand · TAB Interact"
-          : "Left-click: Look around · Z/Q/S/D Move · A Hand · TAB Interact · V Camera"}
-      </div>
+      {/* Mobile Virtual Game Joystick (independent draggable & resizable circle) */}
+      {isTouchDevice && !menuOpen && !hubOpen && (
+        <div
+          aria-label="Movement joystick"
+          style={{
+            left: `${settings.mobileHud.joystick.xPct}%`,
+            top: `${settings.mobileHud.joystick.yPct}%`,
+            transform: `translate(-50%, -50%) scale(${settings.mobileHud.joystick.scale})`,
+          }}
+          onPointerDown={(e) => {
+            if (!editingHud) return;
+            e.preventDefault();
+            e.currentTarget.setPointerCapture(e.pointerId);
+            setSelectedHudId("joystick");
+            dragHudRef.current = {
+              target: "joystick",
+              startX: e.clientX,
+              startY: e.clientY,
+              origXPct: settings.mobileHud.joystick.xPct,
+              origYPct: settings.mobileHud.joystick.yPct,
+            };
+          }}
+          onPointerMove={(e) => {
+            if (!editingHud || dragHudRef.current?.target !== "joystick") return;
+            const d = dragHudRef.current;
+            const xPct = Math.max(5, Math.min(95, d.origXPct + ((e.clientX - d.startX) / window.innerWidth) * 100));
+            const yPct = Math.max(10, Math.min(92, d.origYPct + ((e.clientY - d.startY) / window.innerHeight) * 100));
+            updateSettings({
+              ...settings,
+              mobileHud: {
+                ...settings.mobileHud,
+                joystick: { ...settings.mobileHud.joystick, xPct: Math.round(xPct * 10) / 10, yPct: Math.round(yPct * 10) / 10 },
+              },
+            });
+          }}
+          onPointerUp={() => {
+            if (editingHud) dragHudRef.current = null;
+          }}
+          onTouchStart={(e) => {
+            if (editingHud) return;
+            const t = e.changedTouches[0];
+            if (!t) return;
+            joyOrigin.current = { x: t.clientX, y: t.clientY, id: t.identifier };
+          }}
+          onTouchMove={(e) => {
+            if (editingHud) return;
+            const orig = joyOrigin.current;
+            if (!orig) return;
+            for (let i = 0; i < e.changedTouches.length; i++) {
+              const touch = e.changedTouches[i]!;
+              if (touch.identifier === orig.id) {
+                const maxR = 36;
+                const rawX = touch.clientX - orig.x;
+                const rawY = touch.clientY - orig.y;
+                const dist = Math.hypot(rawX, rawY);
+                const clamped = Math.min(dist, maxR);
+                const angle = Math.atan2(rawY, rawX);
+                const dx = Math.cos(angle) * clamped;
+                const dy = Math.sin(angle) * clamped;
+                setJoyKnob({ x: dx, y: dy });
+                mobileInputRef.current.moveX = dx / maxR;
+                mobileInputRef.current.moveY = -dy / maxR;
+                break;
+              }
+            }
+          }}
+          onTouchEnd={() => {
+            if (editingHud) return;
+            joyOrigin.current = null;
+            setJoyKnob({ x: 0, y: 0 });
+            mobileInputRef.current.moveX = 0;
+            mobileInputRef.current.moveY = 0;
+          }}
+          onTouchCancel={() => {
+            joyOrigin.current = null;
+            setJoyKnob({ x: 0, y: 0 });
+            mobileInputRef.current.moveX = 0;
+            mobileInputRef.current.moveY = 0;
+          }}
+          className={cn(
+            "fixed z-30 flex h-28 w-28 touch-none items-center justify-center rounded-full border-2 bg-[#111315]/55 backdrop-blur-md",
+            editingHud && selectedHudId === "joystick"
+              ? "border-dashed border-[#5EEAD4] ring-4 ring-[#5EEAD4]/40"
+              : editingHud
+                ? "border-dashed border-white/55"
+                : "border-white/35"
+          )}
+        >
+          <div
+            style={{ transform: `translate(${joyKnob.x}px, ${joyKnob.y}px)` }}
+            className="h-11 w-11 rounded-full border border-white/70 bg-[#0F766E]/90 shadow-lg"
+          />
+        </div>
+      )}
+
+      {/* Independent Mobile Circle Button: INTERACT (visible while editing OR near target!) */}
+      {isTouchDevice && !menuOpen && !hubOpen && (editingHud || Boolean(nearby)) && (
+        <button
+          type="button"
+          aria-label="Interact"
+          style={{
+            left: `${settings.mobileHud.interact.xPct}%`,
+            top: `${settings.mobileHud.interact.yPct}%`,
+            transform: `translate(-50%, -50%) scale(${settings.mobileHud.interact.scale})`,
+          }}
+          onPointerDown={(e) => {
+            if (!editingHud) return;
+            e.preventDefault();
+            e.currentTarget.setPointerCapture(e.pointerId);
+            setSelectedHudId("interact");
+            dragHudRef.current = {
+              target: "interact",
+              startX: e.clientX,
+              startY: e.clientY,
+              origXPct: settings.mobileHud.interact.xPct,
+              origYPct: settings.mobileHud.interact.yPct,
+            };
+          }}
+          onPointerMove={(e) => {
+            if (!editingHud || dragHudRef.current?.target !== "interact") return;
+            const d = dragHudRef.current;
+            const xPct = Math.max(5, Math.min(95, d.origXPct + ((e.clientX - d.startX) / window.innerWidth) * 100));
+            const yPct = Math.max(10, Math.min(92, d.origYPct + ((e.clientY - d.startY) / window.innerHeight) * 100));
+            updateSettings({
+              ...settings,
+              mobileHud: {
+                ...settings.mobileHud,
+                interact: { ...settings.mobileHud.interact, xPct: Math.round(xPct * 10) / 10, yPct: Math.round(yPct * 10) / 10 },
+              },
+            });
+          }}
+          onPointerUp={() => {
+            if (editingHud) dragHudRef.current = null;
+          }}
+          onClick={() => {
+            if (!editingHud) triggerNearbyInteraction();
+          }}
+          className={cn(
+            "fixed z-30 flex h-16 w-16 touch-none cursor-pointer items-center justify-center rounded-full border-2 bg-[#0F766E] text-[10px] font-bold uppercase tracking-wider text-white shadow-xl active:scale-95",
+            editingHud && selectedHudId === "interact"
+              ? "border-dashed border-[#5EEAD4] ring-4 ring-[#5EEAD4]/50"
+              : "border-[#5EEAD4]/80"
+          )}
+        >
+          Tap
+        </button>
+      )}
+
+      {/* Independent Mobile Circle Button: RAISE HAND */}
+      {isTouchDevice && !menuOpen && !hubOpen && (
+        <button
+          type="button"
+          aria-label="Raise Hand"
+          style={{
+            left: `${settings.mobileHud.raiseHand.xPct}%`,
+            top: `${settings.mobileHud.raiseHand.yPct}%`,
+            transform: `translate(-50%, -50%) scale(${settings.mobileHud.raiseHand.scale})`,
+          }}
+          onPointerDown={(e) => {
+            if (!editingHud) return;
+            e.preventDefault();
+            e.currentTarget.setPointerCapture(e.pointerId);
+            setSelectedHudId("raiseHand");
+            dragHudRef.current = {
+              target: "raiseHand",
+              startX: e.clientX,
+              startY: e.clientY,
+              origXPct: settings.mobileHud.raiseHand.xPct,
+              origYPct: settings.mobileHud.raiseHand.yPct,
+            };
+          }}
+          onPointerMove={(e) => {
+            if (!editingHud || dragHudRef.current?.target !== "raiseHand") return;
+            const d = dragHudRef.current;
+            const xPct = Math.max(5, Math.min(95, d.origXPct + ((e.clientX - d.startX) / window.innerWidth) * 100));
+            const yPct = Math.max(10, Math.min(92, d.origYPct + ((e.clientY - d.startY) / window.innerHeight) * 100));
+            updateSettings({
+              ...settings,
+              mobileHud: {
+                ...settings.mobileHud,
+                raiseHand: { ...settings.mobileHud.raiseHand, xPct: Math.round(xPct * 10) / 10, yPct: Math.round(yPct * 10) / 10 },
+              },
+            });
+          }}
+          onPointerUp={() => {
+            if (editingHud) dragHudRef.current = null;
+          }}
+          onClick={() => {
+            if (!editingHud) setHandRaised((h) => !h);
+          }}
+          className={cn(
+            "fixed z-30 flex h-14 w-14 touch-none cursor-pointer items-center justify-center rounded-full border-2 shadow-xl backdrop-blur-md active:scale-95",
+            handRaised ? "bg-amber-500 text-[#111315]" : "bg-[#111315]/82 text-white",
+            editingHud && selectedHudId === "raiseHand"
+              ? "border-dashed border-[#5EEAD4] ring-4 ring-[#5EEAD4]/50"
+              : "border-white/30"
+          )}
+        >
+          <Hand className="h-5 w-5" />
+        </button>
+      )}
+
+      {/* Independent Mobile Circle Button: CONTROLS POP-UP */}
+      {isTouchDevice && !menuOpen && !hubOpen && (
+        <button
+          type="button"
+          aria-label="Open Room Controls"
+          style={{
+            left: `${settings.mobileHud.controls.xPct}%`,
+            top: `${settings.mobileHud.controls.yPct}%`,
+            transform: `translate(-50%, -50%) scale(${settings.mobileHud.controls.scale})`,
+          }}
+          onPointerDown={(e) => {
+            if (!editingHud) return;
+            e.preventDefault();
+            e.currentTarget.setPointerCapture(e.pointerId);
+            setSelectedHudId("controls");
+            dragHudRef.current = {
+              target: "controls",
+              startX: e.clientX,
+              startY: e.clientY,
+              origXPct: settings.mobileHud.controls.xPct,
+              origYPct: settings.mobileHud.controls.yPct,
+            };
+          }}
+          onPointerMove={(e) => {
+            if (!editingHud || dragHudRef.current?.target !== "controls") return;
+            const d = dragHudRef.current;
+            const xPct = Math.max(5, Math.min(95, d.origXPct + ((e.clientX - d.startX) / window.innerWidth) * 100));
+            const yPct = Math.max(10, Math.min(92, d.origYPct + ((e.clientY - d.startY) / window.innerHeight) * 100));
+            updateSettings({
+              ...settings,
+              mobileHud: {
+                ...settings.mobileHud,
+                controls: { ...settings.mobileHud.controls, xPct: Math.round(xPct * 10) / 10, yPct: Math.round(yPct * 10) / 10 },
+              },
+            });
+          }}
+          onPointerUp={() => {
+            if (editingHud) dragHudRef.current = null;
+          }}
+          onClick={() => {
+            if (!editingHud) setMobileControlsOpen((o) => !o);
+          }}
+          className={cn(
+            "fixed z-30 flex h-14 w-14 touch-none cursor-pointer items-center justify-center rounded-full border-2 shadow-xl backdrop-blur-md active:scale-95",
+            mobileControlsOpen ? "bg-[#0F766E] text-white" : "bg-[#111315]/82 text-white",
+            editingHud && selectedHudId === "controls"
+              ? "border-dashed border-[#5EEAD4] ring-4 ring-[#5EEAD4]/50"
+              : "border-white/30"
+          )}
+        >
+          <SlidersHorizontal className="h-5 w-5" />
+        </button>
+      )}
+
+      {/* Mobile Controls Pop-Up Drawer (opened from Right button, closes with Done) */}
+      {isTouchDevice && mobileControlsOpen && !menuOpen && !hubOpen && (
+        <div
+          role="dialog"
+          aria-label="Room Controls"
+          className="fixed inset-0 z-[115] flex items-center justify-center bg-[#111315]/55 p-4 backdrop-blur-sm"
+        >
+          <div className="w-full max-w-xs space-y-4 rounded-2xl border border-white/15 bg-[#111315] p-5 text-white shadow-2xl">
+            <div className="flex items-center justify-between border-b border-white/10 pb-3">
+              <span className="text-xs font-bold uppercase tracking-wider text-[#5EEAD4]">
+                Call & Room Controls
+              </span>
+              <button
+                type="button"
+                onClick={() => setMobileControlsOpen(false)}
+                className="cursor-pointer rounded-full bg-[#0F766E] px-3.5 py-1 text-[11px] font-bold uppercase tracking-wider text-white"
+              >
+                Done
+              </button>
+            </div>
+            <div className="grid grid-cols-3 gap-2.5 text-[10px] font-bold uppercase">
+              <button
+                type="button"
+                onClick={toggleMic}
+                className={cn(
+                  "flex flex-col items-center gap-1.5 rounded-xl p-3",
+                  micOn ? "bg-[#0F766E] text-white" : "bg-white/10 text-white/80"
+                )}
+              >
+                {micOn ? <Mic className="h-5 w-5" /> : <MicOff className="h-5 w-5" />}
+                <span>{micOn ? "Mic On" : "Mic Off"}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setDeafened((d) => {
+                    const next = !d;
+                    showToast(next ? "Incoming audio muted" : "Hearing room audio");
+                    return next;
+                  });
+                }}
+                className={cn(
+                  "flex flex-col items-center gap-1.5 rounded-xl p-3",
+                  !deafened ? "bg-[#0F766E] text-white" : "bg-rose-600/80 text-white"
+                )}
+              >
+                {!deafened ? <Volume2 className="h-5 w-5" /> : <VolumeX className="h-5 w-5" />}
+                <span>{!deafened ? "Hear On" : "Muted"}</span>
+              </button>
+              <button
+                type="button"
+                onClick={toggleCam}
+                className={cn(
+                  "flex flex-col items-center gap-1.5 rounded-xl p-3",
+                  camOn ? "bg-[#0F766E] text-white" : "bg-white/10 text-white/80"
+                )}
+              >
+                {camOn ? <Video className="h-5 w-5" /> : <VideoOff className="h-5 w-5" />}
+                <span>Camera</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileControlsOpen(false);
+                  void toggleScreenShare(activeScreenRoom ?? "boardroom");
+                }}
+                className="flex flex-col items-center gap-1.5 rounded-xl bg-white/10 p-3 text-white/80"
+              >
+                <Monitor className="h-5 w-5" />
+                <span>Share TV</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setCameraMode((m) => (m === "third" ? "first" : "third"))}
+                className="flex flex-col items-center gap-1.5 rounded-xl bg-white/10 p-3 text-white/80"
+              >
+                {cameraMode === "third" ? <User className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+                <span>{cameraMode === "third" ? "3rd View" : "1st View"}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileControlsOpen(false);
+                  setChatOpen((o) => !o);
+                }}
+                className="flex flex-col items-center gap-1.5 rounded-xl bg-white/10 p-3 text-white/80"
+              >
+                <MessageSquare className="h-5 w-5" />
+                <span>Chat</span>
+              </button>
+            </div>
+            <button
+              type="button"
+              onClick={() => router.push("/rooms")}
+              className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-rose-600 py-2.5 text-xs font-bold uppercase tracking-wider text-white"
+            >
+              <PhoneOff className="h-4 w-4" /> Leave Room
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Compact Control Hint Pill (desktop non-touch only) */}
+      {!isTouchDevice && (
+        <div className="pointer-events-none absolute bottom-24 left-4 z-10 rounded-full bg-[#111315]/75 px-3.5 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-white/85 backdrop-blur-sm">
+          {mouseLocked
+            ? "Right-click / Esc: Release mouse · ZQSD Move · A Hand · TAB Interact"
+            : "Left-click: Look around · Z/Q/S/D Move · A Hand · TAB Interact · V Camera"}
+        </div>
+      )}
+
+      {/* Hidden image picker for mobile "Present Slide / Photo" onto the 3D TV */}
+      <input
+        ref={slideInputRef}
+        type="file"
+        accept="image/*"
+        onChange={handleSlideSelected}
+        className="hidden"
+      />
 
       {/* Self Webcam PIP */}
       {camOn && (
@@ -672,7 +1310,8 @@ export function VirtualRoomClient({ roomId }: { roomId: string }) {
         </aside>
       )}
 
-      {/* Floating Control Dock */}
+      {/* Floating Control Dock (Desktop only — Phones use the right-side cluster!) */}
+      {!isTouchDevice && (
       <div className="absolute bottom-5 left-1/2 z-20 flex -translate-x-1/2 items-center gap-2 rounded-full border border-white/15 bg-[#111315]/92 px-4 py-2.5 text-white shadow-2xl backdrop-blur-xl">
         <button
           type="button"
@@ -684,6 +1323,24 @@ export function VirtualRoomClient({ roomId }: { roomId: string }) {
           )}
         >
           {micOn ? <Mic className="h-4 w-4" /> : <MicOff className="h-4 w-4" />}
+        </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            setDeafened((d) => {
+              const next = !d;
+              showToast(next ? "Incoming audio muted" : "Hearing room audio");
+              return next;
+            });
+          }}
+          title={deafened ? "Hear Room Audio" : "Mute Incoming Audio"}
+          className={cn(
+            "flex h-11 w-11 cursor-pointer items-center justify-center rounded-full transition-colors",
+            !deafened ? "bg-white/10 hover:bg-white/20" : "bg-rose-600/85 text-white"
+          )}
+        >
+          {!deafened ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
         </button>
 
         <button
@@ -754,14 +1411,82 @@ export function VirtualRoomClient({ roomId }: { roomId: string }) {
           <PhoneOff className="h-4 w-4" />
         </button>
       </div>
+      )}
+      {/* Rotate Phone to Landscape Prompt (portrait touch devices only) */}
+      {isTouchDevice && !dismissRotateHint && (
+        <div className="fixed inset-0 z-[140] hidden flex-col items-center justify-center bg-[#111315]/95 p-6 text-center text-[#F8F7F4] backdrop-blur-md portrait:flex landscape:hidden">
+          <div className="mb-5 flex h-16 w-16 items-center justify-center rounded-2xl border border-[#5EEAD4]/40 bg-[#0F766E]/20 text-[#5EEAD4]">
+            <RotateCw className="h-8 w-8 animate-spin" style={{ animationDuration: "3s" }} />
+          </div>
+          <h2 className="font-[family-name:var(--font-display)] text-2xl font-bold uppercase tracking-tight">
+            Rotate Your Phone
+          </h2>
+          <p className="mt-2 max-w-xs text-sm text-white/70">
+            Turn your device sideways (landscape) for the best 3D campus view and full screen controls.
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              void toggleFullscreen();
+              setDismissRotateHint(true);
+            }}
+            className="mt-6 inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#0F766E] px-6 py-3 text-xs font-bold uppercase tracking-wider text-white shadow-lg hover:bg-[#148078]"
+          >
+            <Maximize2 className="h-4 w-4" />
+            Enter Fullscreen & Landscape
+          </button>
+          <button
+            type="button"
+            onClick={() => setDismissRotateHint(true)}
+            className="mt-3 cursor-pointer rounded-full border border-white/20 bg-white/5 px-5 py-2 text-[11px] font-bold uppercase tracking-wider text-white/75 hover:bg-white/15"
+          >
+            Continue in Portrait
+          </button>
+        </div>
+      )}
+
       {hubOpen && (
         <RoomHubModal currentRoomId={roomId} onClose={() => setHubOpen(false)} />
       )}
+      {/* HUD Export JSON fallback modal (works even on plain http:// LAN phones!) */}
+      {hudExportJson && (
+        <div className="fixed inset-0 z-[150] flex items-center justify-center bg-[#111315]/75 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-sm space-y-3 rounded-2xl border border-white/15 bg-[#111315] p-5 text-white shadow-2xl">
+            <p className="text-xs font-bold uppercase tracking-wider text-[#5EEAD4]">
+              Copy Your HUD Defaults
+            </p>
+            <p className="text-[11px] text-white/70">
+              Select &amp; copy this text, then paste it in chat so I save it as the permanent default:
+            </p>
+            <textarea
+              readOnly
+              value={hudExportJson}
+              onFocus={(e) => e.currentTarget.select()}
+              rows={4}
+              className="w-full rounded-xl border border-[#5EEAD4]/40 bg-black/50 p-2.5 font-mono text-[11px] text-[#5EEAD4] focus:outline-none"
+            />
+            <button
+              type="button"
+              onClick={() => setHudExportJson(null)}
+              className="w-full cursor-pointer rounded-full bg-[#0F766E] py-2 text-xs font-bold uppercase tracking-wider text-white"
+            >
+              Close
+            </button>
+          </div>
+        </div>
+      )}
+
       {menuOpen && (
         <RoomPauseMenu
           open={menuOpen}
           settings={settings}
+          isTouchDevice={isTouchDevice}
           onChange={updateSettings}
+          onEditMobileHud={() => {
+            setMenuOpen(false);
+            setMobileControlsOpen(false);
+            setEditingHud(true);
+          }}
           onResume={() => setMenuOpen(false)}
           onLeave={() => router.push("/rooms")}
         />

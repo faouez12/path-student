@@ -7,13 +7,15 @@ type VirtualRoomPageProps = {
   params: Promise<{ locale: string; roomId: string }>;
 };
 
-export default async function VirtualRoomPage({
-  params,
-}: VirtualRoomPageProps) {
+async function VirtualRoomLoader({ params }: VirtualRoomPageProps) {
   const { locale: rawLocale, roomId } = await params;
   const locale = parseLocale(rawLocale);
   setRequestLocale(locale);
 
+  return <VirtualRoomClient roomId={roomId} />;
+}
+
+export default function VirtualRoomPage({ params }: VirtualRoomPageProps) {
   return (
     <Suspense
       fallback={
@@ -22,7 +24,7 @@ export default async function VirtualRoomPage({
         </div>
       }
     >
-      <VirtualRoomClient roomId={roomId} />
+      <VirtualRoomLoader params={params} />
     </Suspense>
   );
 }

@@ -101,6 +101,22 @@ export function createAsphaltTexture(): THREE.CanvasTexture {
   return tex;
 }
 
+/**
+ * Helper to ensure non-power-of-two CanvasTextures (kiosks, door signs, TVs, backdrop)
+ * render crisply on mobile WebGL GPUs instead of appearing black/blank.
+ */
+function finalizeStaticTexture(canvas: HTMLCanvasElement): THREE.CanvasTexture {
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.minFilter = THREE.LinearFilter;
+  tex.magFilter = THREE.LinearFilter;
+  tex.generateMipmaps = false;
+  tex.wrapS = THREE.ClampToEdgeWrapping;
+  tex.wrapT = THREE.ClampToEdgeWrapping;
+  tex.needsUpdate = true;
+  return tex;
+}
+
 export function createStreetBackdropTexture(): THREE.CanvasTexture {
   const canvas = document.createElement("canvas");
   canvas.width = 1600;
@@ -207,9 +223,7 @@ export function createStreetBackdropTexture(): THREE.CanvasTexture {
     ctx.fillStyle = "#D8D3C9";
     ctx.fillRect(0, groundY, 1600, 100);
   }
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  return tex;
+  return finalizeStaticTexture(canvas);
 }
 
 export function createRoomSignTexture(
@@ -241,9 +255,7 @@ export function createRoomSignTexture(
     ctx.font = "700 22px system-ui, sans-serif";
     ctx.fillText(subtitle, 34, 108);
   }
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  return tex;
+  return finalizeStaticTexture(canvas);
 }
 
 export function createKioskTexture(
@@ -292,9 +304,7 @@ export function createKioskTexture(
     ctx.textAlign = "center";
     ctx.fillText(cta, 256, 551);
   }
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  return tex;
+  return finalizeStaticTexture(canvas);
 }
 
 export function createRoomCodeBoardTexture(
@@ -352,7 +362,5 @@ export function createRoomCodeBoardTexture(
     ctx.font = "700 24px system-ui, sans-serif";
     ctx.fillText("INTERACT TO COPY CODE", 256, 550);
   }
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  return tex;
+  return finalizeStaticTexture(canvas);
 }
