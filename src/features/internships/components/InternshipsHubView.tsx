@@ -906,7 +906,7 @@ export function InternshipsHubView({
                   imageAlt={opp.title}
                   tintClassName={getCardTintClass(opp.category, opp.workMode)}
                   imagePositionClassName={getCardObjectPosition(idx)}
-                  badge={`${rec.overallScore}% Match`}
+                  badge={categoryBadge(opp.category)}
                   logo={<JobLogoBadge url={opp.externalUrl} name={opp.companyName} />}
                   topRight={
                     <button
@@ -954,8 +954,8 @@ export function InternshipsHubView({
                       </div>
                     ) : null
                   }
-                  price={`${rec.overallScore}%`}
-                  pricePeriod="AI Match"
+                  price={undefined}
+                  pricePeriod={opp.workMode}
                   actionLabel="Apply"
                   className="cursor-pointer"
                   onClick={() => router.push(`/internships/${opp.id}`)}
@@ -1072,9 +1072,6 @@ export function InternshipsHubView({
                   </p>
                 </div>
                 <div className="flex items-center gap-3">
-                  <span className="font-mono text-xs text-[#111315]/60">
-                    {app.matchScorePct}% fit
-                  </span>
                   <span className="rounded-full bg-[#0F766E] px-3 py-1 font-mono text-[11px] font-bold uppercase text-[#F8F7F4]">
                     {stageBadge(app.stage)}
                   </span>
@@ -1177,16 +1174,8 @@ export function InternshipsHubView({
                         title={offer.title}
                         location={locText}
                         overview={offer.description}
-                        price={
-                          offer.matchScorePct !== null
-                            ? `${offer.matchScorePct}%`
-                            : offer.sourceName || offer.field.name
-                        }
-                        pricePeriod={
-                          offer.matchScorePct !== null
-                            ? `Match · ${offer.sourceName || offer.field.name}`
-                            : offer.field.name
-                        }
+                        price={undefined}
+                        pricePeriod={offer.sourceName || offer.field.name}
                         actionLabel="Apply"
                         className="cursor-pointer"
                         onClick={() => router.push(`/internships/${offer.id}`)}

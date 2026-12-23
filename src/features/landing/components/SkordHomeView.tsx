@@ -2,17 +2,15 @@
 
 import {
   ArrowRight,
-  BarChart3,
-  Briefcase,
-  Code2,
-  PlayCircle,
   ShieldCheck,
   Sparkles,
   UserPlus,
 } from "lucide-react";
 import Image from "next/image";
 import { useCallback, useState } from "react";
-import { Link } from "@/i18n/navigation";
+import { Link, useRouter } from "@/i18n/navigation";
+import ReadingMorphCard from "@/components/ui/reading-morph-card";
+import { DOMAIN_SCENES } from "@/features/roadmaps/domain-media";
 import {
   ECONOMICS_ROADMAP_CATALOG,
   IT_ROADMAP_CATALOG,
@@ -105,69 +103,64 @@ export function SkordHomeView({
             ] as [string, string, string],
           };
 
+  const router = useRouter();
   const domains = [
     {
-      slug: "it",
+      slug: "it" as const,
       href: "/tracks/it",
       num: "01",
-      icon: Code2,
-      image: "/images/skord-it-studio.jpg",
-      source: "freeCodeCamp",
+      source: "freeCodeCamp · Curated Paths",
       roadmapsCount: IT_ROADMAP_CATALOG.length,
       videosCount: countVideos(IT_ROADMAP_CATALOG),
-      chips: ["Frontend", "Backend", "Data & AI", "Cyber"],
+      focusLabel: "Web · AI · Cloud",
       title:
         locale === "fr"
           ? "Informatique & Logiciel"
           : locale === "ar"
             ? "تكنولوجيا المعلومات"
-            : "IT & Software Engineering",
+            : "IT & Software",
       desc:
         locale === "fr"
           ? "Des roadmaps A–Z structurées pour devenir développeur, data analyst ou ingénieur cybersécurité."
           : locale === "ar"
             ? "خرائط طريق متكاملة من الصفر حتى الاحتراف في البرمجة، البيانات، والأمن السيبراني."
-            : "Structured A–Z roadmaps for web, backend, data, cloud, and cybersecurity careers.",
+            : "Frontend, Backend, Fullstack, Data, Cybersecurity & DevOps — explore the clean A–Z roadmap and click any topic to stream its video.",
     },
     {
-      slug: "management",
+      slug: "management" as const,
       href: "/tracks/management",
       num: "02",
-      icon: Briefcase,
-      image: "/images/partners/partner-2.jpg",
-      source: "Simplilearn",
+      source: "Simplilearn · Curated Paths",
       roadmapsCount: MANAGEMENT_ROADMAP_CATALOG.length,
       videosCount: countVideos(MANAGEMENT_ROADMAP_CATALOG),
-      chips: ["Agile & Scrum", "Marketing", "Product", "Supply Chain"],
+      focusLabel: "Agile · SEO · Ops",
       title:
         locale === "fr"
           ? "Management & Gestion"
           : locale === "ar"
-            ? "الإدارة وتسيير المشاريع"
-            : "Management & Operations",
+            ? "الإدارة والمشاريع"
+            : "Management",
       desc:
         locale === "fr"
           ? "Chef de projet, marketing digital, SEO, product management et excellence opérationnelle."
           : locale === "ar"
             ? "إدارة المشاريع، التسويق الرقمي، إدارة المنتجات، وسلسلة الإمداد والجودة."
-            : "Project management, digital marketing, SEO, product strategy, and supply chain.",
+            : "Project Management (Agile, Scrum, PMP), Digital Marketing, SEO, Product Management, Supply Chain & Lean Six Sigma.",
     },
     {
-      slug: "economics",
+      slug: "economics" as const,
       href: "/tracks/economics",
       num: "03",
-      icon: BarChart3,
-      image: "/images/partners/partner-3.jpg",
-      source: "CrashCourse · Accounting Stuff · Tony Bell",
+      source: "CrashCourse · Accounting Stuff",
       roadmapsCount: ECONOMICS_ROADMAP_CATALOG.length,
       videosCount: countVideos(ECONOMICS_ROADMAP_CATALOG),
-      chips: ["Macro & Micro", "Bilan", "Cash Flow", "Power BI"],
+      focusLabel: "Macro · Audit · BI",
       title:
         locale === "fr"
-          ? "Économie, Finance & Comptabilité"
+          ? "Économie & Finance"
           : locale === "ar"
-            ? "الاقتصاد والمالية والمحاسبة"
-            : "Economics, Finance & Accounting",
+            ? "الاقتصاد والمالية"
+            : "Economics & Finance",
       desc:
         locale === "fr"
           ? "Micro/macroéconomie, états financiers, comptabilité générale, Excel et tableaux de bord BI."
@@ -355,68 +348,32 @@ export function SkordHomeView({
             </Link>
           </div>
 
-          <div className="grid gap-6 lg:grid-cols-3">
-            {domains.map((d) => {
-              const Icon = d.icon;
-              return (
-                <Link
-                  key={d.slug}
-                  href={d.href}
-                  className="group relative flex min-h-[460px] flex-col justify-between overflow-hidden border border-white/15 bg-[#1E1A18] p-7 transition-all duration-300 hover:-translate-y-1.5 hover:border-[#0F766E]"
-                >
-                  <Image
-                    src={d.image}
-                    alt={d.title}
-                    fill
-                    className="object-cover opacity-35 transition-all duration-700 group-hover:scale-110 group-hover:opacity-50"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#111315] via-[#111315]/70 to-[#111315]/40" />
-
-                  <div className="relative z-10 flex items-center justify-between">
-                    <span className="flex h-12 w-12 items-center justify-center border border-white/25 bg-[#111315]/70 text-[#F8F7F4] backdrop-blur-md transition-colors group-hover:border-[#0F766E] group-hover:bg-[#0F766E]">
-                      <Icon className="h-6 w-6" aria-hidden="true" />
-                    </span>
-                    <span className="font-mono text-2xl font-bold text-white/35 transition-colors group-hover:text-[#0F766E]">
-                      {d.num}
-                    </span>
-                  </div>
-
-                  <div className="relative z-10 mt-auto space-y-4">
-                    <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#0F766E]">
-                      {d.source}
-                    </p>
-                    <h3 className="font-[family-name:var(--font-display)] text-4xl font-bold uppercase leading-[0.95] tracking-[-0.02em]">
-                      {d.title}
-                    </h3>
-                    <p className="text-sm leading-relaxed text-[#F8F7F4]/80">
-                      {d.desc}
-                    </p>
-
-                    <div className="flex flex-wrap gap-1.5 pt-1">
-                      {d.chips.map((chip) => (
-                        <span
-                          key={chip}
-                          className="border border-white/20 bg-white/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-[#F8F7F4] backdrop-blur-sm"
-                        >
-                          {chip}
-                        </span>
-                      ))}
-                    </div>
-
-                    <div className="flex items-center justify-between border-t border-white/15 pt-4">
-                      <span className="inline-flex items-center gap-1.5 font-mono text-xs text-[#F8F7F4]/75">
-                        <PlayCircle className="h-3.5 w-3.5 text-[#0F766E]" />
-                        {d.roadmapsCount} paths · {d.videosCount} videos
-                      </span>
-                      <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#0F766E] transition-transform group-hover:translate-x-1">
-                        <span>Open Roadmap</span>
-                        <ArrowRight className="h-4 w-4 rtl:rotate-180" />
-                      </span>
-                    </div>
-                  </div>
-                </Link>
-              );
-            })}
+          <div className="grid gap-7 md:grid-cols-2 xl:grid-cols-3">
+            {domains.map((d) => (
+              <ReadingMorphCard
+                key={d.slug}
+                title={d.title}
+                author={d.source}
+                synopsis={d.desc}
+                scenes={DOMAIN_SCENES[d.slug]}
+                resumeLabel={
+                  locale === "fr"
+                    ? "Ouvrir la roadmap"
+                    : locale === "ar"
+                      ? "افتح المسار"
+                      : "Open Roadmap"
+                }
+                onResume={() => router.push(d.href)}
+                stats={[
+                  { value: String(d.roadmapsCount), label: "Paths" },
+                  { value: String(d.videosCount), label: "Videos" },
+                  { value: "Free", label: "Access" },
+                  { value: d.num, label: d.focusLabel, restOnly: true },
+                ]}
+                width="100%"
+                height="470px"
+              />
+            ))}
           </div>
         </div>
       </section>
