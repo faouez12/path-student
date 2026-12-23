@@ -195,7 +195,6 @@ export function VirtualRoomClient({ roomId }: { roomId: string }) {
   const [toast, setToast] = useState<string | null>(null);
   const [mouseLocked, setMouseLocked] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
-  const [dismissRotateHint, setDismissRotateHint] = useState(false);
   const isTouchDevice = useIsTouchDevice();
 
   useEffect(() => {
@@ -210,6 +209,9 @@ export function VirtualRoomClient({ roomId }: { roomId: string }) {
   const slideTargetRoomRef = useRef<RoomId>("boardroom");
   const localPosRef = useRef<[number, number, number]>([0, 0, 6.2]);
   const [sharedSlideUrls, setSharedSlideUrls] = useState<Partial<Record<RoomId, string>>>({});
+  const [remoteTvPresenters, setRemoteTvPresenters] = useState<Partial<Record<RoomId, string>>>({});
+  const [phoneShareModalOpen, setPhoneShareModalOpen] = useState(false);
+  const [phoneShareLink, setPhoneShareLink] = useState("");
   const mobileInputRef = useRef<MobileInputState>({ moveX: 0, moveY: 0 });
   const [joyKnob, setJoyKnob] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
   const joyOrigin = useRef<{ x: number; y: number; id: number } | null>(null);
@@ -240,21 +242,25 @@ export function VirtualRoomClient({ roomId }: { roomId: string }) {
     async (targetRoom: RoomId = "boardroom") => {
       if (screenStream && activeScreenRoom === targetRoom) {
         screenStream.getTracks().forEach((t) => t.stop());
+        socketRef.current?.emit("tv-share", { roomId: targetRoom, active: false });
         setScreenStream(null);
         setActiveScreenRoom(null);
         showToast("Stopped screen sharing");
         return;
       }
       if (screenStream) {
+        const videoTrackId = screenStream.getVideoTracks()[0]?.id ?? null;
+        socketRef.current?.emit("tv-share", { roomId: activeScreenRoom, active: false });
+        socketRef.current?.emit("tv-share", { roomId: targetRoom, videoTrackId, active: true });
         setActiveScreenRoom(targetRoom);
         showToast(`Moved screen share to ${targetRoom} TV`);
         return;
       }
 
-      // Mobile browsers block getDisplayMedia() → fall back to Present Slide / Photo!
+      // Mobile browsers block getDisplayMedia() → open Pic / Link presenter modal!
       if (!navigator.mediaDevices?.getDisplayMedia) {
         slideTargetRoomRef.current = targetRoom;
-        slideInputRef.current?.click();
+        setPhoneShareModalOpen(true);
         return;
       }
 
@@ -263,13 +269,20 @@ export function VirtualRoomClient({ roomId }: { roomId: string }) {
           video: true,
           audio: false,
         });
-        stream.getVideoTracks()[0]?.addEventListener("ended", () => {
+        const videoTrack = stream.getVideoTracks()[0];
+        videoTrack?.addEventListener("ended", () => {
+          socketRef.current?.emit("tv-share", { roomId: targetRoom, active: false });
           setScreenStream(null);
           setActiveScreenRoom(null);
         });
         setScreenStream(stream);
         setActiveScreenRoom(targetRoom);
-        showToast(`Sharing on ${targetRoom} TV!`);
+        socketRef.current?.emit("tv-share", {
+          roomId: targetRoom,
+          videoTrackId: videoTrack?.id ?? null,
+          active: true,
+        });
+        showToast(`Sharing live on ${targetRoom} TV!`);
       } catch {
         // User canceled share picker
       }
@@ -513,6 +526,22 @@ export function VirtualRoomClient({ roomId }: { roomId: string }) {
       }
     );
 
+    socket.on(
+      "tv-share",
+      (payload: { roomId?: RoomId; presenterId?: string; active?: boolean }) => {
+        if (!payload?.roomId) return;
+        const target = payload.roomId;
+        setRemoteTvPresenters((prev) => {
+          if (payload.active && payload.presenterId) {
+            return { ...prev, [target]: payload.presenterId };
+          }
+          const next = { ...prev };
+          delete next[target];
+          return next;
+        });
+      }
+    );
+
     const pollTimer = window.setInterval(() => {
       if (socket.connected) socket.emit("get-all-users");
     }, 2000);
@@ -540,13 +569,25 @@ export function VirtualRoomClient({ roomId }: { roomId: string }) {
     [remotePeers]
   );
 
-  const { peerAudioStreams, peerVideoStreams } = useWebRTCMesh({
+  const { peerAudioStreams, peerVideoStreams, peerScreenStreams } = useWebRTCMesh({
     socketRef,
     remotePeerIds,
     localAudioStream: micStream,
     localVideoStream: camStream,
+    localScreenStream: screenStream,
     connected: multiplayerStatus === "live" && Boolean(session?.user),
   });
+
+  const remoteScreenByRoom = useMemo<Partial<Record<RoomId, MediaStream>>>(() => {
+    const out: Partial<Record<RoomId, MediaStream>> = {};
+    (["boardroom", "study", "interview"] as RoomId[]).forEach((rid) => {
+      const presenterId = remoteTvPresenters[rid];
+      if (presenterId && peerScreenStreams[presenterId]) {
+        out[rid] = peerScreenStreams[presenterId];
+      }
+    });
+    return out;
+  }, [peerScreenStreams, remoteTvPresenters]);
 
   useSpatialAudio({
     listenerPosRef: localPosRef,
@@ -720,6 +761,8 @@ export function VirtualRoomClient({ roomId }: { roomId: string }) {
         roomOccupancy={roomOccupancy}
         activeScreenRoom={activeScreenRoom}
         sharedSlideUrls={sharedSlideUrls}
+        remoteScreenByRoom={remoteScreenByRoom}
+        localRegion={localRegion}
         nearbyInteraction={nearby}
         remotePeers={remotePeers}
         peerVideoStreams={peerVideoStreams}
@@ -1456,36 +1499,89 @@ export function VirtualRoomClient({ roomId }: { roomId: string }) {
           </button>
         </div>
       )}
-      {/* Rotate Phone to Landscape Prompt (portrait touch devices only) */}
-      {isTouchDevice && !dismissRotateHint && (
-        <div className="fixed inset-0 z-[140] hidden flex-col items-center justify-center bg-[#111315]/95 p-6 text-center text-[#F8F7F4] backdrop-blur-md portrait:flex landscape:hidden">
+      {/* Horizontal-Only Phone Lock (no portrait bypass inside the 3D Campus!) */}
+      {isTouchDevice && (
+        <div className="fixed inset-0 z-[160] hidden flex-col items-center justify-center bg-[#111315] p-6 text-center text-[#F8F7F4] portrait:flex landscape:hidden">
           <div className="mb-5 flex h-16 w-16 items-center justify-center rounded-2xl border border-[#5EEAD4]/40 bg-[#0F766E]/20 text-[#5EEAD4]">
             <RotateCw className="h-8 w-8 animate-spin" style={{ animationDuration: "3s" }} />
           </div>
           <h2 className="font-[family-name:var(--font-display)] text-2xl font-bold uppercase tracking-tight">
-            Rotate Your Phone
+            Rotate to Landscape
           </h2>
           <p className="mt-2 max-w-xs text-sm text-white/70">
-            Turn your device sideways (landscape) for the best 3D campus view and full screen controls.
+            The 3D Campus runs in horizontal fullscreen mode on phones. Turn your device sideways to enter.
           </p>
           <button
             type="button"
-            onClick={() => {
-              void toggleFullscreen();
-              setDismissRotateHint(true);
-            }}
+            onClick={() => void toggleFullscreen()}
             className="mt-6 inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#0F766E] px-6 py-3 text-xs font-bold uppercase tracking-wider text-white shadow-lg hover:bg-[#148078]"
           >
             <Maximize2 className="h-4 w-4" />
-            Enter Fullscreen & Landscape
+            Enter Fullscreen &amp; Landscape
           </button>
-          <button
-            type="button"
-            onClick={() => setDismissRotateHint(true)}
-            className="mt-3 cursor-pointer rounded-full border border-white/20 bg-white/5 px-5 py-2 text-[11px] font-bold uppercase tracking-wider text-white/75 hover:bg-white/15"
-          >
-            Continue in Portrait
-          </button>
+        </div>
+      )}
+
+      {/* Phone Share TV Modal (Pic upload OR Image/Link share — zero heavy video uploads!) */}
+      {phoneShareModalOpen && (
+        <div className="fixed inset-0 z-[150] flex items-center justify-center bg-[#111315]/75 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-sm space-y-4 rounded-2xl border border-white/15 bg-[#111315] p-5 text-white shadow-2xl">
+            <div className="flex items-center justify-between border-b border-white/10 pb-3">
+              <span className="text-xs font-bold uppercase tracking-wider text-[#5EEAD4]">
+                Present on TV
+              </span>
+              <button
+                type="button"
+                onClick={() => setPhoneShareModalOpen(false)}
+                className="cursor-pointer text-white/70 hover:text-white"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setPhoneShareModalOpen(false);
+                slideInputRef.current?.click();
+              }}
+              className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#0F766E] py-3 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#148078]"
+            >
+              Upload Photo / Slide
+            </button>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                const url = phoneShareLink.trim();
+                if (!url) return;
+                const room = slideTargetRoomRef.current;
+                setSharedSlideUrls((prev) => ({ ...prev, [room]: url }));
+                socketRef.current?.emit("tv-slide", { roomId: room, dataUrl: url });
+                setPhoneShareLink("");
+                setPhoneShareModalOpen(false);
+                showToast(`Link shared to ${room} TV!`);
+              }}
+              className="space-y-2 border-t border-white/10 pt-3"
+            >
+              <label className="text-[10px] font-bold uppercase tracking-wider text-white/60">
+                Or Paste Image / Direct Link
+              </label>
+              <div className="flex gap-2">
+                <input
+                  type="url"
+                  value={phoneShareLink}
+                  onChange={(e) => setPhoneShareLink(e.target.value)}
+                  placeholder="https://..."
+                  className="flex-1 rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-xs text-white placeholder:text-white/35 focus:border-[#5EEAD4] focus:outline-none"
+                />
+                <button
+                  type="submit"
+                  className="cursor-pointer rounded-xl border border-white/20 bg-white/10 px-4 text-xs font-bold uppercase text-white hover:bg-[#0F766E]"
+                >
+                  Share
+                </button>
+              </div>
+            </form>
+          </div>
         </div>
       )}
 

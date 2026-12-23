@@ -52,6 +52,7 @@ export function StyledAvatar({
   isSelf = false,
   hideBody = false,
   videoStream = null,
+  occluded = false,
 }: {
   name: string;
   color: string;
@@ -67,6 +68,7 @@ export function StyledAvatar({
   isSelf?: boolean;
   hideBody?: boolean;
   videoStream?: MediaStream | null;
+  occluded?: boolean;
 }) {
   const skinTone = avatar?.skinTone ?? DEFAULT_AVATAR.skinTone;
   const hairStyle = avatar?.hairStyle ?? DEFAULT_AVATAR.hairStyle;
@@ -360,8 +362,8 @@ export function StyledAvatar({
         </group>
       </group>
 
-      {/* Floating webcam bubble (when camera is ON) + clean name tag */}
-      {!isSelf && (showNameTag || videoStream) && (
+      {/* Floating webcam bubble (when camera is ON) + clean name tag — hidden behind closed walls! */}
+      {!isSelf && !occluded && (showNameTag || videoStream) && (
         <Html position={[0, videoStream ? 2.38 : 2.02, 0]} center distanceFactor={9.5}>
           <div className="flex flex-col items-center">
             {videoStream && <AvatarVideoBubble stream={videoStream} />}

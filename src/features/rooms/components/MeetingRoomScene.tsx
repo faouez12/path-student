@@ -1269,6 +1269,8 @@ export function MeetingRoomScene({
   roomOccupancy,
   activeScreenRoom,
   sharedSlideUrls,
+  remoteScreenByRoom,
+  localRegion,
   nearbyInteraction,
   remotePeers,
   peerVideoStreams,
@@ -1294,6 +1296,8 @@ export function MeetingRoomScene({
   roomOccupancy: Record<RoomId, number>;
   activeScreenRoom: RoomId | null;
   sharedSlideUrls?: Partial<Record<RoomId, string>>;
+  remoteScreenByRoom?: Partial<Record<RoomId, MediaStream>>;
+  localRegion?: ReturnType<typeof getRoomAtPosition>;
   nearbyInteraction: NearbyInteraction;
   remotePeers: RemotePeerState[];
   peerVideoStreams?: Record<string, MediaStream>;
@@ -1500,15 +1504,20 @@ export function MeetingRoomScene({
         />
       ))}
 
-      {CAMPUS_TVS.map((tv) => (
-        <RoomTvScreen
-          key={tv.roomId}
-          tv={tv}
-          screenStream={screenStream}
-          isSharingHere={activeScreenRoom === tv.roomId}
-          slideUrl={sharedSlideUrls?.[tv.roomId] ?? null}
-        />
-      ))}
+      {CAMPUS_TVS.map((tv) => {
+        const remoteStream = remoteScreenByRoom?.[tv.roomId] ?? null;
+        const effectiveStream =
+          activeScreenRoom === tv.roomId && screenStream ? screenStream : remoteStream;
+        return (
+          <RoomTvScreen
+            key={tv.roomId}
+            tv={tv}
+            screenStream={effectiveStream}
+            isSharingHere={Boolean(effectiveStream)}
+            slideUrl={sharedSlideUrls?.[tv.roomId] ?? null}
+          />
+        );
+      })}
 
       {ROOM_BUTTONS.map((btn) => (
         <DoorLockButton
@@ -1605,21 +1614,36 @@ export function MeetingRoomScene({
         onNearbyChange={onNearbyChange}
       />
 
-      {remotePeers.map((peer) => (
-        <StyledAvatar
-          key={peer.id}
-          name={peer.name}
-          color={peer.color}
-          avatar={peer.avatar}
-          showNameTag={settings.showNameTags}
-          position={peer.position}
-          rotationY={peer.rotationY}
-          isSitting={peer.isSitting}
-          handRaised={peer.handRaised}
-          isSpeaking={peer.isSpeaking}
-          videoStream={peerVideoStreams?.[peer.id] ?? null}
-        />
-      ))}
+      {remotePeers.map((peer) => {
+        const peerRegion = getRoomAtPosition(peer.position[0], peer.position[2]);
+        const myRegion = localRegion ?? "hall";
+        // Hide name tag & webcam bubble when separated by a closed/locked wall (zero-cost occlusion!)
+        let isOccluded = false;
+        if (peerRegion !== myRegion) {
+          if (peerRegion !== "hall" && myRegion !== "hall") {
+            isOccluded = true;
+          } else {
+            const roomId: RoomId = peerRegion === "hall" ? (myRegion as RoomId) : (peerRegion as RoomId);
+            isOccluded = lockedDoors[roomId] || !openDoors[roomId];
+          }
+        }
+        return (
+          <StyledAvatar
+            key={peer.id}
+            name={peer.name}
+            color={peer.color}
+            avatar={peer.avatar}
+            showNameTag={settings.showNameTags}
+            position={peer.position}
+            rotationY={peer.rotationY}
+            isSitting={peer.isSitting}
+            handRaised={peer.handRaised}
+            isSpeaking={peer.isSpeaking}
+            videoStream={peerVideoStreams?.[peer.id] ?? null}
+            occluded={isOccluded}
+          />
+        );
+      })}
     </Canvas>
   );
 }

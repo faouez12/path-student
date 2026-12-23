@@ -11,31 +11,85 @@ const RTC_CONFIG: RTCConfiguration = {
 };
 
 /**
- * Lightweight native WebRTC peer-to-peer mesh signaled over Socket.io.
- * Sends local microphone audio + optional webcam video (320×240 bubble) to peers
- * with automatic SDP renegotiation whenever mic or camera is toggled ON/OFF.
+ * Native WebRTC peer-to-peer mesh signaled over Socket.io.
+ * Sends and receives:
+ * - Microphone audio (`peerAudioStreams`) → routed through `useSpatialAudio()`
+ * - Webcam bubble video (`peerVideoStreams`) → floated above each avatar's head
+ * - PC screen share video (`peerScreenStreams`) → rendered live on the 3D room TV
  */
 export function useWebRTCMesh({
   socketRef,
   remotePeerIds,
   localAudioStream,
   localVideoStream,
+  localScreenStream,
   connected,
 }: {
   socketRef: React.RefObject<Socket | null>;
   remotePeerIds: string[];
   localAudioStream: MediaStream | null;
   localVideoStream: MediaStream | null;
+  localScreenStream: MediaStream | null;
   connected: boolean;
 }) {
   const pcsRef = useRef<Map<string, RTCPeerConnection>>(new Map());
+  const audioSendersRef = useRef<Map<string, RTCRtpSender>>(new Map());
+  const camSendersRef = useRef<Map<string, RTCRtpSender>>(new Map());
+  const screenSendersRef = useRef<Map<string, RTCRtpSender>>(new Map());
+
   const localAudioRef = useRef<MediaStream | null>(localAudioStream);
   const localVideoRef = useRef<MediaStream | null>(localVideoStream);
+  const localScreenRef = useRef<MediaStream | null>(localScreenStream);
+
+  // Maps remote video track IDs -> whether they belong to screen share
+  const screenTrackIdsRef = useRef<Set<string>>(new Set());
+
   const [peerAudioStreams, setPeerAudioStreams] = useState<Record<string, MediaStream>>({});
   const [peerVideoStreams, setPeerVideoStreams] = useState<Record<string, MediaStream>>({});
+  const [peerScreenStreams, setPeerScreenStreams] = useState<Record<string, MediaStream>>({});
 
-  // Helper to sync a single track kind ("audio" | "video") and renegotiate if newly added
-  const syncTrackKind = (
+  // Register incoming screen-share trackId whenever Socket.io delivers `tv-share`
+  useEffect(() => {
+    const socket = socketRef.current;
+    if (!socket || !connected) return;
+
+    const onTvShare = (payload: {
+      presenterId?: string;
+      videoTrackId?: string | null;
+      active?: boolean;
+    }) => {
+      if (!payload?.presenterId) return;
+      if (payload.active && payload.videoTrackId) {
+        screenTrackIdsRef.current.add(payload.videoTrackId);
+        // If track already arrived as a cam bubble, promote it to screen stream
+        setPeerVideoStreams((prev) => {
+          const existing = prev[payload.presenterId!];
+          if (existing && existing.getVideoTracks()[0]?.id === payload.videoTrackId) {
+            const next = { ...prev };
+            delete next[payload.presenterId!];
+            setPeerScreenStreams((sp) => ({ ...sp, [payload.presenterId!]: existing }));
+            return next;
+          }
+          return prev;
+        });
+      } else if (!payload.active) {
+        setPeerScreenStreams((prev) => {
+          if (!(payload.presenterId! in prev)) return prev;
+          const next = { ...prev };
+          delete next[payload.presenterId!];
+          return next;
+        });
+      }
+    };
+
+    socket.on("tv-share", onTvShare);
+    return () => {
+      socket.off("tv-share", onTvShare);
+    };
+  }, [connected, socketRef]);
+
+  const syncSender = (
+    senderMap: Map<string, RTCRtpSender>,
     kind: "audio" | "video",
     stream: MediaStream | null
   ) => {
@@ -47,11 +101,12 @@ export function useWebRTCMesh({
         : stream?.getVideoTracks()[0] ?? null;
 
     for (const [peerId, pc] of pcs.entries()) {
-      const sender = pc.getSenders().find((s) => s.track?.kind === kind);
+      const sender = senderMap.get(peerId);
       if (sender) {
         void sender.replaceTrack(newTrack).catch(() => {});
       } else if (newTrack && stream) {
-        pc.addTrack(newTrack, stream);
+        const added = pc.addTrack(newTrack, stream);
+        senderMap.set(peerId, added);
         if (socket && socket.connected && pc.signalingState === "stable") {
           void pc
             .createOffer({ offerToReceiveAudio: true, offerToReceiveVideo: true })
@@ -67,15 +122,21 @@ export function useWebRTCMesh({
 
   useEffect(() => {
     localAudioRef.current = localAudioStream;
-    syncTrackKind("audio", localAudioStream);
+    syncSender(audioSendersRef.current, "audio", localAudioStream);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [localAudioStream, socketRef]);
 
   useEffect(() => {
     localVideoRef.current = localVideoStream;
-    syncTrackKind("video", localVideoStream);
+    syncSender(camSendersRef.current, "video", localVideoStream);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [localVideoStream, socketRef]);
+
+  useEffect(() => {
+    localScreenRef.current = localScreenStream;
+    syncSender(screenSendersRef.current, "video", localScreenStream);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [localScreenStream, socketRef]);
 
   useEffect(() => {
     const socket = socketRef.current;
@@ -88,6 +149,9 @@ export function useWebRTCMesh({
         pc.close();
         pcs.delete(peerId);
       }
+      audioSendersRef.current.delete(peerId);
+      camSendersRef.current.delete(peerId);
+      screenSendersRef.current.delete(peerId);
       setPeerAudioStreams((prev) => {
         if (!(peerId in prev)) return prev;
         const next = { ...prev };
@@ -95,6 +159,12 @@ export function useWebRTCMesh({
         return next;
       });
       setPeerVideoStreams((prev) => {
+        if (!(peerId in prev)) return prev;
+        const next = { ...prev };
+        delete next[peerId];
+        return next;
+      });
+      setPeerScreenStreams((prev) => {
         if (!(peerId in prev)) return prev;
         const next = { ...prev };
         delete next[peerId];
@@ -109,13 +179,21 @@ export function useWebRTCMesh({
       const pc = new RTCPeerConnection(RTC_CONFIG);
 
       if (localAudioRef.current) {
-        for (const track of localAudioRef.current.getAudioTracks()) {
-          pc.addTrack(track, localAudioRef.current);
+        const t = localAudioRef.current.getAudioTracks()[0];
+        if (t) {
+          audioSendersRef.current.set(peerId, pc.addTrack(t, localAudioRef.current));
         }
       }
       if (localVideoRef.current) {
-        for (const track of localVideoRef.current.getVideoTracks()) {
-          pc.addTrack(track, localVideoRef.current);
+        const t = localVideoRef.current.getVideoTracks()[0];
+        if (t) {
+          camSendersRef.current.set(peerId, pc.addTrack(t, localVideoRef.current));
+        }
+      }
+      if (localScreenRef.current) {
+        const t = localScreenRef.current.getVideoTracks()[0];
+        if (t) {
+          screenSendersRef.current.set(peerId, pc.addTrack(t, localScreenRef.current));
         }
       }
 
@@ -127,20 +205,31 @@ export function useWebRTCMesh({
 
       pc.ontrack = (e) => {
         const track = e.track;
+        const stream = new MediaStream([track]);
         if (track.kind === "audio") {
-          const stream = new MediaStream([track]);
           setPeerAudioStreams((prev) => ({ ...prev, [peerId]: stream }));
         } else if (track.kind === "video") {
-          const stream = new MediaStream([track]);
-          setPeerVideoStreams((prev) => ({ ...prev, [peerId]: stream }));
-          track.onended = () => {
-            setPeerVideoStreams((prev) => {
-              if (!(peerId in prev)) return prev;
-              const next = { ...prev };
-              delete next[peerId];
-              return next;
-            });
-          };
+          if (screenTrackIdsRef.current.has(track.id)) {
+            setPeerScreenStreams((prev) => ({ ...prev, [peerId]: stream }));
+            track.onended = () => {
+              setPeerScreenStreams((prev) => {
+                if (!(peerId in prev)) return prev;
+                const next = { ...prev };
+                delete next[peerId];
+                return next;
+              });
+            };
+          } else {
+            setPeerVideoStreams((prev) => ({ ...prev, [peerId]: stream }));
+            track.onended = () => {
+              setPeerVideoStreams((prev) => {
+                if (!(peerId in prev)) return prev;
+                const next = { ...prev };
+                delete next[peerId];
+                return next;
+              });
+            };
+          }
         }
       };
 
@@ -253,5 +342,5 @@ export function useWebRTCMesh({
     };
   }, []);
 
-  return { peerAudioStreams, peerVideoStreams };
+  return { peerAudioStreams, peerVideoStreams, peerScreenStreams };
 }
