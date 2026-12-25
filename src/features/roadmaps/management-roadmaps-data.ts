@@ -435,6 +435,160 @@ export const MANAGEMENT_ROADMAP_CATALOG: RoadmapCatalogEntry[] = [
           },
         ],
       },
+      {
+        id: "mkt-seo-content",
+        bannerLabel: {
+          fr: "Phase 3 · SEO & Marketing de Contenu",
+          en: "Phase 3 · SEO & Content Engine",
+          ar: "المرحلة 3 · تحسين البحث والمحتوى",
+        },
+        coreTitle: {
+          fr: "Bases du SEO (Ahrefs)",
+          en: "SEO Basics by Ahrefs",
+          ar: "أساسيات SEO من Ahrefs",
+        },
+        coreSummary: {
+          fr: "Comprenez comment Google classe les pages et générez du trafic organique durable.",
+          en: "How search engines rank pages and drive compounding organic traffic.",
+          ar: "كيف ترتب محركات البحث الصفحات وتجلب زيارات مجانية مستدامة.",
+        },
+        coreYoutubeId: "btwC4zmewss",
+        coreDurationLabel: "Ahrefs · SEO",
+        branches: [
+          {
+            side: "left",
+            groupLabel: { fr: "Contenu", en: "Content", ar: "المحتوى" },
+            topics: [
+              {
+                id: "mkt-content-guide",
+                title: {
+                  fr: "Guide Complet Content Marketing",
+                  en: "Content Marketing Complete Guide",
+                  ar: "الدليل الكامل لتسويق المحتوى",
+                },
+                summary: {
+                  fr: "Créez des contenus qui attirent, éduquent et convertissent votre audience.",
+                  en: "Build repeatable content that attracts, educates, and converts.",
+                  ar: "إنتاج محتوى عملي يجذب العملاء ويحولهم.",
+                },
+                durationLabel: "Ahrefs · Content",
+                youtubeId: "0R_3iarc8IA",
+                kind: "video",
+              },
+            ],
+          },
+          {
+            side: "right",
+            groupLabel: { fr: "Tunnel", en: "Funnels", ar: "مسار التحويل" },
+            topics: [
+              {
+                id: "mkt-funnel-explained",
+                title: {
+                  fr: "Le Tunnel Marketing Expliqué",
+                  en: "The Marketing Funnel Explained",
+                  ar: "شرح مسار التحويل التسويقي",
+                },
+                summary: {
+                  fr: "TOFU, MOFU, BOFU : guidez chaque visiteur jusqu'à la décision d'achat.",
+                  en: "Turn cold attention into qualified leads and loyal buyers.",
+                  ar: "تحويل الزوار الجدد إلى عملاء دائمين عبر مراحل واضحة.",
+                },
+                durationLabel: "Alex Cattoni",
+                youtubeId: "Xx75loJvFhg",
+                kind: "video",
+              },
+            ],
+          },
+        ],
+      },
+      {
+        id: "mkt-paid-ads",
+        bannerLabel: {
+          fr: "Phase 4 · Publicité Payante (Meta & Google Ads)",
+          en: "Phase 4 · Paid Acquisition (Meta & Google)",
+          ar: "المرحلة 4 · الإعلانات الممولة Meta و Google",
+        },
+        coreTitle: {
+          fr: "Meta Ads Manager de A à Z",
+          en: "Meta Ads Manager Walkthrough",
+          ar: "إدارة إعلانات Meta للمبتدئين",
+        },
+        coreSummary: {
+          fr: "Structurez vos campagnes, audiences et créas pour optimiser votre ROAS.",
+          en: "Campaign structure, audiences, creatives, and ROAS optimization.",
+          ar: "هيكلة الحملات والجمهور والمحتوى الإعلاني لتحسين العائد.",
+        },
+        coreYoutubeId: "2ZnFPJ8yYW8",
+        coreDurationLabel: "Meta Ads · Full",
+        branches: [
+          {
+            side: "right",
+            groupLabel: { fr: "Search Ads", en: "Google Ads", ar: "إعلانات Google" },
+            topics: [
+              {
+                id: "mkt-google-ads",
+                title: {
+                  fr: "Google Ads · Essentiel Rapide",
+                  en: "Google Ads Tutorial",
+                  ar: "أساسيات إعلانات Google Ads",
+                },
+                summary: {
+                  fr: "Captez la demande existante avec des annonces Search rentables.",
+                  en: "Capture high-intent search demand with profitable campaigns.",
+                  ar: "استقطاب العملاء الباحثين عن خدمتك عبر حملات البحث.",
+                },
+                durationLabel: "Ivan Mana · ~5m",
+                youtubeId: "f7j3JSBD6so",
+                kind: "video",
+              },
+            ],
+          },
+        ],
+      },
+      {
+        id: "mkt-analytics-crm",
+        bannerLabel: {
+          fr: "Phase 5 · Analytics GA4 & Rétention E-mail",
+          en: "Phase 5 · GA4 Analytics & Email Retention",
+          ar: "المرحلة 5 · تحليلات GA4 والاحتفاظ عبر البريد",
+        },
+        coreTitle: {
+          fr: "Google Analytics 4 (GA4) Complet",
+          en: "Google Analytics 4 for Beginners",
+          ar: "دورة Google Analytics 4 للمبتدئين",
+        },
+        coreSummary: {
+          fr: "Mesurez chaque événement, source de trafic et conversion avec précision.",
+          en: "Track events, traffic attribution, and conversions accurately in GA4.",
+          ar: "تتبع الأحداث ومصادر الزيارات والتحويلات بدقة في GA4.",
+        },
+        coreYoutubeId: "mKu6FI53BxE",
+        coreDurationLabel: "Analytics Mania",
+        branches: [
+          {
+            side: "left",
+            groupLabel: { fr: "Rétention", en: "Retention", ar: "الاحتفاظ" },
+            topics: [
+              {
+                id: "mkt-email-retention",
+                title: {
+                  fr: "Stratégie E-mail & Rétention CRM",
+                  en: "Email Marketing Retention Strategy",
+                  ar: "استراتيجية الاحتفاظ عبر البريد الإلكتروني",
+                },
+                summary: {
+                  fr: "Séquences d'onboarding, segmentation et automatisation pour fidéliser.",
+                  en: "Lifecycle email flows, segmentation, and repeat-revenue automation.",
+                  ar: "سلاسل الترحيب والتقسيم وأتمتة رسائل العملاء لزيادة الولاء.",
+                },
+                durationLabel: "Theo Clough",
+                youtubeId: "sljAK9d37-M",
+                kind: "video",
+              },
+            ],
+          },
+        ],
+      },
     ],
   },
   {
@@ -501,6 +655,182 @@ export const MANAGEMENT_ROADMAP_CATALOG: RoadmapCatalogEntry[] = [
                 },
                 durationLabel: "Simplilearn · BI",
                 youtubeId: "h9Xf1kIw6_8",
+                kind: "video",
+              },
+            ],
+          },
+        ],
+      },
+      {
+        id: "prod-discovery",
+        bannerLabel: {
+          fr: "Phase 2 · Discovery & Recherche Utilisateur",
+          en: "Phase 2 · Product Discovery & Research",
+          ar: "المرحلة 2 · اكتشاف المنتج وأبحاث المستخدمين",
+        },
+        coreTitle: {
+          fr: "Product Management 101 Complet",
+          en: "Product Management 101 Full Course",
+          ar: "دورة إدارة المنتجات الشاملة 101",
+        },
+        coreSummary: {
+          fr: "De l'idée au lancement : compréhension des problèmes et validation rapide.",
+          en: "End-to-end overview from problem validation to shipping real features.",
+          ar: "نظرة شاملة من فهم المشكلة والتحقق منها حتى إطلاق الميزات.",
+        },
+        coreYoutubeId: "5nAeyqNuZYU",
+        coreDurationLabel: "Explained Hub · Full",
+        branches: [
+          {
+            side: "left",
+            groupLabel: { fr: "Interviews", en: "User Research", ar: "مقابلات المستخدمين" },
+            topics: [
+              {
+                id: "prod-user-interviews",
+                title: {
+                  fr: "Mener des Entretiens Utilisateurs",
+                  en: "How To Conduct User Interviews",
+                  ar: "إجراء مقابلات المستخدمين باحترافية",
+                },
+                summary: {
+                  fr: "Posez des questions sans biais pour découvrir les vrais besoins terrain.",
+                  en: "Ask unbiased questions that uncover real customer pain points.",
+                  ar: "طرح أسئلة موضوعية تكشف احتياجات المستخدمين الحقيقية.",
+                },
+                durationLabel: "CareerFoundry",
+                youtubeId: "5tVbFfGDQCk",
+                kind: "video",
+              },
+            ],
+          },
+        ],
+      },
+      {
+        id: "prod-roadmap-prd",
+        bannerLabel: {
+          fr: "Phase 3 · Priorisation, Roadmap & PRD",
+          en: "Phase 3 · Prioritization & PRDs",
+          ar: "المرحلة 3 · ترتيب الأولويات ووثيقة PRD",
+        },
+        coreTitle: {
+          fr: "Rédiger un PRD Clair (Product Requirements)",
+          en: "How to Write a Clear PRD",
+          ar: "كتابة وثيقة متطلبات المنتج PRD",
+        },
+        coreSummary: {
+          fr: "Structurez vos spécifications pour aligner design, engineering et direction.",
+          en: "Align design, engineering, and leadership with crisp written specs.",
+          ar: "توحيد فرق التصميم والهندسة والإدارة عبر مواصفات واضحة.",
+        },
+        coreYoutubeId: "JJzODsXsCt0",
+        coreDurationLabel: "HelloPM · PRD",
+        branches: [
+          {
+            side: "right",
+            groupLabel: { fr: "Priorisation", en: "Prioritization", ar: "الأولويات" },
+            topics: [
+              {
+                id: "prod-moscow",
+                title: {
+                  fr: "Méthode MoSCoW & Priorisation",
+                  en: "MoSCoW Prioritization Method",
+                  ar: "منهجية MoSCoW لترتيب الأولويات",
+                },
+                summary: {
+                  fr: "Distinguez l'indispensable du secondaire pour livrer dans les temps.",
+                  en: "Separate must-haves from nice-to-haves before sprint planning.",
+                  ar: "الفصل بين الميزات الضرورية والثانوية لتسليم المشاريع في وقتها.",
+                },
+                durationLabel: "ProductPlan",
+                youtubeId: "pm4GbSRMElc",
+                kind: "video",
+              },
+            ],
+          },
+        ],
+      },
+      {
+        id: "prod-metrics",
+        bannerLabel: {
+          fr: "Phase 4 · Métriques Produit & Tests A/B",
+          en: "Phase 4 · Metrics & Experimentation",
+          ar: "المرحلة 4 · مؤشرات المنتج واختبارات A/B",
+        },
+        coreTitle: {
+          fr: "Erreurs Courantes en A/B Testing",
+          en: "A/B Testing Mastery for PMs",
+          ar: "إتقان اختبارات A/B لمديري المنتجات",
+        },
+        coreSummary: {
+          fr: "Validez vos hypothèses par la donnée avant de déployer à 100 %.",
+          en: "Design reliable experiments and avoid costly false positives.",
+          ar: "تصميم تجارب موثوقة واتخاذ قرارات مبنية على البيانات.",
+        },
+        coreYoutubeId: "aNpL7Ebln4E",
+        coreDurationLabel: "Product School",
+        branches: [
+          {
+            side: "left",
+            groupLabel: { fr: "KPIs", en: "Pirate Metrics", ar: "مؤشرات النمو" },
+            topics: [
+              {
+                id: "prod-aarrr",
+                title: {
+                  fr: "Métriques AARRR (Acquisition → Rétention)",
+                  en: "AARRR Pirate Metrics",
+                  ar: "مؤشرات AARRR للنمو",
+                },
+                summary: {
+                  fr: "Les 5 métriques vitales que chaque startup et produit suit au quotidien.",
+                  en: "The 5 core metrics powering startup acquisition and retention.",
+                  ar: "المؤشرات الخمسة الأساسية لنمو المنتجات الرقمية.",
+                },
+                durationLabel: "Quick Guide",
+                youtubeId: "TNQr3g3jJUY",
+                kind: "video",
+              },
+            ],
+          },
+        ],
+      },
+      {
+        id: "prod-gtm",
+        bannerLabel: {
+          fr: "Phase 5 · Lancement GTM & Parties Prenantes",
+          en: "Phase 5 · Go-To-Market & Leadership",
+          ar: "المرحلة 5 · إطلاق المنتج وإدارة أصحاب المصلحة",
+        },
+        coreTitle: {
+          fr: "Construire une Stratégie Go-To-Market",
+          en: "Go-To-Market Strategy Guide",
+          ar: "بناء استراتيجية إطلاق المنتج GTM",
+        },
+        coreSummary: {
+          fr: "Positionnement, tarification, canaux de lancement et mesure post-release.",
+          en: "Positioning, pricing, launch channels, and post-launch feedback loops.",
+          ar: "التموضع والتسعير وقنوات الإطلاق ومتابعة الأداء بعد الإطلاق.",
+        },
+        coreYoutubeId: "d8GYM6kNy10",
+        coreDurationLabel: "Global Startups",
+        branches: [
+          {
+            side: "right",
+            groupLabel: { fr: "Alignement", en: "Stakeholders", ar: "التنسيق" },
+            topics: [
+              {
+                id: "prod-stakeholders",
+                title: {
+                  fr: "Gérer les Parties Prenantes",
+                  en: "Stakeholder Management Tips",
+                  ar: "إدارة أصحاب المصلحة بفاعلية",
+                },
+                summary: {
+                  fr: "Alignez direction, ventes et équipes tech sans perdre le cap produit.",
+                  en: "Keep executives, sales, and engineers aligned without scope chaos.",
+                  ar: "توحيد الإدارة والمبيعات والمهندسين حول رؤية واحدة.",
+                },
+                durationLabel: "Roman Pichler",
+                youtubeId: "ibJVv4fYMRk",
                 kind: "video",
               },
             ],
@@ -615,6 +945,182 @@ export const MANAGEMENT_ROADMAP_CATALOG: RoadmapCatalogEntry[] = [
                 },
                 durationLabel: "Simplilearn · Quality",
                 youtubeId: "SgJfXIjFsds",
+                kind: "video",
+              },
+            ],
+          },
+        ],
+      },
+      {
+        id: "ops-foundations",
+        bannerLabel: {
+          fr: "Phase 2 · Fondamentaux des Opérations & Achats",
+          en: "Phase 2 · Operations & Procurement",
+          ar: "المرحلة 2 · أساسيات العمليات والمشتريات",
+        },
+        coreTitle: {
+          fr: "Introduction Complète aux Opérations",
+          en: "Operations Management Overview",
+          ar: "نظرة شاملة على إدارة العمليات",
+        },
+        coreSummary: {
+          fr: "Capacité, flux, productivité et pilotage quotidien des opérations.",
+          en: "Capacity planning, process flows, productivity, and daily execution.",
+          ar: "تخطيط السعة وتدفق العمل والإنتاجية والإدارة اليومية.",
+        },
+        coreYoutubeId: "Kt3wUDiUYvw",
+        coreDurationLabel: "Dr. Haywood · Full",
+        branches: [
+          {
+            side: "left",
+            groupLabel: { fr: "Achats", en: "Procurement", ar: "المشتريات" },
+            topics: [
+              {
+                id: "ops-procurement",
+                title: {
+                  fr: "Achats & Sourcing Fournisseurs",
+                  en: "Supply Chain Procurement Course",
+                  ar: "دورة المشتريات وإدارة الموردين",
+                },
+                summary: {
+                  fr: "Sélection fournisseurs, négociation et gestion des contrats d'achat.",
+                  en: "Vendor selection, negotiation, and strategic sourcing basics.",
+                  ar: "اختيار الموردين والتفاوض وإدارة عقود الشراء.",
+                },
+                durationLabel: "David Coffey · Full",
+                youtubeId: "i3A4m2Lq7CU",
+                kind: "video",
+              },
+            ],
+          },
+        ],
+      },
+      {
+        id: "ops-inventory-wms",
+        bannerLabel: {
+          fr: "Phase 3 · Gestion des Stocks & Entrepôts",
+          en: "Phase 3 · Inventory & Warehouse",
+          ar: "المرحلة 3 · إدارة المخزون والمستودعات",
+        },
+        coreTitle: {
+          fr: "Stocks, EOQ & Stock de Sécurité",
+          en: "Inventory Control (EOQ & Safety Stock)",
+          ar: "إدارة المخزون والكمية الاقتصادية EOQ",
+        },
+        coreSummary: {
+          fr: "Évitez les ruptures et le surstock grâce à la méthode ABC et au point de commande.",
+          en: "Prevent stockouts and overstock with EOQ, safety stock, and ABC analysis.",
+          ar: "تجنب نفاد المخزون أو تكدسه باستخدام تحليل ABC ونقطة إعادة الطلب.",
+        },
+        coreYoutubeId: "jufbHvcH9PM",
+        coreDurationLabel: "CandiMentor",
+        branches: [
+          {
+            side: "right",
+            groupLabel: { fr: "Entrepôt", en: "Warehousing", ar: "المستودع" },
+            topics: [
+              {
+                id: "ops-wms",
+                title: {
+                  fr: "Gestion d'Entrepôt (WMS)",
+                  en: "Warehouse Management Basics",
+                  ar: "أساسيات إدارة المستودعات WMS",
+                },
+                summary: {
+                  fr: "Réception, picking, packing, expédition et logiciels WMS.",
+                  en: "Receiving, pick-pack-ship workflows, and modern WMS software.",
+                  ar: "الاستلام والفرز والتغليف والشحن وأنظمة المستودعات.",
+                },
+                durationLabel: "Eric Kimberling",
+                youtubeId: "IaRS5_hSA3g",
+                kind: "video",
+              },
+            ],
+          },
+        ],
+      },
+      {
+        id: "ops-forecasting",
+        bannerLabel: {
+          fr: "Phase 4 · Prévision de la Demande & ERP",
+          en: "Phase 4 · Forecasting & ERP Systems",
+          ar: "المرحلة 4 · التنبؤ بالطلب وأنظمة ERP",
+        },
+        coreTitle: {
+          fr: "Prévision de la Demande sur Excel",
+          en: "Demand Forecasting in Excel",
+          ar: "التنبؤ بالطلب باستخدام Excel",
+        },
+        coreSummary: {
+          fr: "Moyennes mobiles, saisonnalité et planification industrielle S&OP.",
+          en: "Moving averages, seasonality, and practical demand planning models.",
+          ar: "المتوسطات المتحركة والموسمية ونماذج تخطيط الطلب العملية.",
+        },
+        coreYoutubeId: "hy-u_ss7Wu8",
+        coreDurationLabel: "AbcSupplyChain",
+        branches: [
+          {
+            side: "left",
+            groupLabel: { fr: "ERP", en: "ERP Tools", ar: "أنظمة ERP" },
+            topics: [
+              {
+                id: "ops-odoo-erp",
+                title: {
+                  fr: "Comprendre Odoo ERP (8 Modules)",
+                  en: "Odoo ERP Core Modules",
+                  ar: "شرح أنظمة Odoo ERP الأساسية",
+                },
+                summary: {
+                  fr: "Ventes, achats, stock, fabrication et comptabilité connectés en temps réel.",
+                  en: "Sales, inventory, manufacturing, and finance unified in one ERP.",
+                  ar: "ربط المبيعات والمخزون والتصنيع والمالية في نظام واحد.",
+                },
+                durationLabel: "Transines · Quick",
+                youtubeId: "NNA-2fQJW6Y",
+                kind: "video",
+              },
+            ],
+          },
+        ],
+      },
+      {
+        id: "ops-kpi-lean",
+        bannerLabel: {
+          fr: "Phase 5 · KPIs Logistiques & Excellence Lean",
+          en: "Phase 5 · Supply Chain KPIs & Lean",
+          ar: "المرحلة 5 · مؤشرات الإمداد والتميز التشغيلي",
+        },
+        coreTitle: {
+          fr: "KPIs Supply Chain : OTIF, Rotation & Coûts",
+          en: "Supply Chain KPIs & Metrics",
+          ar: "مؤشرات أداء سلسلة الإمداد OTIF",
+        },
+        coreSummary: {
+          fr: "Pilotez la fiabilité des livraisons, la rotation des stocks et la précision des prévisions.",
+          en: "Master OTIF, fill rate, inventory turns, and forecast accuracy.",
+          ar: "قياس الالتزام بالتسليم ومعدل دوران المخزون ودقة التنبؤ.",
+        },
+        coreYoutubeId: "eygJPBYpMwI",
+        coreDurationLabel: "CandiMentor · KPIs",
+        branches: [
+          {
+            side: "right",
+            groupLabel: { fr: "Lean", en: "Lean Intro", ar: "Lean" },
+            topics: [
+              {
+                id: "ops-lean-8m",
+                title: {
+                  fr: "Lean Six Sigma en 8 Minutes",
+                  en: "Lean Six Sigma in 8 Minutes",
+                  ar: "ملخص Lean Six Sigma في 8 دقائق",
+                },
+                summary: {
+                  fr: "Synthèse visuelle rapide pour préparer vos entretiens ops & qualité.",
+                  en: "Crisp interview-ready refresher on Lean waste reduction.",
+                  ar: "مراجعة سريعة ومبسطة قبل مقابلات الجودة والعمليات.",
+                },
+                durationLabel: "Simplilearn · 8m",
+                youtubeId: "s2HCrhNVfak",
                 kind: "video",
               },
             ],

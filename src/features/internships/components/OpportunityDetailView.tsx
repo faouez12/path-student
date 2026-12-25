@@ -55,6 +55,65 @@ function formatCategory(cat: string): string {
   }
 }
 
+function getMatchingRoleRoadmap(title: string, fieldSlug: string): { slug: string; label: string } {
+  const t = title.toLowerCase();
+  if (/\b(ai|ml|llm|machine learning|deep learning|nlp|computer vision)\b/.test(t)) {
+    return { slug: "ai-engineer", label: "AI & LLM Engineer Roadmap" };
+  }
+  if (/\b(data analyst|bi analyst|business intelligence|power bi|tableau|analytics)\b/.test(t)) {
+    return { slug: "data-bi-analyst", label: "Data & BI Analyst Roadmap" };
+  }
+  if (/\b(devops|sre|cloud|kubernetes|docker|terraform|platform engineer|linux)\b/.test(t)) {
+    return { slug: "devops-engineer", label: "DevOps & Linux Roadmap" };
+  }
+  if (/\b(cyber|security|soc|pentest|infosec)\b/.test(t)) {
+    return { slug: "cyber-security", label: "Cyber Security Roadmap" };
+  }
+  if (/\b(qa|quality assurance|test engineer|automation|playwright|cypress|sdet)\b/.test(t)) {
+    return { slug: "qa-engineer", label: "QA & Test Engineer Roadmap" };
+  }
+  if (/\b(frontend|front-end|react|vue|angular|next\.?js|ui developer)\b/.test(t)) {
+    return { slug: "frontend-developer", label: "Frontend Developer Roadmap" };
+  }
+  if (/\b(backend|back-end|java|python|node|django|spring|golang|rust|\.net|php|api)\b/.test(t)) {
+    return { slug: "backend-developer", label: "Backend Developer Roadmap" };
+  }
+  if (/\b(fullstack|full-stack|full stack)\b/.test(t)) {
+    return { slug: "fullstack-js-developer", label: "Full Stack JS Roadmap" };
+  }
+  if (/\b(product manager|product owner)\b/.test(t)) {
+    return { slug: "product-manager", label: "Product Manager Roadmap" };
+  }
+  if (/\b(project manager|scrum|agile|pmp)\b/.test(t)) {
+    return { slug: "project-manager", label: "Project Manager Roadmap" };
+  }
+  if (/\b(marketing|seo|growth|social media|content)\b/.test(t)) {
+    return { slug: "digital-marketing-specialist", label: "Digital Marketing Roadmap" };
+  }
+  if (/\b(supply chain|logistics|operations|procurement|warehouse|lean)\b/.test(t)) {
+    return { slug: "operations-supply-chain", label: "Operations & Supply Chain Roadmap" };
+  }
+  if (/\b(accountant|accounting|comptab|audit|tax|payroll)\b/.test(t)) {
+    return { slug: "accountant-financial-reporting", label: "Accounting Roadmap" };
+  }
+  if (/\b(financial|finance|fp&a|valuation|analyst)\b/.test(t)) {
+    return { slug: "financial-analyst", label: "Financial Analyst Roadmap" };
+  }
+  if (/\b(econom|policy|macro)\b/.test(t)) {
+    return { slug: "macroeconomics-policy-analyst", label: "Economics & Policy Roadmap" };
+  }
+  if (fieldSlug.includes("econ") || fieldSlug.includes("fin")) {
+    return { slug: "financial-analyst", label: "Financial Analyst Roadmap" };
+  }
+  if (fieldSlug.includes("account")) {
+    return { slug: "accountant-financial-reporting", label: "Accounting Roadmap" };
+  }
+  if (fieldSlug.includes("manage") || fieldSlug.includes("market")) {
+    return { slug: "project-manager", label: "Project Manager Roadmap" };
+  }
+  return { slug: "fullstack-js-developer", label: "Full Stack Developer Roadmap" };
+}
+
 function formatAge(iso: string | null): string | null {
   if (!iso) return null;
   const ms = Date.now() - new Date(iso).getTime();
@@ -86,6 +145,7 @@ export function OpportunityDetailView({
   const validExternal = hasValidExternalUrl(opportunity.externalUrl);
   const ageLabel = formatAge(opportunity.publishedAtIso);
   const coverImage = getJobCoverImage(opportunity.fieldSlug, opportunity.id, opportunity.title, 0);
+  const matchedRoadmap = getMatchingRoleRoadmap(opportunity.title, opportunity.fieldSlug);
 
   async function doSave() {
     setSaving(true);
@@ -314,6 +374,15 @@ export function OpportunityDetailView({
                 </>
               )}
             </button>
+
+            <Link
+              href={`/roadmaps/${matchedRoadmap.slug}`}
+              className="flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-[#111315]/18 bg-[#F8F7F4] px-4 text-xs font-bold uppercase tracking-wider text-[#111315] transition hover:border-[#0F766E] hover:bg-[#EAF2F0] hover:text-[#0F766E]"
+            >
+              <Sparkles className="h-3.5 w-3.5 text-[#0F766E]" />
+              <span className="truncate">{matchedRoadmap.label}</span>
+              <span>→</span>
+            </Link>
 
             {feedback && (
               <div className="flex items-start gap-2 rounded-xl border border-[#0F766E]/25 bg-[#0F766E]/8 p-3 text-xs font-medium text-[#0F766E]">

@@ -769,11 +769,80 @@ export const IT_ROADMAP_CATALOG: RoadmapCatalogEntry[] = [
           },
         ],
       },
+      {
+        id: "data-pandas",
+        bannerLabel: {
+          fr: "Phase 3 · Python & Pandas pour la Data",
+          en: "Phase 3 · Python & Pandas Analysis",
+          ar: "المرحلة 3 · تحليل البيانات بـ Python و Pandas",
+        },
+        coreTitle: { fr: "Pandas Complet pour l'Analyse", en: "Pandas Data Analysis", ar: "تحليل البيانات باستخدام Pandas" },
+        coreSummary: {
+          fr: "Nettoyage, agrégations, jointures et séries temporelles sur de vrais jeux de données.",
+          en: "Clean, join, group, and analyze real-world tabular datasets in Python.",
+          ar: "تنظيف ودمج وتحليل البيانات الواقعية باستخدام Pandas.",
+        },
+        coreYoutubeId: "EXIgjIBu4EU",
+        coreDurationLabel: "Tech With Tim · ~30m",
+        branches: [],
+      },
+      {
+        id: "data-stats",
+        bannerLabel: {
+          fr: "Phase 4 · Statistiques pour la Data Science",
+          en: "Phase 4 · Applied Statistics",
+          ar: "المرحلة 4 · الإحصاء التطبيقي",
+        },
+        coreTitle: { fr: "Statistiques Essentielles Data", en: "Statistics for Data Science", ar: "الإحصاء لعلوم البيانات" },
+        coreSummary: {
+          fr: "Distributions, corrélations, tests d'hypothèses et interprétation fiable.",
+          en: "Distributions, hypothesis testing, p-values, and reliable inference.",
+          ar: "التوزيعات واختبارات الفرضيات والاستدلال الإحصائي الموثوق.",
+        },
+        coreYoutubeId: "K9teElePNkk",
+        coreDurationLabel: "numiqo · Full Lecture",
+        branches: [],
+      },
+      {
+        id: "data-bi-story",
+        bannerLabel: {
+          fr: "Phase 5 · Power BI & Data Storytelling",
+          en: "Phase 5 · Power BI & Storytelling",
+          ar: "المرحلة 5 · Power BI وسرد البيانات",
+        },
+        coreTitle: { fr: "Power BI Complet Débutant", en: "Power BI for Data Analytics", ar: "دورة Power BI الكاملة للتحليل" },
+        coreSummary: {
+          fr: "Construisez des tableaux de bord interactifs prêts pour la direction.",
+          en: "Build interactive executive dashboards from scratch in Power BI.",
+          ar: "بناء لوحات مؤشرات تفاعلية احترافية من الصفر في Power BI.",
+        },
+        coreYoutubeId: "FwjaHCVNBWA",
+        coreDurationLabel: "Luke Barousse · Full",
+        branches: [
+          {
+            side: "right",
+            topics: [
+              {
+                id: "data-storytelling",
+                title: { fr: "Data Storytelling & Design", en: "Data Storytelling Demo", ar: "فن سرد البيانات وتصميم اللوحات" },
+                summary: {
+                  fr: "Transformez vos graphiques en décisions business claires.",
+                  en: "Turn messy charts into clear narratives executives act on.",
+                  ar: "تحويل الرسوم البيانية إلى قصص وقرارات واضحة.",
+                },
+                durationLabel: "Maven Analytics",
+                youtubeId: "OYbPOhK0wPo",
+                kind: "video",
+              },
+            ],
+          },
+        ],
+      },
     ],
   },
 
   // =========================================================================
-  // 5. AI & LLM ENGINEER (3 stages, 7 unique clickable buttons)
+  // 5. AI & LLM ENGINEER (5 stages, 12 unique clickable buttons)
   // =========================================================================
   {
     slug: "ai-engineer",
@@ -901,11 +970,98 @@ export const IT_ROADMAP_CATALOG: RoadmapCatalogEntry[] = [
           },
         ],
       },
+      {
+        id: "ai-numpy-ml",
+        bannerLabel: {
+          fr: "Phase 3 · NumPy & Réseaux de Neurones",
+          en: "Phase 3 · NumPy & Deep Learning",
+          ar: "المرحلة 3 · NumPy والشبكات العصبية",
+        },
+        coreTitle: { fr: "TensorFlow & Réseaux de Neurones", en: "Neural Networks with TensorFlow", ar: "الشبكات العصبية بـ TensorFlow" },
+        coreSummary: {
+          fr: "Entraînez vos premiers modèles de deep learning et vision par ordinateur.",
+          en: "Train and evaluate deep neural networks from scratch in Python.",
+          ar: "تدريب وتقييم الشبكات العصبية العميقة عملياً بـ Python.",
+        },
+        coreYoutubeId: "tPYj3fFJGjk",
+        coreDurationLabel: "freeCodeCamp · Full Course",
+        branches: [
+          {
+            side: "left",
+            topics: [
+              {
+                id: "ai-numpy-fast",
+                title: { fr: "NumPy Essentiel pour l'IA", en: "NumPy in 5 Minutes", ar: "أساسيات NumPy في 5 دقائق" },
+                summary: {
+                  fr: "Calcul vectoriel rapide et matrices — le socle de tout framework IA.",
+                  en: "Fast vectorized array math powering modern ML frameworks.",
+                  ar: "الحساب المصفوفي السريع كأساس لأطر الذكاء الاصطناعي.",
+                },
+                durationLabel: "Python Programmer · 5m",
+                youtubeId: "xECXZ3tyONo",
+                kind: "video",
+              },
+            ],
+          },
+        ],
+      },
+      {
+        id: "ai-transformers",
+        bannerLabel: {
+          fr: "Phase 4 · Transformers & Attention",
+          en: "Phase 4 · Transformers Architecture",
+          ar: "المرحلة 4 · معمارية المحولات Transformers",
+        },
+        coreTitle: { fr: "Comprendre l'Attention (3Blue1Brown)", en: "Attention in Transformers", ar: "فهم آلية الانتباه في المحولات" },
+        coreSummary: {
+          fr: "Visualisation limpide du mécanisme au cœur de GPT, Gemini et Claude.",
+          en: "Crystal-clear visual intuition behind every modern LLM.",
+          ar: "شرح بصري واضح للمبدأ الأساسي وراء كل النماذج اللغوية الحديثة.",
+        },
+        coreYoutubeId: "eMlx5fFNoYc",
+        coreDurationLabel: "3Blue1Brown · Visual",
+        branches: [],
+      },
+      {
+        id: "ai-rag-evals",
+        bannerLabel: {
+          fr: "Phase 5 · RAG & Évaluation LLM",
+          en: "Phase 5 · RAG & Production Evals",
+          ar: "المرحلة 5 · تقنية RAG وتقييم النماذج",
+        },
+        coreTitle: { fr: "RAG — Retrieval Augmented Generation", en: "RAG Complete Introduction", ar: "مقدمة شاملة لتقنية RAG" },
+        coreSummary: {
+          fr: "Connectez un LLM à vos documents privés avec des embeddings vectoriels.",
+          en: "Ground LLM answers in your own data using vector retrieval.",
+          ar: "ربط النماذج اللغوية ببياناتك الخاصة بدقة عبر البحث الدلالي.",
+        },
+        coreYoutubeId: "63B-3rqRFbQ",
+        coreDurationLabel: "Harish Neel · RAG",
+        branches: [
+          {
+            side: "right",
+            topics: [
+              {
+                id: "ai-eval-framework",
+                title: { fr: "Évaluer des LLM Fine-Tunés", en: "Evaluate Fine-Tuned LLMs", ar: "تقييم النماذج اللغوية المضبوطة" },
+                summary: {
+                  fr: "Mesurez précision, hallucinations et latence avant la mise en production.",
+                  en: "Benchmark accuracy, hallucinations, and cost with a 3-tier framework.",
+                  ar: "قياس الدقة والهلوسة والتكلفة قبل الإطلاق الفعلي.",
+                },
+                durationLabel: "SH AI Academy",
+                youtubeId: "yR6v-Hnp8fc",
+                kind: "ai_check",
+              },
+            ],
+          },
+        ],
+      },
     ],
   },
 
   // =========================================================================
-  // 6. DEVOPS & LINUX ENGINEER (3 stages, 6 unique clickable buttons)
+  // 6. DEVOPS & LINUX ENGINEER (5 stages, 10 unique clickable buttons)
   // =========================================================================
   {
     slug: "devops-engineer",
@@ -1002,11 +1158,98 @@ export const IT_ROADMAP_CATALOG: RoadmapCatalogEntry[] = [
           },
         ],
       },
+      {
+        id: "devops-bash",
+        bannerLabel: {
+          fr: "Phase 3 · Bash Scripting & Automatisation",
+          en: "Phase 3 · Linux Bash Scripting",
+          ar: "المرحلة 3 · برمجة Bash وأتمتة Linux",
+        },
+        coreTitle: { fr: "Scripts Bash Linux", en: "Bash Scripting Guide", ar: "دليل كتابة سكريبتات Bash" },
+        coreSummary: {
+          fr: "Automatisez déploiements, sauvegardes et vérifications serveur en CLI.",
+          en: "Automate backups, deploys, and server tasks cleanly in Bash.",
+          ar: "أتمتة النسخ الاحتياطي والنشر ومهام الخوادم عبر سطر الأوامر.",
+        },
+        coreYoutubeId: "2733cRPudvI",
+        coreDurationLabel: "Learn Linux TV",
+        branches: [],
+      },
+      {
+        id: "devops-docker-ci",
+        bannerLabel: {
+          fr: "Phase 4 · Docker & CI/CD GitHub Actions",
+          en: "Phase 4 · Docker & CI/CD Pipelines",
+          ar: "المرحلة 4 · Docker وخطوط CI/CD",
+        },
+        coreTitle: { fr: "Docker Complet (3h)", en: "Docker Full Course for Beginners", ar: "دورة Docker الكاملة للمبتدئين" },
+        coreSummary: {
+          fr: "Images, conteneurs, volumes, réseaux et Docker Compose en production.",
+          en: "Images, containers, volumes, networking, and Compose workflows.",
+          ar: "الصور والحاويات والشبكات و Docker Compose للبيئات الإنتاجية.",
+        },
+        coreYoutubeId: "3c-iBn73dDE",
+        coreDurationLabel: "TechWorld with Nana · 3h",
+        branches: [
+          {
+            side: "left",
+            topics: [
+              {
+                id: "devops-gha",
+                title: { fr: "CI/CD avec GitHub Actions", en: "GitHub Actions CI/CD", ar: "أتمتة النشر بـ GitHub Actions" },
+                summary: {
+                  fr: "Testez, buildez et poussez vos images Docker automatiquement.",
+                  en: "Automate tests, builds, and Docker deploys on every push.",
+                  ar: "اختبار وبناء ونشر حاويات Docker تلقائياً عند كل تعديل.",
+                },
+                durationLabel: "TechWorld with Nana",
+                youtubeId: "R8_veQiYBjI",
+                kind: "video",
+              },
+            ],
+          },
+        ],
+      },
+      {
+        id: "devops-k8s-tf",
+        bannerLabel: {
+          fr: "Phase 5 · Kubernetes & Infrastructure as Code",
+          en: "Phase 5 · Kubernetes & Terraform",
+          ar: "المرحلة 5 · Kubernetes و Terraform",
+        },
+        coreTitle: { fr: "Kubernetes Complet (4h)", en: "Kubernetes Full Course", ar: "دورة Kubernetes الكاملة" },
+        coreSummary: {
+          fr: "Pods, deployments, services, ingress et orchestration cloud résiliente.",
+          en: "Pods, services, ingress, scaling, and production cluster ops.",
+          ar: "إدارة العناقيد والخدمات والتوسع التلقائي في السحابة.",
+        },
+        coreYoutubeId: "X48VuDVv0do",
+        coreDurationLabel: "TechWorld with Nana · 4h",
+        branches: [
+          {
+            side: "right",
+            topics: [
+              {
+                id: "devops-terraform",
+                title: { fr: "Terraform · Infra as Code", en: "Terraform Explained (15m)", ar: "شرح Terraform للبنية ككود" },
+                summary: {
+                  fr: "Provisionnez serveurs, réseaux et bases de données de manière reproductible.",
+                  en: "Provision repeatable cloud infrastructure cleanly with code.",
+                  ar: "بناء وإدارة البنية التحتية السحابية تلقائياً عبر الكود.",
+                },
+                durationLabel: "TechWorld with Nana · 15m",
+                youtubeId: "l5k1ai_GBDE",
+                kind: "mentor_project",
+              },
+            ],
+          },
+        ],
+      },
     ],
   },
 
   // =========================================================================
-  // 7. CYBER SECURITY ANALYST (2 stages, 4 unique clickable buttons)
+  // 7. CYBER SECURITY ANALYST (5 stages, 9 unique clickable buttons)
   // =========================================================================
   {
     slug: "cyber-security",
@@ -1085,11 +1328,98 @@ export const IT_ROADMAP_CATALOG: RoadmapCatalogEntry[] = [
         coreDurationLabel: "freeCodeCamp · Pentest Foundations",
         branches: [],
       },
+      {
+        id: "sec-networking",
+        bannerLabel: {
+          fr: "Phase 3 · Réseaux & Protocoles Sécurité",
+          en: "Phase 3 · Networking Fundamentals",
+          ar: "المرحلة 3 · أساسيات الشبكات والبروتوكولات",
+        },
+        coreTitle: { fr: "Réseaux pour la Cybersécurité", en: "Networking Protocols for Security", ar: "بروتوكولات الشبكات للأمن السيبراني" },
+        coreSummary: {
+          fr: "TCP/IP, DNS, HTTP, ports et analyse de trafic indispensable en SOC.",
+          en: "TCP/IP, DNS, HTTP, ports, and packet fundamentals for defenders.",
+          ar: "أساسيات TCP/IP و DNS و HTTP وفهم المنافذ وحركة البيانات.",
+        },
+        coreYoutubeId: "p3vaaD9pn9I",
+        coreDurationLabel: "Hacker Joe · Networking",
+        branches: [],
+      },
+      {
+        id: "sec-owasp",
+        bannerLabel: {
+          fr: "Phase 4 · Sécurité Web (OWASP Top 10)",
+          en: "Phase 4 · Web Security (OWASP Top 10)",
+          ar: "المرحلة 4 · أمن تطبيقات الويب OWASP",
+        },
+        coreTitle: { fr: "OWASP Top 10 Guide Complet", en: "OWASP Top 10 (2025 Guide)", ar: "دليل OWASP Top 10 الكامل" },
+        coreSummary: {
+          fr: "Injections SQL, XSS, contrôle d'accès et défense applicative moderne.",
+          en: "Spot and remediate the top modern web vulnerabilities safely.",
+          ar: "اكتشاف وإصلاح أخطر ثغرات تطبيقات الويب الحديثة.",
+        },
+        coreYoutubeId: "Jzr0Jdnq_EI",
+        coreDurationLabel: "Aikido Security · OWASP",
+        branches: [
+          {
+            side: "left",
+            topics: [
+              {
+                id: "sec-iam",
+                title: { fr: "Gestion des Identités (IAM)", en: "IAM & Access Control", ar: "إدارة الهويات والصلاحيات IAM" },
+                summary: {
+                  fr: "Moindre privilège, SSO, OAuth et sécurisation des comptes cloud.",
+                  en: "Least privilege, SSO, and cloud identity hardening.",
+                  ar: "مبدأ أقل صلاحية وتأمين حسابات السحابة والدخول الموحد.",
+                },
+                durationLabel: "UnixGuy · IAM",
+                youtubeId: "fvs2MHfagcs",
+                kind: "video",
+              },
+            ],
+          },
+        ],
+      },
+      {
+        id: "sec-soc-ir",
+        bannerLabel: {
+          fr: "Phase 5 · SOC, SIEM & Réponse à Incident",
+          en: "Phase 5 · SOC, SIEM & Incident Response",
+          ar: "المرحلة 5 · مراكز SOC والاستجابة للحوادث",
+        },
+        coreTitle: { fr: "SIEM & Splunk pour Analyste SOC", en: "SIEM & Splunk SOC Tutorial", ar: "مراقبة SIEM و Splunk لمحلل SOC" },
+        coreSummary: {
+          fr: "Collecte de logs, corrélation d'alertes et détection en temps réel.",
+          en: "Log ingestion, alert correlation, and real-time threat monitoring.",
+          ar: "تحليل السجلات وربط التنبيهات وكشف التهديدات الفوري.",
+        },
+        coreYoutubeId: "-htQYCafpkU",
+        coreDurationLabel: "TimzSec · Splunk",
+        branches: [
+          {
+            side: "right",
+            topics: [
+              {
+                id: "sec-incident-response",
+                title: { fr: "Réponse à Incident", en: "Incident Response Training", ar: "التدريب على الاستجابة للحوادث" },
+                summary: {
+                  fr: "Containment, investigation forensique et reprise d'activité propre.",
+                  en: "Containment, investigation, and clean post-incident recovery.",
+                  ar: "احتواء الحادث والتحقيق واستعادة الأنظمة بأمان.",
+                },
+                durationLabel: "BlackPerl · IR",
+                youtubeId: "UdUGortZN4o",
+                kind: "mentor_project",
+              },
+            ],
+          },
+        ],
+      },
     ],
   },
 
   // =========================================================================
-  // 8. QA & TEST ENGINEER (2 stages, 3 unique clickable buttons)
+  // 8. QA & TEST ENGINEER (5 stages, 9 unique clickable buttons)
   // =========================================================================
   {
     slug: "qa-engineer",
@@ -1150,6 +1480,110 @@ export const IT_ROADMAP_CATALOG: RoadmapCatalogEntry[] = [
                 },
                 durationLabel: "freeCodeCamp · Git Workflow",
                 youtubeId: "RGOj5yH7evk",
+                kind: "mentor_project",
+              },
+            ],
+          },
+        ],
+      },
+      {
+        id: "qa-stlc",
+        bannerLabel: {
+          fr: "Phase 2 · Fondamentaux QA & STLC",
+          en: "Phase 2 · QA Foundations & STLC",
+          ar: "المرحلة 2 · أساسيات الجودة ودورة STLC",
+        },
+        coreTitle: { fr: "Cycle de Test STLC en 5 Min", en: "Software Testing & STLC", ar: "اختبار البرمجيات ودورة STLC" },
+        coreSummary: {
+          fr: "De la rédaction du plan de test à la validation finale de mise en ligne.",
+          en: "Test plans, cases, severity triage, and release readiness checks.",
+          ar: "خطط الاختبار وتوثيق الأخطاء والتحقق قبل الإطلاق.",
+        },
+        coreYoutubeId: "NcbJ3djeJNg",
+        coreDurationLabel: "Inside STLC · 5m",
+        branches: [],
+      },
+      {
+        id: "qa-api-postman",
+        bannerLabel: {
+          fr: "Phase 3 · Tests API avec Postman",
+          en: "Phase 3 · API Testing (Postman)",
+          ar: "المرحلة 3 · اختبار واجهات API بـ Postman",
+        },
+        coreTitle: { fr: "Postman API Testing Débutant", en: "Postman API Testing Tutorial", ar: "دورة اختبار API باستخدام Postman" },
+        coreSummary: {
+          fr: "Requêtes REST, assertions automatiques, variables d'environnement et collections.",
+          en: "Verify REST endpoints, status codes, schemas, and automated assertions.",
+          ar: "التحقق من استجابات REST والرموز والشروط تلقائياً.",
+        },
+        coreYoutubeId: "CLG0ha_a0q8",
+        coreDurationLabel: "Code Bless You · Postman",
+        branches: [],
+      },
+      {
+        id: "qa-automation",
+        bannerLabel: {
+          fr: "Phase 4 · Automatisation Playwright & Cypress",
+          en: "Phase 4 · Playwright & Cypress Automation",
+          ar: "المرحلة 4 · الأتمتة بـ Playwright و Cypress",
+        },
+        coreTitle: { fr: "Playwright Débutant", en: "Playwright Automation Intro", ar: "مقدمة في أتمتة Playwright" },
+        coreSummary: {
+          fr: "Tests multi-navigateurs rapides, fiables et sans flakiness.",
+          en: "Cross-browser E2E automation with zero flaky waits.",
+          ar: "أتمتة الاختبارات عبر جميع المتصفحات بسرعة وموثوقية.",
+        },
+        coreYoutubeId: "4_m3HsaNwOE",
+        coreDurationLabel: "Automation Step by Step",
+        branches: [
+          {
+            side: "left",
+            topics: [
+              {
+                id: "qa-cypress",
+                title: { fr: "Cypress E2E Rapide", en: "Cypress End-to-End Testing", ar: "اختبارات Cypress الشاملة" },
+                summary: {
+                  fr: "Aperçu net et concret des tests navigateur avec Cypress.",
+                  en: "Fast visual overview of modern browser testing in Cypress.",
+                  ar: "نظرة عملية سريعة على اختبارات المتصفح الحديثة.",
+                },
+                durationLabel: "Fireship · Cypress",
+                youtubeId: "7N63cMKosIE",
+                kind: "video",
+              },
+            ],
+          },
+        ],
+      },
+      {
+        id: "qa-ci-perf",
+        bannerLabel: {
+          fr: "Phase 5 · CI/CD & Tests de Performance k6",
+          en: "Phase 5 · CI Quality Gates & Performance",
+          ar: "المرحلة 5 · اختبارات CI والأداء k6",
+        },
+        coreTitle: { fr: "Tests Automatisés sur GitHub Actions", en: "Automated CI/CD Testing", ar: "الاختبارات التلقائية عبر GitHub Actions" },
+        coreSummary: {
+          fr: "Bloquez automatiquement les bugs avant chaque merge sur main.",
+          en: "Run E2E and API suites automatically on every pull request.",
+          ar: "تشغيل الاختبارات تلقائياً لمنع الأخطاء قبل الدمج.",
+        },
+        coreYoutubeId: "YLtlz88zrLg",
+        coreDurationLabel: "Tom Shaw · CI/CD",
+        branches: [
+          {
+            side: "right",
+            topics: [
+              {
+                id: "qa-k6-perf",
+                title: { fr: "Tests de Charge avec k6", en: "Performance Testing with k6", ar: "اختبارات الأداء والحمل بـ k6" },
+                summary: {
+                  fr: "Simulez des centaines d'utilisateurs et mesurez la latence P95.",
+                  en: "Load-test APIs and catch bottlenecks before launch day.",
+                  ar: "محاكاة مئات المستخدمين وكشف اختناقات الأداء مبكراً.",
+                },
+                durationLabel: "Alex Hyett · k6",
+                youtubeId: "ghuo8m7AXEM",
                 kind: "mentor_project",
               },
             ],
