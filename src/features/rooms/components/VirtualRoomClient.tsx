@@ -198,9 +198,15 @@ export function VirtualRoomClient({ roomId }: { roomId: string }) {
   const isTouchDevice = useIsTouchDevice();
 
   useEffect(() => {
-    const onFsChange = () => setIsFullscreen(Boolean(document.fullscreenElement));
+    const doc = document as Document & { webkitFullscreenElement?: Element | null };
+    const onFsChange = () =>
+      setIsFullscreen(Boolean(document.fullscreenElement || doc.webkitFullscreenElement));
     document.addEventListener("fullscreenchange", onFsChange);
-    return () => document.removeEventListener("fullscreenchange", onFsChange);
+    document.addEventListener("webkitfullscreenchange", onFsChange);
+    return () => {
+      document.removeEventListener("fullscreenchange", onFsChange);
+      document.removeEventListener("webkitfullscreenchange", onFsChange);
+    };
   }, []);
 
   const socketRef = useRef<Socket | null>(null);
@@ -231,19 +237,44 @@ export function VirtualRoomClient({ roomId }: { roomId: string }) {
   }, []);
 
   const toggleFullscreen = useCallback(async () => {
+    const el = document.documentElement as HTMLElement & {
+      webkitRequestFullscreen?: () => Promise<void> | void;
+    };
+    const doc = document as Document & {
+      webkitFullscreenElement?: Element | null;
+      webkitExitFullscreen?: () => Promise<void> | void;
+    };
+    const supportsFs = Boolean(el.requestFullscreen || el.webkitRequestFullscreen);
+
+    if (!supportsFs) {
+      // iPhone Safari does not allow requestFullscreen on web pages; guide to true PWA fullscreen
+      setIsFullscreen((prev) => !prev);
+      window.scrollTo(0, 1);
+      showToast("On iPhone: tap Share → Add to Home Screen for full screen");
+      return;
+    }
+
     try {
-      if (!document.fullscreenElement) {
-        await document.documentElement.requestFullscreen?.();
+      if (!document.fullscreenElement && !doc.webkitFullscreenElement) {
+        if (el.requestFullscreen) {
+          await el.requestFullscreen();
+        } else {
+          await el.webkitRequestFullscreen?.();
+        }
         const orientation = screen.orientation as ScreenOrientation & {
           lock?: (type: string) => Promise<void>;
         };
         await orientation?.lock?.("landscape").catch(() => { });
       } else {
         screen.orientation?.unlock?.();
-        await document.exitFullscreen?.();
+        if (document.exitFullscreen) {
+          await document.exitFullscreen();
+        } else {
+          await doc.webkitExitFullscreen?.();
+        }
       }
     } catch {
-      showToast("Fullscreen not supported by this browser");
+      showToast("On iPhone: tap Share → Add to Home Screen for full screen");
     }
   }, [showToast]);
 
@@ -818,7 +849,7 @@ export function VirtualRoomClient({ roomId }: { roomId: string }) {
   // Require Skill Bridge login before entering any 3D Campus room
   if (sessionPending) {
     return (
-      <div className="flex h-screen w-screen items-center justify-center bg-[#111315] text-xs font-bold uppercase tracking-widest text-[#5EEAD4]">
+      <div className="fixed inset-0 flex h-[100dvh] w-[100dvw] items-center justify-center bg-[#111315] text-xs font-bold uppercase tracking-widest text-[#5EEAD4]">
         Checking your Skill Bridge account...
       </div>
     );
@@ -826,7 +857,7 @@ export function VirtualRoomClient({ roomId }: { roomId: string }) {
 
   if (!session?.user) {
     return (
-      <div className="relative flex h-screen w-screen items-center justify-center overflow-hidden bg-[#111315] p-4">
+      <div className="fixed inset-0 flex h-[100dvh] w-[100dvw] items-center justify-center overflow-hidden bg-[#111315] p-4">
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(15,118,110,0.28),transparent_60%)]" />
         <AuthPromptModal
           open
@@ -843,7 +874,7 @@ export function VirtualRoomClient({ roomId }: { roomId: string }) {
 
   if (joinGate?.type === "not_found") {
     return (
-      <div className="flex h-screen w-screen items-center justify-center bg-[#111315] p-6 text-center text-[#F8F7F4]">
+      <div className="fixed inset-0 flex h-[100dvh] w-[100dvw] items-center justify-center bg-[#111315] p-6 text-center text-[#F8F7F4]">
         <div className="w-full max-w-md space-y-4 rounded-2xl border border-white/15 bg-[#191C20] p-8 shadow-2xl">
           <p className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-rose-400">
             Room Not Found
@@ -877,7 +908,7 @@ export function VirtualRoomClient({ roomId }: { roomId: string }) {
 
   if (joinGate?.type === "password") {
     return (
-      <div className="flex h-screen w-screen items-center justify-center bg-[#111315] p-6 text-center text-[#F8F7F4]">
+      <div className="fixed inset-0 flex h-[100dvh] w-[100dvw] items-center justify-center bg-[#111315] p-6 text-center text-[#F8F7F4]">
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -948,7 +979,15 @@ export function VirtualRoomClient({ roomId }: { roomId: string }) {
   }
 
   return (
-    <div className="relative h-screen w-screen overflow-hidden bg-[#E9E7E0] text-[#111315]">
+    <div
+      className="fixed inset-0 h-[100dvh] w-[100dvw] touch-none select-none overflow-hidden overscroll-none bg-[#E9E7E0] text-[#111315]"
+      style={{
+        paddingTop: "env(safe-area-inset-top)",
+        paddingBottom: "env(safe-area-inset-bottom)",
+        paddingLeft: "env(safe-area-inset-left)",
+        paddingRight: "env(safe-area-inset-right)",
+      }}
+    >
       <MeetingRoomScene
         roomCode={roomId}
         userName={userName}
