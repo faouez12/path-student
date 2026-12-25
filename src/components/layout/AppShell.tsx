@@ -14,6 +14,7 @@ import {
   Users,
   X,
 } from "lucide-react";
+import Image from "next/image";
 import { useLocale } from "next-intl";
 import { type ReactNode, useState } from "react";
 import { AccountMenuControl } from "@/components/layout/AccountMenuControl";
@@ -92,9 +93,17 @@ export function AppShell({ children }: { children: ReactNode }) {
         <div className="flex flex-col p-5">
           <Link
             href="/"
-            className="mb-8 font-[family-name:var(--font-display)] text-2xl font-bold lowercase tracking-[-0.03em] text-[#F8F7F4] hover:opacity-85"
+            className="mb-8 inline-flex items-center gap-2.5 font-[family-name:var(--font-display)] text-2xl font-bold tracking-[-0.02em] text-[#F8F7F4] hover:opacity-85"
           >
-            skill<span className="text-[#0F766E]"> </span>bridge
+            <Image
+              src="/images/skillbridge-logo-light.png"
+              alt="Skill Bridge logo"
+              width={32}
+              height={22}
+              priority
+              className="h-[21px] w-auto object-contain"
+            />
+            <span>Skill Bridge</span>
           </Link>
 
           <nav aria-label="Workspace Navigation" className="space-y-1.5">
@@ -160,9 +169,17 @@ export function AppShell({ children }: { children: ReactNode }) {
       <header className="sticky top-0 z-40 flex h-14 items-center justify-between border-b border-white/10 bg-[#111315]/95 px-4 text-[#F8F7F4] backdrop-blur-xl lg:hidden">
         <Link
           href="/"
-          className="font-[family-name:var(--font-display)] text-xl font-bold lowercase tracking-[-0.03em] text-[#F8F7F4]"
+          className="inline-flex items-center gap-2 font-[family-name:var(--font-display)] text-xl font-bold tracking-[-0.02em] text-[#F8F7F4]"
         >
-          skill<span className="text-[#0F766E]"> </span>bridge
+          <Image
+            src="/images/skillbridge-logo-light.png"
+            alt="Skill Bridge logo"
+            width={28}
+            height={19}
+            priority
+            className="h-[18px] w-auto object-contain"
+          />
+          <span>Skill Bridge</span>
         </Link>
         <div className="flex items-center gap-2">
           <NotificationBell

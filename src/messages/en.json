@@ -1,6 +1,6 @@
 {
   "brand": {
-    "name": "PathStudent",
+    "name": "Skill Bridge",
     "tagline": "From university to your first role, step by step"
   },
   "nav": {
@@ -51,7 +51,7 @@
       "promoCta": "Try 5-Q Demo"
     },
     "mega": {
-      "cardTitle": "PathStudent Career Platform",
+      "cardTitle": "Skill Bridge Career Platform",
       "cardCta": "View live demo",
       "categoriesLabel": "Categories",
       "capabilitiesLabel": "Featured Platform Capabilities",
@@ -258,14 +258,14 @@
     },
     "footer": {
       "note": "Career guidance, practical evaluation & internship matching · FR / AR (RTL) / EN",
-      "copyright": "© {year} PathStudent. Built for students."
+      "copyright": "© {year} Skill Bridge. Built for students."
     }
   },
   "auth": {
-    "badge": "PathStudent Access",
+    "badge": "Skill Bridge Access",
     "loginTitle": "Welcome back to your path",
     "loginSubtitle": "Sign in to open your Student, Mentor, or Company workspace.",
-    "signupTitle": "Join PathStudent",
+    "signupTitle": "Join Skill Bridge",
     "signupSubtitle": "Students enter right away via Google or email. Mentors & Companies submit verification before approval.",
     "tabStudent": "Student",
     "tabMentor": "Mentor (Diplomas)",
@@ -296,11 +296,11 @@
     "companyMsgLabel": "Optional message (internship / hiring needs)",
     "companySubmitBtn": "Submit Company Request",
     "pendingTitle": "Application Submitted — Pending Owner Approval",
-    "pendingDesc": "An email notification has been sent to the PathStudent owner. You will receive access by email as soon as your account is approved.",
+    "pendingDesc": "An email notification has been sent to the Skill Bridge owner. You will receive access by email as soon as your account is approved.",
     "pendingAccountError": "Your Mentor/Company application is still pending Owner approval.",
     "orDivider": "or",
     "googleCta": "Continue with Google",
-    "noAccount": "New to PathStudent?",
+    "noAccount": "New to Skill Bridge?",
     "createAccountLink": "Create an account",
     "hasAccount": "Already have an account?",
     "signInLink": "Sign in",
@@ -384,7 +384,7 @@
     "partners": {
       "eyebrow": "Trust Ecosystem · Companies & Mentors",
       "title": "Verified practical skills, not generic claims",
-      "subtitle": "PathStudent connects Tunisian students to employers and industry mentors through dual AI + human verification.",
+      "subtitle": "Skill Bridge connects Tunisian students to employers and industry mentors through dual AI + human verification.",
       "aiTitle": "AI-assessed",
       "aiDesc": "Scored from timed practical quests (debugging, case tasks) and adaptive follow-up interviews with integrity signals.",
       "mentorTitle": "Mentor-verified",
@@ -656,7 +656,7 @@
     "heroTag2": "Practical Quests",
     "heroTag3": "70% Readiness Unlock",
     "heroTitle": "Know what to learn for your dream job.",
-    "heroBody": "PathStudent guides university students from undecided graduate to hired candidate. Prove practical skills, close ranked gaps, and unlock verified internships.",
+    "heroBody": "Skill Bridge guides university students from undecided graduate to hired candidate. Prove practical skills, close ranked gaps, and unlock verified internships.",
     "heroCta": "Start 5-Question Demo",
     "heroAltCta": "Explore 13 IT Roadmaps",
     "statementEyebrow": "A platform built around proof, not guesswork.",
@@ -684,7 +684,7 @@
     "rolesTypeLabel": "Work Mode",
     "rolesSalaryLabel": "TND Salary",
     "rolesDemandLabel": "Demand",
-    "trustLabel1": "PathStudent Trust Model",
+    "trustLabel1": "Skill Bridge Trust Model",
     "trustLabel2": "AI-assessed × Mentor-verified",
     "trustQuote": "For the first time, employers see both automated practical evaluation scores and a working practitioner's project sign-off before scheduling an interview.",
     "trustCta": "Explore partner companies",

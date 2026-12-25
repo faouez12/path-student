@@ -89,7 +89,7 @@ export function SkordNavbar({ copy }: { copy: SkordNavbarCopy }) {
         <Link
           href="/"
           onClick={() => setOpen(false)}
-          className="inline-flex items-center gap-2.5 font-[family-name:var(--font-display)] text-2xl font-bold lowercase tracking-[-0.03em] text-[#F8F7F4] transition-opacity hover:opacity-85"
+          className="inline-flex items-center gap-2.5 font-[family-name:var(--font-display)] text-2xl font-bold tracking-[-0.02em] text-[#F8F7F4] transition-opacity hover:opacity-85"
         >
           <Image
             src="/images/skillbridge-logo-light.png"
@@ -99,9 +99,7 @@ export function SkordNavbar({ copy }: { copy: SkordNavbarCopy }) {
             priority
             className="h-[22px] w-auto object-contain"
           />
-          <span>
-            skill<span className="text-[#0F766E]"> </span>bridge
-          </span>
+          <span>Skill Bridge</span>
         </Link>
 
         <div className="flex items-center gap-3.5">

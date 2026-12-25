@@ -1,6 +1,6 @@
 {
   "brand": {
-    "name": "PathStudent",
+    "name": "Skill Bridge",
     "tagline": "De la fac au premier poste, étape par étape"
   },
   "nav": {
@@ -258,14 +258,14 @@
     },
     "footer": {
       "note": "Plateforme d'orientation, d'évaluation pratique et d'insertion professionnelle · FR / AR (RTL) / EN",
-      "copyright": "© {year} PathStudent. Conçu pour les étudiants."
+      "copyright": "© {year} Skill Bridge. Conçu pour les étudiants."
     }
   },
   "auth": {
-    "badge": "Accès PathStudent",
+    "badge": "Accès Skill Bridge",
     "loginTitle": "Bon retour sur votre parcours",
     "loginSubtitle": "Connectez-vous pour accéder à votre espace Étudiant, Mentor ou Entreprise.",
-    "signupTitle": "Rejoignez PathStudent",
+    "signupTitle": "Rejoignez Skill Bridge",
     "signupSubtitle": "Étudiants : accès immédiat via Google ou e-mail. Mentors & Entreprises : dossier vérifié par notre équipe.",
     "tabStudent": "Étudiant",
     "tabMentor": "Mentor (Diplômes)",
@@ -296,11 +296,11 @@
     "companyMsgLabel": "Message optionnel (besoins de recrutement / PFE)",
     "companySubmitBtn": "Envoyer la demande Entreprise",
     "pendingTitle": "Candidature envoyée — En attente de validation",
-    "pendingDesc": "Un e-mail vient d'être envoyé au propriétaire de PathStudent. Vous recevrez votre accès complet par e-mail dès l'approbation.",
-    "pendingAccountError": "Votre compte Mentor/Entreprise est toujours en attente de validation par l'équipe PathStudent.",
+    "pendingDesc": "Un e-mail vient d'être envoyé au propriétaire de Skill Bridge. Vous recevrez votre accès complet par e-mail dès l'approbation.",
+    "pendingAccountError": "Votre compte Mentor/Entreprise est toujours en attente de validation par l'équipe Skill Bridge.",
     "orDivider": "ou",
     "googleCta": "Continuer avec Google",
-    "noAccount": "Nouveau sur PathStudent ?",
+    "noAccount": "Nouveau sur Skill Bridge ?",
     "createAccountLink": "Créer un compte",
     "hasAccount": "Déjà un compte ?",
     "signInLink": "Se connecter",
@@ -384,7 +384,7 @@
     "partners": {
       "eyebrow": "Écosystème de confiance · Entreprises & Mentors",
       "title": "Des compétences vérifiées, pas juste des CV déclaratifs",
-      "subtitle": "PathStudent relie les étudiants tunisiens aux recruteurs et mentors grâce à une double validation claire.",
+      "subtitle": "Skill Bridge relie les étudiants tunisiens aux recruteurs et mentors grâce à une double validation claire.",
       "aiTitle": "Évalué par IA",
       "aiDesc": "Score issu de quêtes chronométrées (débogage, cas pratiques) et d'entretiens adaptatifs avec suivi d'intégrité.",
       "mentorTitle": "Vérifié par Mentor",
@@ -656,7 +656,7 @@
     "heroTag2": "Quêtes pratiques",
     "heroTag3": "Stages à 70 %",
     "heroTitle": "Sachez exactement quoi apprendre pour votre métier de rêve.",
-    "heroBody": "PathStudent guide les étudiants du choix de filière jusqu'au recrutement. Évaluez vos compétences réelles, comblez vos lacunes et débloquez les stages partenaires.",
+    "heroBody": "Skill Bridge guide les étudiants du choix de filière jusqu'au recrutement. Évaluez vos compétences réelles, comblez vos lacunes et débloquez les stages partenaires.",
     "heroCta": "Tester la quête démo (5Q)",
     "heroAltCta": "Voir les 13 roadmaps IT",
     "statementEyebrow": "Une plateforme fondée sur la preuve, pas sur les suppositions.",
@@ -684,7 +684,7 @@
     "rolesTypeLabel": "Mode",
     "rolesSalaryLabel": "Salaire TND",
     "rolesDemandLabel": "Demande",
-    "trustLabel1": "Modèle de confiance PathStudent",
+    "trustLabel1": "Modèle de confiance Skill Bridge",
     "trustLabel2": "IA + Mentor Humain",
     "trustQuote": "Pour la première fois, les entreprises partenaires voient à la fois le score d'évaluation pratique IA et la validation humaine d'un mentor avant même le premier entretien.",
     "trustCta": "Voir les entreprises partenaires",
