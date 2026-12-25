@@ -66,21 +66,25 @@ export async function GET(request: Request) {
       .where(conditions.length > 0 ? and(...conditions) : undefined)
       .orderBy(asc(mentorReviews.createdAt));
 
-    const { S3_BUCKET } = getEnv();
-    const s3 = getStorageClient();
+    const env = getEnv();
+    const s3Configured = Boolean(
+      env.S3_ENDPOINT && env.S3_ACCESS_KEY && env.S3_SECRET_KEY
+    );
+    const s3 = s3Configured ? getStorageClient() : null;
 
     const reviews = await Promise.all(
       rows.map(async (row) => ({
         id: row.id,
         projectTitle: row.projectTitle,
         projectUrl: row.projectUrl,
-        artifactDownloadUrl: row.artifactKey
-          ? await getSignedUrl(
-              s3,
-              new GetObjectCommand({ Bucket: S3_BUCKET, Key: row.artifactKey }),
-              { expiresIn: 3600 }
-            )
-          : null,
+        artifactDownloadUrl:
+          row.artifactKey && s3
+            ? await getSignedUrl(
+                s3,
+                new GetObjectCommand({ Bucket: env.S3_BUCKET, Key: row.artifactKey }),
+                { expiresIn: 3600 }
+              )
+            : null,
         studentNotes: row.studentNotes,
         status: row.status,
         awardedLevel: row.awardedLevel,

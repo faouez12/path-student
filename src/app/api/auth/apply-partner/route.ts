@@ -95,13 +95,6 @@ export async function POST(request: Request) {
           "Please provide your professional headline or current role."
         );
       }
-      if (diplomaFiles.length === 0) {
-        throw new AppError(
-          400,
-          "DIPLOMA_PROOF_REQUIRED",
-          "Upload at least 1 diploma image or PDF certificate."
-        );
-      }
       if (diplomaFiles.length > MAX_DIPLOMA_FILES) {
         throw new AppError(
           400,
@@ -117,6 +110,15 @@ export async function POST(request: Request) {
             `File '${file.name}' exceeds the 10MB limit.`
           );
         }
+      }
+      const hasProofLink = Boolean(parsed.portfolioUrl && parsed.portfolioUrl.trim().length > 5);
+      const hasNote = Boolean(parsed.experienceNote && parsed.experienceNote.trim().length > 10);
+      if (diplomaFiles.length === 0 && !hasProofLink && !hasNote) {
+        throw new AppError(
+          400,
+          "MENTOR_PROOF_REQUIRED",
+          "Provide a diploma file, a LinkedIn/portfolio link, or a short experience note."
+        );
       }
     } else {
       if (!parsed.companyName || parsed.companyName.length < 2) {
@@ -141,9 +143,16 @@ export async function POST(request: Request) {
     const userId = signUpResult.user.id;
     const uploadedKeys: string[] = [];
 
-    if (parsed.applicationType === "mentor" && diplomaFiles.length > 0) {
+    const envForStorage = getEnv();
+    const s3Configured = Boolean(
+      envForStorage.S3_ENDPOINT &&
+        envForStorage.S3_ACCESS_KEY &&
+        envForStorage.S3_SECRET_KEY
+    );
+
+    if (parsed.applicationType === "mentor" && diplomaFiles.length > 0 && s3Configured) {
       await ensureBucketExists();
-      const { S3_BUCKET } = getEnv();
+      const { S3_BUCKET } = envForStorage;
       const s3 = getStorageClient();
 
       for (const file of diplomaFiles) {
@@ -208,22 +217,22 @@ export async function POST(request: Request) {
     const env = getEnv();
     const subject =
       parsed.applicationType === "mentor"
-        ? `[PathStudent] New Mentor Application: ${parsed.name}`
-        : `[PathStudent] New Company Partner Request: ${parsed.companyName}`;
+        ? `[Skill Bridge] New Mentor/Teacher Application: ${parsed.name}`
+        : `[Skill Bridge] New Company Partner Request: ${parsed.companyName}`;
 
     const bodyLines =
       parsed.applicationType === "mentor"
         ? [
-            `New Mentor application submitted (pending your approval):`,
+            `New Mentor/Teacher application submitted (pending your approval):`,
             `- Name: ${parsed.name}`,
             `- Email: ${parsed.email}`,
             `- Headline: ${parsed.headline}`,
             `- Experience: ${parsed.yearsExperience ?? 2} years`,
             `- Specialties: ${parsed.specialties || "N/A"}`,
-            `- Portfolio: ${parsed.portfolioUrl || "N/A"}`,
+            `- Portfolio / Verification Link: ${parsed.portfolioUrl || "N/A"}`,
             `- Notes: ${parsed.experienceNote || "None"}`,
-            `- Uploaded MinIO diploma proofs (${uploadedKeys.length}): ${uploadedKeys.join(", ")}`,
-            `Approve at: ${env.BETTER_AUTH_URL}/fr/admin/users`,
+            `- Uploaded diploma proofs (${uploadedKeys.length}): ${uploadedKeys.join(", ") || "None (verify via link/notes)"}`,
+            `Approve at: ${env.BETTER_AUTH_URL}/en/admin/users`,
           ]
         : [
             `New Company Partner request submitted (pending your approval):`,
@@ -231,7 +240,7 @@ export async function POST(request: Request) {
             `- Contact: ${parsed.name} (${parsed.email})`,
             `- Industry / City: ${parsed.industry || "Tech"} / ${parsed.city || "Tunis"}`,
             `- Optional Message: ${parsed.applicationMessage || "None"}`,
-            `Approve at: ${env.BETTER_AUTH_URL}/fr/admin/users`,
+            `Approve at: ${env.BETTER_AUTH_URL}/en/admin/users`,
           ];
 
     const emailResult = await sendPlatformEmail({

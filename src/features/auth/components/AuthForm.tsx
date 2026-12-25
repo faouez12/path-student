@@ -27,9 +27,10 @@ import styles from "./AuthForm.module.css";
 type SignupRoleTab = "student" | "mentor" | "company";
 
 function resolveDashboardTarget(role: string | undefined, isSignup: boolean): string {
-  if (role === "admin") return "/admin";
+  if (role === "admin") return "/admin/users";
   if (role === "company") return "/company";
   if (role === "mentor") return "/mentor";
+  if (role === "university_admin") return "/university";
   return isSignup ? "/welcome" : "/dashboard";
 }
 
@@ -482,12 +483,11 @@ export function AuthForm({
                     className="!text-[#0F766E] flex items-center gap-1.5"
                   >
                     <FileUp className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>{copy.mentorDiplomaLabel}</span>
+                    <span>{copy.mentorDiplomaLabel} (optional if portfolio/note provided)</span>
                   </label>
                   <input
                     id="mentor-diplomas"
                     type="file"
-                    required
                     multiple
                     accept="image/*,.pdf"
                     onChange={(e) =>
