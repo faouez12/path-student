@@ -72,7 +72,7 @@ const CSS =
   "@media (prefers-reduced-motion:reduce){.frg-l>span,.frg-b,.frg-fade,.frg-cta,.frg-face{transition:none}}"
 
 const uImg = (id: string, w: number, h: number) =>
-  `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&h=${h}&q=80`
+  `https://images.unsplash.com/${id}?auto=format&fit=crop&fm=webp&w=${Math.round(w / 2)}&h=${Math.round(h / 2)}&q=70`
 
 // Verified 200 OK education-focused Unsplash photography across IT, Management & Economics
 const EDUCATION_PHOTOS: RidgePhoto[] = [
@@ -240,13 +240,10 @@ export default function FilmRidgeGalleryHero({
     const go = () => {
       if (!gone) setInView(true)
     }
-    const fonts = (document as Document & { fonts?: FontFaceSet }).fonts
-    const wait = fonts
-      ? Promise.all([fonts.load("400 46px Roboto"), fonts.load("italic 400 46px 'Playfair Display'")])
-      : Promise.resolve()
-    Promise.race([wait, new Promise((r) => setTimeout(r, 1400))]).then(go, go)
+    const raf = requestAnimationFrame(go)
     return () => {
       gone = true
+      cancelAnimationFrame(raf)
     }
   }, [ready])
 
