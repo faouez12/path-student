@@ -6,6 +6,8 @@ import { getPublicPartnerCompanies } from "@/features/public-pages/data";
 import { getRoadmapShellCopy } from "@/features/roadmaps/copy";
 import { parseLocale } from "@/server/i18n/locale";
 
+export const instant = false;
+
 type PartnersPageProps = {
   params: Promise<{ locale: string }>;
 };
