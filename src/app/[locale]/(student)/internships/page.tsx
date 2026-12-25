@@ -2,6 +2,8 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { InternshipsHubView } from "@/features/internships/components/InternshipsHubView";
 import { parseLocale } from "@/server/i18n/locale";
 
+export const instant = false;
+
 type InternshipsPageProps = {
   params: Promise<{ locale: string }>;
 };
