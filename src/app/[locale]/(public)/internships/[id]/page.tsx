@@ -14,6 +14,8 @@ import {
 } from "@/server/db/schema";
 import { parseLocale, pickLocalized } from "@/server/i18n/locale";
 
+export const instant = false;
+
 type OpportunityPageProps = {
   params: Promise<{ locale: string; id: string }>;
 };
@@ -47,7 +49,7 @@ async function OpportunityDetailLoader({ params }: OpportunityPageProps) {
       sourceName: opportunitySources.name,
     })
     .from(internships)
-    .innerJoin(companyProfiles, eq(internships.companyId, companyProfiles.userId))
+    .innerJoin(companyProfiles, eq(internships.companyId, companyProfiles.id))
     .innerJoin(fields, eq(internships.fieldId, fields.id))
     .leftJoin(opportunitySources, eq(internships.sourceId, opportunitySources.id))
     .where(eq(internships.id, id))
