@@ -79,7 +79,10 @@ export function SkordNavbar({ copy }: { copy: SkordNavbarCopy }) {
     <>
       <div
         ref={containerRef}
-        className="fixed top-4 start-4 end-[175px] z-50 sm:top-6 sm:start-6 sm:end-auto sm:w-[430px]"
+        className={cn(
+          "fixed top-4 start-4 z-50 sm:top-6 sm:start-6 sm:end-auto sm:w-[430px]",
+          session?.user ? "end-[68px]" : "end-4"
+        )}
       >
         <header className="flex h-12 items-center justify-between border border-white/10 bg-[#111315]/72 px-4 text-[#F8F7F4] shadow-lg backdrop-blur-xl">
         <Link
@@ -241,12 +244,36 @@ export function SkordNavbar({ copy }: { copy: SkordNavbarCopy }) {
               </div>
             </div>
           </div>
+
+          {!session?.user && (
+            <div className="mt-6 grid grid-cols-2 gap-2.5 border-t border-white/15 pt-5 sm:hidden">
+              <Link
+                href="/login"
+                onClick={() => setOpen(false)}
+                className="flex min-h-11 items-center justify-center border border-white/25 bg-transparent px-4 text-xs font-bold uppercase tracking-[0.12em] text-[#F8F7F4] transition-colors hover:border-white hover:bg-white/10"
+              >
+                {copy.links.login}
+              </Link>
+              <Link
+                href="/signup"
+                onClick={() => setOpen(false)}
+                className="flex min-h-11 items-center justify-center bg-[#0F766E] px-4 text-xs font-bold uppercase tracking-[0.12em] text-[#F8F7F4] transition-colors hover:bg-[#14b8a6] hover:text-[#111315]"
+              >
+                {copy.links.signup}
+              </Link>
+            </div>
+          )}
         </nav>
       )}
       </div>
 
-      {/* Top-Right Auth Buttons / Circular Profile Avatar Menu */}
-      <div className="fixed top-4 end-4 z-50 sm:top-6 sm:end-6">
+      {/* Top-Right Auth Buttons (desktop) / Circular Profile Avatar Menu (always) */}
+      <div
+        className={cn(
+          "fixed top-4 end-4 z-50 sm:top-6 sm:end-6",
+          !session?.user && "hidden sm:block"
+        )}
+      >
         <AccountMenuControl variant="floating" />
       </div>
     </>

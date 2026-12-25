@@ -18,23 +18,14 @@ import {
 } from "@/features/roadmaps/catalog";
 import type { LiveHomeJob } from "../live-jobs";
 import { AboutCinemaSection } from "@/components/ui/about-cinema-section";
+import { CampusShowcaseSection } from "@/components/ui/campus-showcase-section";
 import FilmRidgeGalleryHero from "@/components/ui/film-ridge-gallery-hero";
 import { SkillBridgeSplash } from "@/components/ui/skill-bridge-splash";
-import { TiltedGridHero } from "@/components/ui/tilted-grid-hero";
 import { WorkshopLight } from "@/components/ui/workshop-light";
 import {
   SkordNavbar,
   type SkordNavbarCopy,
 } from "@/components/layout/SkordNavbar";
-
-const JOB_COVER_IMAGES = [
-  "/images/skord-it-studio.jpg",
-  "/images/partners/partner-1.jpg",
-  "/images/partners/partner-2.jpg",
-  "/images/partners/partner-3.jpg",
-  "/images/partners/partner-4.jpg",
-  "/images/skord-hero.jpg",
-];
 
 function countVideos(catalog: typeof IT_ROADMAP_CATALOG): number {
   return catalog.reduce(
@@ -52,13 +43,11 @@ function countVideos(catalog: typeof IT_ROADMAP_CATALOG): number {
 export function SkordHomeView({
   locale,
   navbarCopy,
-  liveJobs,
-  totalLiveJobs,
 }: {
   locale: "fr" | "ar" | "en";
   navbarCopy: SkordNavbarCopy;
-  liveJobs: LiveHomeJob[];
-  totalLiveJobs: number;
+  liveJobs?: LiveHomeJob[];
+  totalLiveJobs?: number;
 }) {
   const [heroReady, setHeroReady] = useState(false);
   const handleSplashComplete = useCallback(() => setHeroReady(true), []);
@@ -258,64 +247,8 @@ export function SkordHomeView({
       {/* Full-width accent divider line between About Us and Live Jobs */}
       <div className="h-[2px] w-full bg-[#0F766E]" />
 
-      {/* 03 · LIVE JOBS (3D Curved TiltedGridHero + See All Button) */}
-      <section className="relative bg-[#F8F7F4]">
-        <TiltedGridHero
-          images={JOB_COVER_IMAGES.map((src, idx) => ({
-            src,
-            alt: liveJobs[idx]?.title ?? "Live career opportunity",
-          }))}
-          tileHeight={30}
-          aspectRatio={16 / 10}
-          axis={54}
-          curve={78}
-          speed={4}
-          className="h-[100svh] w-full bg-[#F8F7F4]"
-        >
-          <div className="relative z-10 flex h-full flex-col items-center justify-between px-5 py-16 text-center sm:px-10">
-            <div className="max-w-3xl">
-              <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#0F766E]">
-                02 ·{" "}
-                {locale === "fr"
-                  ? "OFFRES EN DIRECT · TUNISIE & REMOTE"
-                  : locale === "ar"
-                    ? "فرص حقيقية مباشرة · تونس وعن بُعد"
-                    : "LIVE OPPORTUNITIES · TUNISIA & REMOTE"}
-              </p>
-              <h2 className="mt-3 font-[family-name:var(--font-display)] text-5xl font-bold uppercase leading-[0.94] tracking-[-0.03em] text-[#111315] sm:text-6xl">
-                {locale === "fr"
-                  ? "Opportunités du moment"
-                  : locale === "ar"
-                    ? "أحدث الفرص المتاحة الآن"
-                    : "Live Jobs Right Now"}
-              </h2>
-            </div>
-
-            <div className="flex flex-col items-center gap-5">
-              <p className="max-w-xl text-sm leading-relaxed text-[#111315]/75 sm:text-base">
-                {locale === "fr"
-                  ? "Des offres d'emploi, stages et PFE en Tunisie et en télétravail — mises à jour en continu et accessibles en un clic."
-                  : locale === "ar"
-                    ? "وظائف وفرص تربص ومشاريع تخرج في تونس وعن بُعد — متجددة باستمرار وبرابط تقديم مباشر."
-                    : "Jobs, internships, and PFE roles across Tunisia and remote teams — refreshed continuously with direct apply links."}
-              </p>
-              <Link
-                href="/internships"
-                className="inline-flex min-h-12 items-center gap-2 bg-[#111315] px-8 text-xs font-bold uppercase tracking-[0.1em] text-[#F8F7F4] transition-colors hover:bg-[#0F766E]"
-              >
-                <span>
-                  {locale === "fr"
-                    ? `Voir toutes les offres (${totalLiveJobs})`
-                    : locale === "ar"
-                      ? `عرض كل الفرص (${totalLiveJobs})`
-                      : `See All Jobs (${totalLiveJobs})`}
-                </span>
-                <ArrowRight className="h-4 w-4 rtl:rotate-180" />
-              </Link>
-            </div>
-          </div>
-        </TiltedGridHero>
-      </section>
+      {/* 03 · 3D CAMPUS (Interactive Miniature Orbit Demo + Room Presets) */}
+      <CampusShowcaseSection locale={locale} />
 
       {/* 04 · THE 3 CAREER DOMAINS (Museum-Grade Editorial Photo Cards!) */}
       <section className="flex min-h-[100svh] flex-col justify-center border-y border-[#111315]/15 bg-[#111315] py-20 text-[#F8F7F4]">

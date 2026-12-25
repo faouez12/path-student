@@ -1,9 +1,12 @@
 "use client";
 
-import { ArrowRight, Play, Volume2, X } from "lucide-react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { ArrowUpRight, Play, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "@/i18n/navigation";
-import { cn } from "@/lib/utils";
+
+gsap.registerPlugin(ScrollTrigger);
 
 interface AboutCinemaSectionProps {
   locale: "fr" | "ar" | "en";
@@ -17,28 +20,53 @@ export function AboutCinemaSection({
   posterSrc = "/images/skord-hero.jpg",
 }: AboutCinemaSectionProps) {
   const sectionRef = useRef<HTMLElement>(null);
+  const bgRef = useRef<HTMLDivElement>(null);
   const modalVideoRef = useRef<HTMLVideoElement>(null);
-  const [isVisible, setIsVisible] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
 
-  // Subtle scroll-in reveal for the video frame
+  // Subtle GSAP parallax on the sunlit library backdrop + crisp masked headline reveal
   useEffect(() => {
-    const el = sectionRef.current;
-    if (!el) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry?.isIntersecting) {
-          setIsVisible(true);
-          observer.disconnect();
-        }
-      },
-      { threshold: 0.2 }
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
+    const section = sectionRef.current;
+    const bg = bgRef.current;
+    if (!section || !bg) return;
+
+    const mql = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (mql.matches) return;
+
+    const ctx = gsap.context(() => {
+      gsap.from(".sb-about-line", {
+        yPercent: 105,
+        duration: 0.9,
+        stagger: 0.08,
+        ease: "power3.out",
+        scrollTrigger: {
+          trigger: section,
+          start: "top 78%",
+          toggleActions: "play none none none",
+        },
+      });
+
+      gsap.fromTo(
+        bg,
+        { yPercent: -6, scale: 1.1 },
+        {
+          yPercent: 6,
+          scale: 1.04,
+          ease: "none",
+          scrollTrigger: {
+            trigger: section,
+            start: "top bottom",
+            end: "bottom top",
+            scrub: true,
+          },
+        },
+      );
+    }, section);
+
+    return () => ctx.revert();
   }, []);
 
-  // Lock scroll and support Escape key while theater modal is open
+  // Lock body scroll and support Escape inside the film modal
   useEffect(() => {
     if (!isOpen) return;
     const prevOverflow = document.body.style.overflow;
@@ -49,7 +77,6 @@ export function AboutCinemaSection({
     };
     window.addEventListener("keydown", onKeyDown);
 
-    // Ensure playback with sound starts after user click
     const video = modalVideoRef.current;
     if (video) {
       video.currentTime = 0;
@@ -65,142 +92,136 @@ export function AboutCinemaSection({
   const copy =
     locale === "fr"
       ? {
-          eyebrow: "01 · À propos de Skill Bridge",
-          headline: "De l'apprentissage à l'emploi réel.",
-          body: "Des roadmaps vidéo gratuites, un profil structuré et un matching IA transparent vers des opportunités réelles en Tunisie et en remote.",
-          cta: "Découvrir notre histoire",
-          watchLabel: "Voir le film",
-          captionLeft: "Skill Bridge · Film d'introduction",
-          captionRight: "Cliquer pour activer le son",
-          closeLabel: "Fermer la vidéo",
-        }
+        headlineA: "Nous avons bâti ceci",
+        headlineB: "pour effacer la distance.",
+        body: "Un seul endroit où les étudiants trouvent emploi, PFE, stage et formation — et rencontrent entreprises, enseignants et mentors sans barrière.",
+        cta: "Lire notre histoire",
+        playLabel: "Voir le film",
+        captionLeft: "Skill Bridge — Tunisie & Remote",
+        captionRight: "Emploi · PFE · Stage · Roadmaps",
+        closeLabel: "Fermer la vidéo",
+      }
       : locale === "ar"
         ? {
-            eyebrow: "01 · عن منصة Skill Bridge",
-            headline: "من التعلّم إلى فرص عمل حقيقية.",
-            body: "خرائط طريق فيديو مجانية، ملف مهني منظم، ومطابقة ذكية وواضحة مع فرص عمل وتربّص حقيقية في تونس وعن بُعد.",
-            cta: "تعرّف على قصتنا",
-            watchLabel: "شاهد الفيلم",
-            captionLeft: "Skill Bridge · فيديو تعريفي",
-            captionRight: "اضغط لتشغيل الصوت",
-            closeLabel: "إغلاق الفيديو",
-          }
+          headlineA: "بنينا هذه المنصة",
+          headlineB: "كي لا تحدّد المسافة مستقبلك.",
+          body: "مكان واحد يجمع للطالب فرص العمل و PFE والتربّص والتكوين — ويربطه بالشركات والأساتذة والمرشدين أينما كان.",
+          cta: "اقرأ قصتنا",
+          playLabel: "شاهد الفيلم",
+          captionLeft: "Skill Bridge — تونس وعن بُعد",
+          captionRight: "عمل · PFE · تربّص · مسارات",
+          closeLabel: "إغلاق الفيديو",
+        }
         : {
-            eyebrow: "01 · About Skill Bridge",
-            headline: "From learning to hired.",
-            body: "Free video roadmaps, a structured career profile, and transparent AI matching to real jobs, internships, and PFE roles across Tunisia and remote teams.",
-            cta: "Explore Our Story",
-            watchLabel: "Watch Film",
-            captionLeft: "Skill Bridge · Introduction Film",
-            captionRight: "Click for sound",
-            closeLabel: "Close video",
-          };
+          headlineA: "We built this so distance",
+          headlineB: "stops deciding who gets hired.",
+          body: "One calm place connecting students to real jobs, PFE projects, internships, and roadmaps — and the rooms where people actually meet.",
+          cta: "Read our story",
+          playLabel: "Play film",
+          captionLeft: "Skill Bridge — Tunisia & Remote",
+          captionRight: "Jobs · PFE · Internships · Roadmaps",
+          closeLabel: "Close video",
+        };
 
   return (
     <>
       <section
         ref={sectionRef}
         id="about-us"
-        className="relative flex min-h-[100svh] flex-col justify-center overflow-hidden bg-[#F8F7F4] py-24 text-[#111315]"
+        className="relative w-full overflow-hidden bg-[#F8F7F4] py-24 text-[#111315] sm:py-32"
       >
-        <div className="mx-auto grid w-full max-w-[1440px] items-center gap-12 px-5 sm:px-10 lg:grid-cols-12 lg:gap-16 lg:px-14">
-          {/* Left: Clean Editorial Copy */}
-          <div
-            className={cn(
-              "space-y-7 transition-all duration-700 ease-out lg:col-span-5",
-              isVisible
-                ? "translate-y-0 opacity-100"
-                : "translate-y-6 opacity-0"
-            )}
-          >
-            <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#0F766E]">
-              {copy.eyebrow}
-            </p>
+        {/* Matching sunlit library backdrop from /about with subtle depth-of-field blur & parallax */}
+        <div
+          ref={bgRef}
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-cover bg-center will-change-transform"
+          style={{
+            backgroundImage: "url('/images/about-bg/01-library.webp')",
+            filter: "blur(3px) saturate(0.85)",
+          }}
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(248,247,244,0.82)_0%,rgba(244,242,237,0.72)_50%,rgba(248,247,244,0.84)_100%)]"
+        />
 
-            <h2 className="font-[family-name:var(--font-display)] text-5xl font-bold uppercase leading-[0.92] tracking-[-0.03em] text-[#111315] sm:text-6xl lg:text-[4.25rem]">
-              {copy.headline}
-            </h2>
+        <div className="relative z-10 mx-auto w-full max-w-[1440px] px-5 sm:px-10 lg:px-14">
+          <div className="grid gap-12 border-t border-[#111315]/15 pt-10 lg:grid-cols-12 lg:items-end">
+            {/* Left: Quiet editorial statement + link straight to /about */}
+            <div className="space-y-6 lg:col-span-7">
+              <h2 className="font-[family-name:var(--font-display)] text-[clamp(2.5rem,5.4vw,4.8rem)] font-bold uppercase leading-[0.94] tracking-[-0.03em] text-[#111315]">
+                <span className="block overflow-hidden">
+                  <span className="sb-about-line block">{copy.headlineA}</span>
+                </span>
+                <span className="block overflow-hidden text-[#0F766E]">
+                  <span className="sb-about-line block">{copy.headlineB}</span>
+                </span>
+              </h2>
 
-            <p className="max-w-md text-base leading-relaxed text-[#111315]/70 sm:text-lg">
-              {copy.body}
-            </p>
+              <p className="max-w-lg text-sm leading-relaxed text-[#111315]/78 sm:text-base">
+                {copy.body}
+              </p>
 
-            <div className="pt-2">
-              <Link
-                href="/about"
-                className="group inline-flex min-h-12 items-center gap-2.5 bg-[#111315] px-7 text-xs font-bold uppercase tracking-[0.12em] text-[#F8F7F4] transition-colors hover:bg-[#0F766E]"
+              <div className="pt-1">
+                <Link
+                  href="/about"
+                  className="group inline-flex items-center gap-2 border-b border-[#111315] pb-1.5 text-xs font-bold uppercase tracking-[0.14em] text-[#111315] transition-colors hover:border-[#0F766E] hover:text-[#0F766E]"
+                >
+                  <span>{copy.cta}</span>
+                  <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5" />
+                </Link>
+              </div>
+            </div>
+
+            {/* Right: Compact, restrained small video preview */}
+            <div className="lg:col-span-5 lg:flex lg:justify-end">
+              <button
+                type="button"
+                onClick={() => setIsOpen(true)}
+                aria-label={copy.playLabel}
+                className="group block w-full max-w-md cursor-pointer text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] focus-visible:ring-offset-4 focus-visible:ring-offset-[#F8F7F4]"
               >
-                <span>{copy.cta}</span>
-                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1 rtl:rotate-180" />
-              </Link>
+                <div className="relative aspect-video w-full overflow-hidden bg-[#111315]">
+                  <video
+                    src={videoSrc}
+                    poster={posterSrc}
+                    autoPlay
+                    muted
+                    loop
+                    playsInline
+                    preload="metadata"
+                    className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+                  />
+                  <div className="pointer-events-none absolute inset-0 bg-[#111315]/20 transition-opacity duration-300 group-hover:bg-[#111315]/10" />
+                </div>
+
+                <div className="mt-3 flex items-center justify-between border-b border-[#111315]/15 pb-2.5 text-[11px] font-bold uppercase tracking-[0.14em] text-[#111315]/80 transition-colors group-hover:border-[#0F766E] group-hover:text-[#0F766E]">
+                  <span className="inline-flex items-center gap-2">
+                    <Play className="h-3 w-3 fill-current" />
+                    <span>{copy.playLabel}</span>
+                  </span>
+                  <span className="font-mono text-[10px] text-[#111315]/55">
+                    HD · Sound
+                  </span>
+                </div>
+              </button>
             </div>
           </div>
 
-          {/* Right: Borderless Ambient Cinema Preview + Floating Emerald Play */}
-          <div className="lg:col-span-7">
-            <button
-              type="button"
-              onClick={() => setIsOpen(true)}
-              aria-label={copy.watchLabel}
-              className={cn(
-                "group relative block w-full cursor-pointer overflow-hidden bg-[#111315] text-start shadow-[0_32px_70px_-32px_rgba(17,19,21,0.45)] transition-all duration-1000 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] focus-visible:ring-offset-4 focus-visible:ring-offset-[#F8F7F4]",
-                isVisible
-                  ? "scale-100 opacity-100"
-                  : "scale-[1.04] opacity-0"
-              )}
-            >
-              <video
-                src={videoSrc}
-                poster={posterSrc}
-                autoPlay
-                muted
-                loop
-                playsInline
-                preload="metadata"
-                className="aspect-video w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
-              />
-
-              {/* Subtle cinematic vignette */}
-              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#111315]/55 via-[#111315]/10 to-transparent transition-opacity duration-500 group-hover:opacity-80" />
-
-              {/* Centered Floating Emerald Play Button */}
-              <div className="absolute inset-0 flex items-center justify-center">
-                <span className="relative inline-flex items-center gap-3 rounded-full bg-[#0F766E] px-6 py-3.5 text-xs font-bold uppercase tracking-[0.14em] text-[#F8F7F4] shadow-[0_18px_40px_-10px_rgba(15,118,110,0.65)] transition-all duration-300 group-hover:scale-105 group-hover:bg-[#14B8A6]">
-                  <span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 rounded-full bg-[#0F766E]/50 opacity-0 transition-opacity duration-300 group-hover:animate-ping group-hover:opacity-40"
-                  />
-                  <Play className="relative h-4 w-4 fill-current" />
-                  <span className="relative">{copy.watchLabel}</span>
-                </span>
-              </div>
-
-              {/* Subtle bottom audio cue */}
-              <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-between px-5 py-4 text-[11px] font-medium uppercase tracking-[0.12em] text-[#F8F7F4]/85">
-                <span className="inline-flex items-center gap-1.5">
-                  <Volume2 className="h-3.5 w-3.5 text-[#14B8A6]" />
-                  <span>{copy.captionRight}</span>
-                </span>
-                <span className="hidden font-mono text-[#F8F7F4]/70 sm:inline">
-                  HD · Audio
-                </span>
-              </div>
-            </button>
-
-            <div className="mt-3.5 flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.12em] text-[#111315]/45">
-              <span>{copy.captionLeft}</span>
-              <span>Tunisia & Remote</span>
-            </div>
+          {/* Bottom Hairline Caption */}
+          <div className="mt-14 flex flex-wrap items-center justify-between gap-2 border-b border-[#111315]/15 pb-4 font-mono text-[11px] uppercase tracking-[0.12em] text-[#111315]/55">
+            <span>{copy.captionLeft}</span>
+            <span>{copy.captionRight}</span>
           </div>
         </div>
       </section>
 
-      {/* Theater Lightbox Modal (Full Video With Sound & Controls) */}
+      {/* Clean Theater Lightbox Modal */}
       {isOpen && (
         <div
           role="dialog"
           aria-modal="true"
-          aria-label={copy.watchLabel}
+          aria-label={copy.playLabel}
           onClick={() => setIsOpen(false)}
           className="fixed inset-0 z-50 flex items-center justify-center bg-[#111315]/95 p-4 backdrop-blur-sm sm:p-8"
         >
@@ -215,7 +236,7 @@ export function AboutCinemaSection({
 
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-5xl overflow-hidden bg-black shadow-[0_32px_90px_-20px_rgba(0,0,0,0.85)]"
+            className="w-full max-w-5xl overflow-hidden bg-black"
           >
             <video
               ref={modalVideoRef}
