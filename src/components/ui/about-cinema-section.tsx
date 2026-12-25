@@ -80,7 +80,7 @@ export function AboutCinemaSection({
     const video = modalVideoRef.current;
     if (video) {
       video.currentTime = 0;
-      void video.play().catch(() => {});
+      void video.play().catch(() => { });
     }
 
     return () => {
@@ -162,14 +162,25 @@ export function AboutCinemaSection({
                 {copy.body}
               </p>
 
-              <div className="pt-1">
-                <Link
-                  href="/about"
-                  className="group inline-flex items-center gap-2 border-b border-[#111315] pb-1.5 text-xs font-bold uppercase tracking-[0.14em] text-[#111315] transition-colors hover:border-[#0F766E] hover:text-[#0F766E]"
-                >
-                  <span>{copy.cta}</span>
-                  <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5" />
-                </Link>
+              <div className="pt-2">
+                <div className="relative inline-flex items-center justify-center">
+                  {/* Soft breathing emerald outer ring inviting a click */}
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -inset-1.5 animate-pulse border-2 border-[#0F766E]/55"
+                  />
+                  <Link
+                    href="/about"
+                    className="group relative inline-flex min-h-12 items-center gap-2.5 overflow-hidden bg-[#111315] px-7 text-xs font-bold uppercase tracking-[0.16em] text-[#F8F7F4] shadow-[0_16px_34px_-10px_rgba(17,19,21,0.5)] transition-all duration-300 hover:-translate-y-1 hover:bg-[#0F766E] active:scale-95"
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-y-0 -left-full w-1/2 skew-x-[-20deg] bg-white/25 transition-transform duration-700 ease-out group-hover:translate-x-[420%]"
+                    />
+                    <span className="relative">{copy.cta}</span>
+                    <ArrowUpRight className="relative h-4 w-4 text-[#5eead4] transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[#F8F7F4] rtl:group-hover:-translate-x-0.5" />
+                  </Link>
+                </div>
               </div>
             </div>
 
