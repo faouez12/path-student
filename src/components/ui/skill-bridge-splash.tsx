@@ -21,8 +21,9 @@ export function SkillBridgeSplash({ onComplete }: { onComplete?: () => void } = 
 
   useEffect(() => {
     const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const isMobile = window.matchMedia("(max-width: 767px)").matches;
     const timers: number[] = [];
-    if (prefersReduced || hasPlayedSplash) {
+    if (prefersReduced || isMobile || hasPlayedSplash) {
       timers.push(
         window.setTimeout(() => {
           setPhase("done");

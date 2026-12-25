@@ -4,6 +4,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowUpRight, Hand, Move3d, Play, X } from "lucide-react";
 import dynamic from "next/dynamic";
+import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type {
   CampusPreviewPreset,
@@ -249,12 +250,18 @@ export function CampusShowcaseSection({ locale }: CampusShowcaseSectionProps) {
       <div
         ref={bgRef}
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-cover bg-center will-change-transform"
-        style={{
-          backgroundImage: "url('/images/about-bg/02-atrium.webp')",
-          filter: "blur(3px) saturate(0.84)",
-        }}
-      />
+        className="pointer-events-none absolute inset-0 will-change-transform"
+        style={{ filter: "blur(3px) saturate(0.84)" }}
+      >
+        <Image
+          src="/images/about-bg/02-atrium.webp"
+          alt=""
+          fill
+          loading="lazy"
+          sizes="100vw"
+          className="object-cover"
+        />
+      </div>
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(232,240,237,0.84)_0%,rgba(236,242,240,0.74)_50%,rgba(230,239,236,0.86)_100%)]"

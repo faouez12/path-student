@@ -3,6 +3,7 @@
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowUpRight, Play, X } from "lucide-react";
+import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "@/i18n/navigation";
 
@@ -17,12 +18,30 @@ interface AboutCinemaSectionProps {
 export function AboutCinemaSection({
   locale,
   videoSrc = "/videos/about.mp4",
-  posterSrc = "/images/skord-hero.jpg",
+  posterSrc = "/images/skord-hero.webp",
 }: AboutCinemaSectionProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const bgRef = useRef<HTMLDivElement>(null);
   const modalVideoRef = useRef<HTMLVideoElement>(null);
   const [isOpen, setIsOpen] = useState(false);
+  const [shouldLoadVideo, setShouldLoadVideo] = useState(false);
+
+  // Only fetch the 1.8MB preview video once #about-us approaches the viewport
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry?.isIntersecting) {
+          setShouldLoadVideo(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "250px" }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   // Subtle GSAP parallax on the sunlit library backdrop + crisp masked headline reveal
   useEffect(() => {
@@ -134,12 +153,18 @@ export function AboutCinemaSection({
         <div
           ref={bgRef}
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-cover bg-center will-change-transform"
-          style={{
-            backgroundImage: "url('/images/about-bg/01-library.webp')",
-            filter: "blur(3px) saturate(0.85)",
-          }}
-        />
+          className="pointer-events-none absolute inset-0 will-change-transform"
+          style={{ filter: "blur(3px) saturate(0.85)" }}
+        >
+          <Image
+            src="/images/about-bg/01-library.webp"
+            alt=""
+            fill
+            loading="lazy"
+            sizes="100vw"
+            className="object-cover"
+          />
+        </div>
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(248,247,244,0.82)_0%,rgba(244,242,237,0.72)_50%,rgba(248,247,244,0.84)_100%)]"
@@ -193,13 +218,13 @@ export function AboutCinemaSection({
               >
                 <div className="relative aspect-video w-full overflow-hidden bg-[#111315]">
                   <video
-                    src={videoSrc}
+                    src={shouldLoadVideo ? videoSrc : undefined}
                     poster={posterSrc}
-                    autoPlay
+                    autoPlay={shouldLoadVideo}
                     muted
                     loop
                     playsInline
-                    preload="metadata"
+                    preload={shouldLoadVideo ? "metadata" : "none"}
                     aria-hidden="true"
                     className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
                   />

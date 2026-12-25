@@ -173,10 +173,12 @@ export function SkordHomeView({
         backdrop={
           <>
             <Image
-              src="/images/skord-hero.jpg"
+              src="/images/skord-hero.webp"
               alt="Skill Bridge studio backdrop"
               fill
               priority
+              fetchPriority="high"
+              sizes="100vw"
               className="object-cover opacity-20"
             />
             <WorkshopLight />
@@ -262,12 +264,18 @@ export function SkordHomeView({
       >
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-cover bg-center"
-          style={{
-            backgroundImage: "url('/images/about-bg/03-studio.webp')",
-            filter: "blur(3px) saturate(0.85)",
-          }}
-        />
+          className="pointer-events-none absolute inset-0"
+          style={{ filter: "blur(3px) saturate(0.85)" }}
+        >
+          <Image
+            src="/images/about-bg/03-studio.webp"
+            alt=""
+            fill
+            loading="lazy"
+            sizes="100vw"
+            className="object-cover"
+          />
+        </div>
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(248,247,244,0.86)_0%,rgba(244,242,237,0.78)_50%,rgba(248,247,244,0.88)_100%)]"
