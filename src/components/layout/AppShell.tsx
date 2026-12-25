@@ -89,7 +89,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-screen flex-col bg-[#F8F7F4] text-[#111315] lg:flex-row">
       {/* Desktop Fixed Left Sidebar */}
-      <aside className="hidden w-64 shrink-0 flex-col justify-between border-e border-white/10 bg-[#111315] text-[#F8F7F4] lg:sticky lg:top-0 lg:flex lg:h-screen">
+      <aside className="relative z-40 hidden w-64 shrink-0 flex-col justify-between border-e border-white/10 bg-[#111315] text-[#F8F7F4] lg:sticky lg:top-0 lg:flex lg:h-screen">
         <div className="flex flex-col p-5">
           <Link
             href="/"
@@ -127,46 +127,45 @@ export function AppShell({ children }: { children: ReactNode }) {
                 </Link>
               );
             })}
+            <NotificationBell
+              variant="sidebar"
+              emptyLabel="You're all caught up."
+              markAllLabel="Mark all read"
+            />
           </nav>
         </div>
 
-        {/* Sidebar Footer: Language, Notifications & Account */}
+        {/* Sidebar Footer: Language & Account */}
         <div className="space-y-4 border-t border-white/10 p-5">
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-1 text-[11px] font-semibold">
-              {routing.locales.map((locale) => (
-                <button
-                  key={locale}
-                  type="button"
-                  onClick={() => handleLocaleChange(locale)}
-                  className={cn(
-                    "cursor-pointer px-2 py-1",
-                    locale === activeLocale
-                      ? "bg-white/10 text-[#F8F7F4]"
-                      : "text-[#F8F7F4]/50 hover:text-[#F8F7F4]"
-                  )}
-                >
-                  {LOCALE_LABELS[locale]}
-                </button>
-              ))}
-            </div>
-            <NotificationBell
-              emptyLabel="No notifications yet."
-              markAllLabel="Mark all read"
-            />
+          <div className="flex items-center gap-1 text-[11px] font-semibold">
+            {routing.locales.map((locale) => (
+              <button
+                key={locale}
+                type="button"
+                onClick={() => handleLocaleChange(locale)}
+                className={cn(
+                  "cursor-pointer px-2 py-1",
+                  locale === activeLocale
+                    ? "bg-white/10 text-[#F8F7F4]"
+                    : "text-[#F8F7F4]/50 hover:text-[#F8F7F4]"
+                )}
+              >
+                {LOCALE_LABELS[locale]}
+              </button>
+            ))}
           </div>
 
           <div className="flex items-center justify-between border-t border-white/10 pt-3">
             <span className="truncate text-xs text-[#F8F7F4]/70">
               {user?.name || "Account"}
             </span>
-            <AccountMenuControl variant="inline" />
+            <AccountMenuControl variant="inline" menuPlacement="sidebar" />
           </div>
         </div>
       </aside>
 
       {/* Mobile Compact Header */}
-      <header className="sticky top-0 z-40 flex h-14 items-center justify-between border-b border-white/10 bg-[#111315]/95 px-4 text-[#F8F7F4] backdrop-blur-xl lg:hidden">
+      <header className="sticky top-0 z-40 flex h-14 items-center justify-between border-b border-white/10 bg-[#111315] px-4 text-[#F8F7F4] lg:hidden">
         <Link
           href="/"
           className="inline-flex items-center gap-2 font-[family-name:var(--font-display)] text-xl font-bold tracking-[-0.02em] text-[#F8F7F4]"
@@ -183,7 +182,8 @@ export function AppShell({ children }: { children: ReactNode }) {
         </Link>
         <div className="flex items-center gap-2">
           <NotificationBell
-            emptyLabel="No notifications yet."
+            variant="icon"
+            emptyLabel="You're all caught up."
             markAllLabel="Mark all read"
           />
           <AccountMenuControl variant="inline" />

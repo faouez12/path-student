@@ -37,8 +37,10 @@ function getInitials(name?: string | null, email?: string | null): string {
  */
 export function AccountMenuControl({
   variant = "floating",
+  menuPlacement = "down",
 }: {
   variant?: "floating" | "inline";
+  menuPlacement?: "down" | "sidebar";
 }) {
   const t = useTranslations("accountMenu");
   const router = useRouter();
@@ -162,7 +164,12 @@ export function AccountMenuControl({
       {menuOpen && (
         <div
           role="menu"
-          className="absolute end-0 mt-2.5 w-64 rounded-[14px] border border-white/15 bg-[#111315]/95 p-2 text-[#F8F7F4] shadow-2xl backdrop-blur-2xl"
+          className={cn(
+            "absolute z-[70] w-64 rounded-[14px] border border-white/15 bg-[#111315]/95 p-2 text-[#F8F7F4] shadow-2xl backdrop-blur-2xl",
+            menuPlacement === "sidebar"
+              ? "bottom-0 start-full ms-3"
+              : "end-0 mt-2.5"
+          )}
         >
           {/* Identity Summary Header */}
           <div className="flex items-center gap-3 border-b border-white/10 px-3 py-3">

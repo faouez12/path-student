@@ -3,6 +3,8 @@ import { StudentSettingsView } from "@/features/settings/components/StudentSetti
 import { getSettingsCopy } from "@/features/settings/copy";
 import { parseLocale } from "@/server/i18n/locale";
 
+export const instant = false;
+
 type SettingsPageProps = {
   params: Promise<{ locale: string }>;
 };

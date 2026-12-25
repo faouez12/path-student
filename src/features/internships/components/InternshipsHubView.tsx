@@ -238,7 +238,8 @@ function JobLogoBadge({ url, name }: { url?: string | null; name: string }) {
  * - 5 Sort options: Best Match, Newest, Highest Paid, Company A–Z, Tunisia First
  * - Removable active filter chips + role-matched diverse TravelCard photography
  */
-const PAGE_SIZE = 12;
+const DESKTOP_PAGE_SIZE = 12;
+const MOBILE_PAGE_SIZE = 4;
 
 export function InternshipsHubView({
   locale,
@@ -277,11 +278,23 @@ export function InternshipsHubView({
   const [partnerOnly, setPartnerOnly] = useState(false);
   const [minMatchPct, setMinMatchPct] = useState(0);
   const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(DESKTOP_PAGE_SIZE);
   const [showMoreFilters, setShowMoreFilters] = useState(false);
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const [sortOption, setSortOption] = useState<SortOption>("match");
 
   const [loading, setLoading] = useState(true);
   const [refreshTick, setRefreshTick] = useState(0);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 639px)");
+    const syncPageSize = () => {
+      setPageSize(mq.matches ? MOBILE_PAGE_SIZE : DESKTOP_PAGE_SIZE);
+    };
+    syncPageSize();
+    mq.addEventListener("change", syncPageSize);
+    return () => mq.removeEventListener("change", syncPageSize);
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -677,8 +690,199 @@ export function InternshipsHubView({
       {/* Row 2 + Multi-Filter Bar (All Jobs & AI Matches views) */}
       {(activeView === "all" || activeView === "matches") && (
         <section className="space-y-4 rounded-xl border border-[#111315]/15 bg-[#FFFFFF] p-4">
-          {/* 3-Domain Split Pills */}
-          <div className="flex flex-wrap gap-2">
+          {/* Mobile Compact Top Row: Search + Filters Toggle */}
+          <div className="flex items-center gap-2 sm:hidden">
+            <div className="relative flex-1">
+              <Search
+                className="pointer-events-none absolute start-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#111315]/45"
+                aria-hidden="true"
+              />
+              <input
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search jobs..."
+                className="w-full rounded-lg border border-[#111315]/20 bg-white py-2.5 ps-10 pe-3 text-sm text-[#111315] outline-none focus:border-[#0F766E]"
+              />
+            </div>
+            <button
+              type="button"
+              aria-expanded={mobileFiltersOpen}
+              onClick={() => setMobileFiltersOpen((v) => !v)}
+              className={cn(
+                "inline-flex min-h-[42px] shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border px-3.5 text-xs font-bold uppercase tracking-wider transition-colors",
+                mobileFiltersOpen || activeChips.length > 0
+                  ? "border-[#0F766E] bg-[#0F766E] text-white"
+                  : "border-[#111315]/20 bg-[#F8F7F4] text-[#111315]"
+              )}
+            >
+              <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Filters</span>
+              {activeChips.length > 0 && (
+                <span className="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-white px-1 font-mono text-[10px] font-bold text-[#0F766E]">
+                  {activeChips.length}
+                </span>
+              )}
+            </button>
+          </div>
+
+          {/* Collapsible Mobile Filter Panel */}
+          {mobileFiltersOpen && (
+            <div className="space-y-4 rounded-lg border border-[#111315]/10 bg-[#F8F7F4] p-3.5 sm:hidden">
+              <div className="space-y-1.5">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-[#111315]/60">
+                  Domain
+                </p>
+                <div className="flex flex-wrap gap-1.5">
+                  {domainPills.map((d) => (
+                    <button
+                      key={d.id}
+                      type="button"
+                      onClick={() => setDomainFilter(d.id)}
+                      className={cn(
+                        "cursor-pointer rounded-full border px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider transition-colors",
+                        domainFilter === d.id
+                          ? "border-[#0F766E] bg-[#0F766E] text-white"
+                          : "border-[#111315]/20 bg-white text-[#111315]"
+                      )}
+                    >
+                      {d.label}{" "}
+                      <span className="ms-0.5 font-mono opacity-80">{d.count}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2">
+                <select
+                  aria-label="Sort jobs"
+                  value={sortOption}
+                  onChange={(e) => setSortOption(e.target.value as SortOption)}
+                  className="col-span-2 rounded-lg border border-[#111315]/15 bg-white px-3 py-2.5 text-xs font-bold uppercase tracking-wider text-[#111315] outline-none focus:border-[#0F766E]"
+                >
+                  <option value="match">Sort: Best Match</option>
+                  <option value="newest">Sort: Newest First</option>
+                  <option value="salary">Sort: Highest Paid</option>
+                  <option value="tunisia">Sort: Tunisia First</option>
+                  <option value="company">Sort: Company A–Z</option>
+                </select>
+
+                <select
+                  aria-label="Location filter"
+                  value={locationFilter}
+                  onChange={(e) => setLocationFilter(e.target.value as LocationFilter)}
+                  className="rounded-lg border border-[#111315]/15 bg-white px-2.5 py-2.5 text-xs font-semibold text-[#111315] outline-none focus:border-[#0F766E]"
+                >
+                  <option value="any">Location: Any</option>
+                  <option value="tunisia">Tunisia</option>
+                  <option value="international">International</option>
+                </select>
+
+                <select
+                  aria-label="Work mode filter"
+                  value={workModeFilter}
+                  onChange={(e) => setWorkModeFilter(e.target.value as WorkModeFilter)}
+                  className="rounded-lg border border-[#111315]/15 bg-white px-2.5 py-2.5 text-xs font-semibold text-[#111315] outline-none focus:border-[#0F766E]"
+                >
+                  <option value="any">Mode: Any</option>
+                  <option value="remote">Remote</option>
+                  <option value="hybrid">Hybrid</option>
+                  <option value="onsite">On-site</option>
+                </select>
+
+                <select
+                  aria-label="Job type filter"
+                  value={categoryFilter}
+                  onChange={(e) => setCategoryFilter(e.target.value as CategoryFilter)}
+                  className="rounded-lg border border-[#111315]/15 bg-white px-2.5 py-2.5 text-xs font-semibold text-[#111315] outline-none focus:border-[#0F766E]"
+                >
+                  <option value="any">Type: Any</option>
+                  <option value="employment">Full-Time</option>
+                  <option value="pfe">PFE</option>
+                  <option value="internship">Internship</option>
+                  <option value="freelance">Freelance</option>
+                  <option value="graduate">Graduate</option>
+                  <option value="apprenticeship">Apprenticeship</option>
+                </select>
+
+                <select
+                  aria-label="Date posted filter"
+                  value={dateFilter}
+                  onChange={(e) => setDateFilter(e.target.value as DateFilter)}
+                  className="rounded-lg border border-[#111315]/15 bg-white px-2.5 py-2.5 text-xs font-semibold text-[#111315] outline-none focus:border-[#0F766E]"
+                >
+                  <option value="any">Posted: Any</option>
+                  <option value="1">Last 24h</option>
+                  <option value="7">Last 7 days</option>
+                  <option value="30">Last 30 days</option>
+                </select>
+              </div>
+
+              <div className="space-y-3 border-t border-[#111315]/10 pt-3">
+                <div className="flex flex-wrap gap-x-5 gap-y-2">
+                  <label className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-[#111315]">
+                    <input
+                      type="checkbox"
+                      checked={paidOnly}
+                      onChange={(e) => setPaidOnly(e.target.checked)}
+                      className="h-4 w-4 accent-[#0F766E]"
+                    />
+                    <span>Paid roles only</span>
+                  </label>
+                  <label className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-[#111315]">
+                    <input
+                      type="checkbox"
+                      checked={partnerOnly}
+                      onChange={(e) => setPartnerOnly(e.target.checked)}
+                      className="h-4 w-4 accent-[#0F766E]"
+                    />
+                    <span>Verified partner only</span>
+                  </label>
+                </div>
+
+                <div className="space-y-1">
+                  <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-[#111315]">
+                    <span>Min Match %</span>
+                    <span className="font-mono text-[#0F766E]">
+                      {minMatchPct === 0 ? "Any" : `≥${minMatchPct}%`}
+                    </span>
+                  </div>
+                  <input
+                    type="range"
+                    min={0}
+                    max={90}
+                    step={10}
+                    value={minMatchPct}
+                    onChange={(e) => setMinMatchPct(Number(e.target.value))}
+                    className="w-full accent-[#0F766E]"
+                  />
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2 border-t border-[#111315]/10 pt-3">
+                <button
+                  type="button"
+                  onClick={clearAllFilters}
+                  className="cursor-pointer rounded-lg border border-[#111315]/20 bg-white px-3.5 py-2.5 text-xs font-bold uppercase tracking-wider text-[#111315]"
+                >
+                  Clear all
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setMobileFiltersOpen(false)}
+                  className="flex-1 cursor-pointer rounded-lg bg-[#111315] px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-[#F8F7F4]"
+                >
+                  Show{" "}
+                  {activeView === "matches"
+                    ? `${filteredRecommendations.length} match${filteredRecommendations.length === 1 ? "" : "es"}`
+                    : `${filteredOffers.length} job${filteredOffers.length === 1 ? "" : "s"}`}
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* Desktop 3-Domain Split Pills */}
+          <div className="hidden flex-wrap gap-2 sm:flex">
             {domainPills.map((d) => (
               <button
                 key={d.id}
@@ -697,8 +901,8 @@ export function InternshipsHubView({
             ))}
           </div>
 
-          {/* Search + Sort */}
-          <div className="flex flex-col gap-3 sm:flex-row">
+          {/* Desktop Search + Sort */}
+          <div className="hidden flex-col gap-3 sm:flex sm:flex-row">
             <div className="relative flex-1">
               <Search
                 className="pointer-events-none absolute start-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#111315]/45"
@@ -726,8 +930,8 @@ export function InternshipsHubView({
             </select>
           </div>
 
-          {/* Combinable Multi-Filter Controls */}
-          <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-5">
+          {/* Desktop Combinable Multi-Filter Controls */}
+          <div className="hidden gap-2.5 sm:grid sm:grid-cols-2 lg:grid-cols-5">
             <select
               aria-label="Location filter"
               value={locationFilter}
@@ -795,9 +999,9 @@ export function InternshipsHubView({
             </button>
           </div>
 
-          {/* Expandable More Filters Panel */}
+          {/* Desktop Expandable More Filters Panel */}
           {showMoreFilters && (
-            <div className="grid gap-4 rounded-lg border border-[#111315]/10 bg-[#F8F7F4] p-4 sm:grid-cols-3">
+            <div className="hidden gap-4 rounded-lg border border-[#111315]/10 bg-[#F8F7F4] p-4 sm:grid sm:grid-cols-3">
               <label className="flex cursor-pointer items-center gap-2.5 text-xs font-semibold text-[#111315]">
                 <input
                   type="checkbox"
@@ -1119,11 +1323,11 @@ export function InternshipsHubView({
       ) : (
         <div className="space-y-8">
           {(() => {
-            const totalPages = Math.max(1, Math.ceil(filteredOffers.length / PAGE_SIZE));
+            const totalPages = Math.max(1, Math.ceil(filteredOffers.length / pageSize));
             const safePage = Math.min(currentPage, totalPages);
-            const startIdx = (safePage - 1) * PAGE_SIZE;
-            const paginatedOffers = filteredOffers.slice(startIdx, startIdx + PAGE_SIZE);
-            const endIdx = Math.min(startIdx + PAGE_SIZE, filteredOffers.length);
+            const startIdx = (safePage - 1) * pageSize;
+            const paginatedOffers = filteredOffers.slice(startIdx, startIdx + pageSize);
+            const endIdx = Math.min(startIdx + pageSize, filteredOffers.length);
 
             const goToPage = (p: number) => {
               const clamped = Math.max(1, Math.min(totalPages, p));
