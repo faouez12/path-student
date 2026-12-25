@@ -74,7 +74,7 @@ export const arbeitnowAdapter: SourceAdapter = {
         ),
         workMode: item.remote ? "remote" : "onsite",
         category: inferCategory(combinedText),
-        fieldSlug: inferFieldSlug(combinedText),
+        fieldSlug: inferFieldSlug(combinedText, item.title),
         isPaid: true,
         stipendTnd: null,
         tags: (item.tags ?? []).slice(0, 10),

@@ -145,7 +145,21 @@ function isTunisiaListing(city: string): boolean {
   return lower.includes("tunisi") || lower.includes("tunis") || city.includes("تونس");
 }
 
-function normalizeDomain(fieldSlug: string): Exclude<DomainFilter, "all"> {
+const IT_JOB_TITLE_RE =
+  /\b(software|developer|engineer|engineering|java|python|javascript|typescript|react|angular|vue|node\.?js|frontend|front-end|backend|back-end|fullstack|full-stack|devops|sre|cloud|aws|azure|gcp|kubernetes|docker|cybersecurity|security|infosec|network|sysadmin|linux|mobile|ios|android|flutter|kotlin|swift|golang|rust|c\+\+|c#|\.net|php|laravel|symfony|django|rails|ruby|scala|spark|kafka|ml|ai|artificial intelligence|machine learning|deep learning|llm|nlp|computer vision|data engineer|data scientist|database|dba|sql|postgres|qa|tester|test automation|sdet|architect|développeur|ingénieur|informatique)\b/i;
+
+const ECON_JOB_TITLE_RE =
+  /\b(economist|econom\w*|finance|financial|financ\w*|accounting|accountant|comptab\w*|auditor|audit|tax|fiscalit\w*|actuar\w*|treasury|credit analyst|risk analyst|investment|portfolio|trader|banking|fp&a|controller|payroll)\b/i;
+
+const MGMT_JOB_TITLE_RE =
+  /\b(marketing|product manager|project manager|program manager|operations|supply chain|logistics|hr\b|human resources|recruiter|talent|sales|business development|crm|customer success|account executive|account manager|brand|growth|seo|communications|consultant|strategy|odoo|sap)\b/i;
+
+function normalizeDomain(fieldSlug: string, title = ""): Exclude<DomainFilter, "all"> {
+  if (title) {
+    if (IT_JOB_TITLE_RE.test(title)) return "it";
+    if (ECON_JOB_TITLE_RE.test(title)) return "economics";
+    if (MGMT_JOB_TITLE_RE.test(title)) return "management";
+  }
   const s = fieldSlug.toLowerCase();
   if (s.includes("econ") || s.includes("fin") || s.includes("account")) return "economics";
   if (s.includes("manage") || s.includes("market") || s.includes("ops")) return "management";
@@ -336,7 +350,7 @@ export function InternshipsHubView({
   const domainCounts = useMemo(() => {
     const counts = { all: offers.length, it: 0, management: 0, economics: 0 };
     for (const o of offers) {
-      counts[normalizeDomain(o.field.slug)] += 1;
+      counts[normalizeDomain(o.field.slug, o.title)] += 1;
     }
     return counts;
   }, [offers]);
@@ -387,7 +401,7 @@ export function InternshipsHubView({
 
   const filteredOffers = useMemo(() => {
     const result = offers.filter((offer) => {
-      if (domainFilter !== "all" && normalizeDomain(offer.field.slug) !== domainFilter) {
+      if (domainFilter !== "all" && normalizeDomain(offer.field.slug, offer.title) !== domainFilter) {
         return false;
       }
       const city = cleanCityName(offer.city);

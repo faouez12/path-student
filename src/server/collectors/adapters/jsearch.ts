@@ -103,7 +103,7 @@ export const jsearchAdapter: SourceAdapter = {
           city: location.slice(0, 120),
           workMode: item.job_is_remote ? "remote" : "onsite",
           category: inferCategory(combinedText),
-          fieldSlug: inferFieldSlug(combinedText),
+          fieldSlug: inferFieldSlug(combinedText, item.job_title),
           isPaid: true,
           stipendTnd: null,
           tags: (item.job_required_skills ?? []).slice(0, 10),

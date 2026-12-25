@@ -36,27 +36,44 @@ export function inferCategory(text: string): OpportunityCategory {
   return "employment";
 }
 
+const IT_TITLE_RE =
+  /\b(software|developer|engineer|engineering|java|python|javascript|typescript|react|angular|vue|node\.?js|frontend|front-end|backend|back-end|fullstack|full-stack|devops|sre|cloud|aws|azure|gcp|kubernetes|docker|cybersecurity|security|infosec|pentest|network|sysadmin|linux|mobile|ios|android|flutter|kotlin|swift|golang|rust|c\+\+|c#|\.net|php|laravel|symfony|django|rails|ruby|scala|spark|kafka|ml|ai|artificial intelligence|machine learning|deep learning|llm|nlp|computer vision|data engineer|data scientist|database|dba|sql|postgres|qa|tester|test automation|sdet|architect|webmaster|ui\/ux|ux\/ui|ux|it support|helpdesk|tech lead|cto|scrum master|développeur|ingénieur|informatique)\b/i;
+
+const ACCOUNTING_TITLE_RE =
+  /\b(accountant|accounting|comptab\w*|auditor|audit|fiscalit\w*|tax|cpa|bookkeep\w*|controller|contrôleur de gestion|payroll|paie)\b/i;
+
+const ECONOMICS_TITLE_RE =
+  /\b(economist|econom\w*|finance|financial|financ\w*|actuar\w*|treasury|trésorerie|credit analyst|risk analyst|investment|portfolio|trader|banking|banque|fp&a|budget|equity|macro|valuation|m&a|underwrit\w*|quant\b)\b/i;
+
+const MANAGEMENT_TITLE_RE =
+  /\b(marketing|product manager|project manager|program manager|operations|supply chain|logistics|logistique|hr\b|human resources|ressources humaines|recruiter|recrut\w*|talent|sales|business development|bizdev|crm|customer success|account executive|account manager|brand|growth|seo|content|copywrit\w*|communications|pr\b|events|admin\w*|office manager|consultant|strategy|stratégie|erp|odoo|sap)\b/i;
+
 export function inferFieldSlug(
-  text: string
+  text: string,
+  title?: string
 ): "it" | "management" | "economics" | "accounting" {
+  // 1) Classify strictly by job title first so words like "bank", "risk", or "audit"
+  // inside an AI Engineer or Java Developer description never hijack the domain.
+  if (title && title.trim()) {
+    const t = title.toLowerCase();
+    if (IT_TITLE_RE.test(t)) return "it";
+    if (ACCOUNTING_TITLE_RE.test(t)) return "accounting";
+    if (ECONOMICS_TITLE_RE.test(t)) return "economics";
+    if (MANAGEMENT_TITLE_RE.test(t)) return "management";
+  }
+
+  // 2) Fallback to combined text only when the title is ambiguous.
   const lower = text.toLowerCase();
-  if (
-    /\baccounting\b|\bcomptab|\baudit\b|\bfiscalit|\btax\b|\bcpa\b/.test(lower)
-  ) {
+  if (IT_TITLE_RE.test(lower) && !ACCOUNTING_TITLE_RE.test(lower) && !ECONOMICS_TITLE_RE.test(lower)) {
+    return "it";
+  }
+  if (ACCOUNTING_TITLE_RE.test(lower)) {
     return "accounting";
   }
-  if (
-    /\bfinance\b|\bfinanc|\beconom|\bpricing\b|\brisk\b|\bcredit\b|\bbank|\btreasury\b|\bfp&a\b/.test(
-      lower
-    )
-  ) {
+  if (ECONOMICS_TITLE_RE.test(lower)) {
     return "economics";
   }
-  if (
-    /\bmarketing\b|\bproduct manager\b|\bproject manager\b|\boperations\b|\bsupply chain\b|\bhr\b|\brecruit|\bsales\b|\bcrm\b|\bcustomer success\b|\baccount manager\b|\berp\b|\bodoo\b/.test(
-      lower
-    )
-  ) {
+  if (MANAGEMENT_TITLE_RE.test(lower)) {
     return "management";
   }
   return "it";
