@@ -4,6 +4,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 import dynamic from "next/dynamic";
+import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "@/i18n/navigation";
 
@@ -499,26 +500,54 @@ export function AboutOrganimoView({ locale }: AboutOrganimoViewProps) {
       ref={rootRef}
       className="relative min-h-screen w-full overflow-x-clip bg-[#F4F2ED] text-[#1B1F23]"
     >
-      {/* Calm porcelain loading veil while full-quality GLB loads */}
+      {/* Sunlit architectural intro loader with Skill Bridge logo & percentage */}
       <div
         aria-hidden={modelReady}
-        className={`fixed inset-0 z-[60] flex flex-col items-center justify-center bg-[#F4F2ED] transition-all duration-700 ${
+        className={`fixed inset-0 z-[60] flex flex-col items-center justify-center overflow-hidden bg-[#F4F2ED] transition-all duration-700 ${
           modelReady
             ? "pointer-events-none -translate-y-full opacity-0"
             : "translate-y-0 opacity-100"
         }`}
       >
-        <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-[#0F766E]">
-          {copy.loadingLabel}
-        </p>
-        <p className="mt-3 font-[family-name:var(--font-display)] text-6xl font-bold tabular-nums text-[#1B1F23]">
-          {loadPct}%
-        </p>
-        <div className="mt-5 h-[2px] w-48 overflow-hidden rounded-full bg-[#1B1F23]/10">
-          <div
-            className="h-full rounded-full bg-[#0F766E] transition-all duration-300"
-            style={{ width: `${Math.max(4, loadPct)}%` }}
-          />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 scale-105 bg-cover bg-center"
+          style={{
+            backgroundImage: "url('/images/about-bg/01-library.webp')",
+            filter: "blur(6px) saturate(0.75)",
+          }}
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(248,247,244,0.92)_0%,rgba(232,240,237,0.82)_55%,rgba(244,242,237,0.9)_100%)]"
+        />
+
+        <div className="relative z-10 flex flex-col items-center text-center">
+          <div className="relative animate-pulse">
+            <Image
+              src="/images/skillbridge-logo.png"
+              alt="Skill Bridge"
+              width={180}
+              height={123}
+              priority
+              className="h-auto w-36 object-contain sm:w-44"
+            />
+          </div>
+
+          <p className="mt-6 font-mono text-[11px] font-semibold uppercase tracking-[0.26em] text-[#0F766E]">
+            {copy.loadingLabel}
+          </p>
+
+          <p className="mt-2 font-[family-name:var(--font-display)] text-5xl font-bold tabular-nums leading-none text-[#1B1F23] sm:text-6xl">
+            {loadPct}%
+          </p>
+
+          <div className="mt-5 h-[2px] w-56 overflow-hidden rounded-full bg-[#1B1F23]/12">
+            <div
+              className="h-full rounded-full bg-[#0F766E] transition-all duration-300"
+              style={{ width: `${Math.max(4, loadPct)}%` }}
+            />
+          </div>
         </div>
       </div>
 

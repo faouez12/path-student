@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useLocale } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { AccountMenuControl } from "@/components/layout/AccountMenuControl";
@@ -88,9 +89,19 @@ export function SkordNavbar({ copy }: { copy: SkordNavbarCopy }) {
         <Link
           href="/"
           onClick={() => setOpen(false)}
-          className="font-[family-name:var(--font-display)] text-2xl font-bold lowercase tracking-[-0.03em] text-[#F8F7F4] transition-opacity hover:opacity-85"
+          className="inline-flex items-center gap-2.5 font-[family-name:var(--font-display)] text-2xl font-bold lowercase tracking-[-0.03em] text-[#F8F7F4] transition-opacity hover:opacity-85"
         >
-          skill<span className="text-[#0F766E]"> </span>bridge
+          <Image
+            src="/images/skillbridge-logo-light.png"
+            alt="Skill Bridge logo"
+            width={34}
+            height={23}
+            priority
+            className="h-[22px] w-auto object-contain"
+          />
+          <span>
+            skill<span className="text-[#0F766E]"> </span>bridge
+          </span>
         </Link>
 
         <div className="flex items-center gap-3.5">
