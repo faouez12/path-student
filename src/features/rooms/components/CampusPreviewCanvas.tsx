@@ -295,6 +295,7 @@ function PlayableDemoAvatar({
   handRaised,
   isSitting,
   targetPointRef,
+  mobileMoveRef,
   onNearPromptChange,
   onSitToggle,
 }: {
@@ -302,6 +303,7 @@ function PlayableDemoAvatar({
   handRaised: boolean;
   isSitting: boolean;
   targetPointRef: MutableRefObject<THREE.Vector3 | null>;
+  mobileMoveRef: MutableRefObject<{ x: number; y: number }>;
   onNearPromptChange: (prompt: DemoNearPrompt) => void;
   onSitToggle: () => void;
 }) {
@@ -354,19 +356,24 @@ function PlayableDemoAvatar({
       // AZERTY defaults: Z forward, S back, Q left, D right (+ Arrow keys)
       const fwd = (k["z"] || k["arrowup"] ? 1 : 0) - (k["s"] || k["arrowdown"] ? 1 : 0);
       const strafe = (k["d"] || k["arrowright"] ? 1 : 0) - (k["q"] || k["arrowleft"] ? 1 : 0);
+      const mob = mobileMoveRef.current;
+      const hasMob = Math.hypot(mob.x, mob.y) > 0.08;
 
       let dx = 0;
       let dz = 0;
       const speed = 4.4;
 
       if (fwd !== 0 || strafe !== 0) {
-        // Cancel click-to-walk when keyboard takes over
         targetPointRef.current = null;
         dx = strafe;
         dz = -fwd;
         const len = Math.hypot(dx, dz);
         dx = (dx / len) * speed * dt;
         dz = (dz / len) * speed * dt;
+      } else if (hasMob) {
+        targetPointRef.current = null;
+        dx = mob.x * speed * dt;
+        dz = mob.y * speed * dt;
       } else if (targetPointRef.current) {
         const tgt = targetPointRef.current;
         const tx = tgt.x - p.x;
@@ -508,6 +515,7 @@ export function CampusPreviewCanvas({
   walkMode,
   handRaised,
   isSitting,
+  mobileMoveRef,
   onNearPromptChange,
   onSitToggle,
 }: {
@@ -515,6 +523,7 @@ export function CampusPreviewCanvas({
   walkMode: boolean;
   handRaised: boolean;
   isSitting: boolean;
+  mobileMoveRef: MutableRefObject<{ x: number; y: number }>;
   onNearPromptChange: (prompt: DemoNearPrompt) => void;
   onSitToggle: () => void;
 }) {
@@ -578,6 +587,7 @@ export function CampusPreviewCanvas({
         handRaised={handRaised}
         isSitting={isSitting}
         targetPointRef={targetPointRef}
+        mobileMoveRef={mobileMoveRef}
         onNearPromptChange={onNearPromptChange}
         onSitToggle={onSitToggle}
       />

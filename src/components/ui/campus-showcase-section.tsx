@@ -29,6 +29,9 @@ interface CampusShowcaseSectionProps {
 export function CampusShowcaseSection({ locale }: CampusShowcaseSectionProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const bgRef = useRef<HTMLDivElement>(null);
+  const mobileMoveRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
+  const joyOriginRef = useRef<{ x: number; y: number } | null>(null);
+  const [joyKnob, setJoyKnob] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
   const [preset, setPreset] = useState<CampusPreviewPreset>("hall");
   const [walkMode, setWalkMode] = useState(false);
   const [handRaised, setHandRaised] = useState(false);
@@ -53,11 +56,43 @@ export function CampusShowcaseSection({ locale }: CampusShowcaseSectionProps) {
   }, []);
 
   const exitWalkMode = useCallback(() => {
+    mobileMoveRef.current = { x: 0, y: 0 };
+    joyOriginRef.current = null;
+    setJoyKnob({ x: 0, y: 0 });
     setWalkMode(false);
     setIsSitting(false);
     setHandRaised(false);
     setNearPrompt("none");
   }, []);
+
+  const handleJoyStart = (e: React.PointerEvent<HTMLDivElement>) => {
+    e.currentTarget.setPointerCapture(e.pointerId);
+    const rect = e.currentTarget.getBoundingClientRect();
+    joyOriginRef.current = {
+      x: rect.left + rect.width / 2,
+      y: rect.top + rect.height / 2,
+    };
+  };
+
+  const handleJoyMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!joyOriginRef.current) return;
+    const maxR = 30;
+    let dx = e.clientX - joyOriginRef.current.x;
+    let dy = e.clientY - joyOriginRef.current.y;
+    const dist = Math.hypot(dx, dy);
+    if (dist > maxR) {
+      dx = (dx / dist) * maxR;
+      dy = (dy / dist) * maxR;
+    }
+    setJoyKnob({ x: dx, y: dy });
+    mobileMoveRef.current = { x: dx / maxR, y: dy / maxR };
+  };
+
+  const handleJoyEnd = () => {
+    joyOriginRef.current = null;
+    setJoyKnob({ x: 0, y: 0 });
+    mobileMoveRef.current = { x: 0, y: 0 };
+  };
 
   // AZERTY shortcut: A raises/lowers hand, Escape exits walk mode
   useEffect(() => {
@@ -143,18 +178,17 @@ export function CampusShowcaseSection({ locale }: CampusShowcaseSectionProps) {
           exitDemo: "Quitter",
           dragHint: "Glisser pour tourner 360°",
           walkHintDesktop: "Z Q S D ou clic sol · A lever la main · E s'asseoir",
-          walkHintMobile: "Touchez le sol pour marcher",
-          raiseHand: "Lever la main (A)",
-          lowerHand: "Baisser la main (A)",
-          sitLabel: "S'asseoir (E)",
-          standLabel: "Se lever (E)",
+          raiseHand: "Lever la main",
+          lowerHand: "Baisser la main",
+          sitLabel: "S'asseoir",
+          standLabel: "Se lever",
           tvPrompt: "Partagez votre écran en direct dans le Campus complet",
           presets: [
             { id: "hall" as const, label: "Hall Central" },
             { id: "boardroom" as const, label: "Boardroom" },
             { id: "study" as const, label: "Study Lounge" },
           ],
-          captionLeft: "Démo interactive AZERTY (ZQSD · A)",
+          captionLeft: "Démo interactive 3D",
           captionRight: "Voix · Caméra · Écran partagé · Salles privées",
         }
       : locale === "ar"
@@ -168,18 +202,17 @@ export function CampusShowcaseSection({ locale }: CampusShowcaseSectionProps) {
             exitDemo: "خروج",
             dragHint: "اسحب للدوران 360°",
             walkHintDesktop: "ZQSD أو اضغط على الأرض · A رفع اليد · E جلوس",
-            walkHintMobile: "اضغط على الأرض للمشي",
-            raiseHand: "رفع اليد (A)",
-            lowerHand: "خفض اليد (A)",
-            sitLabel: "جلوس (E)",
-            standLabel: "وقوف (E)",
+            raiseHand: "رفع اليد",
+            lowerHand: "خفض اليد",
+            sitLabel: "جلوس",
+            standLabel: "وقوف",
             tvPrompt: "شارك شاشتك مباشرة داخل الحرم الكامل",
             presets: [
               { id: "hall" as const, label: "البهو الرئيسي" },
               { id: "boardroom" as const, label: "قاعة الاجتماعات" },
               { id: "study" as const, label: "قاعة الدراسة" },
             ],
-            captionLeft: "تجربة تفاعلية (ZQSD · A)",
+            captionLeft: "تجربة تفاعلية ثلاثية الأبعاد",
             captionRight: "صوت · كاميرا · مشاركة شاشة · غرف خاصة",
           }
         : {
@@ -192,18 +225,17 @@ export function CampusShowcaseSection({ locale }: CampusShowcaseSectionProps) {
             exitDemo: "Exit demo",
             dragHint: "Drag to orbit 360°",
             walkHintDesktop: "Z Q S D or click floor · A raise hand · E sit",
-            walkHintMobile: "Tap anywhere on the floor to walk",
-            raiseHand: "Raise hand (A)",
-            lowerHand: "Lower hand (A)",
-            sitLabel: "Sit (E)",
-            standLabel: "Stand (E)",
+            raiseHand: "Raise hand",
+            lowerHand: "Lower hand",
+            sitLabel: "Sit",
+            standLabel: "Stand",
             tvPrompt: "Share screen & talk live inside the full Campus",
             presets: [
               { id: "hall" as const, label: "Center Hall" },
               { id: "boardroom" as const, label: "Boardroom" },
               { id: "study" as const, label: "Study Lounge" },
             ],
-            captionLeft: "Interactive AZERTY demo (ZQSD · A)",
+            captionLeft: "Interactive 3D demo",
             captionRight: "Voice · Webcam · Shared TV · Private rooms",
           };
 
@@ -262,7 +294,7 @@ export function CampusShowcaseSection({ locale }: CampusShowcaseSectionProps) {
         <div className="mt-12 sm:mt-14">
           <div
             id="campus-demo-frame"
-            className="relative h-[460px] w-full overflow-hidden border border-[#111315]/12 bg-[#EEF2F0] sm:h-[560px]"
+            className="relative h-[340px] w-full overflow-hidden border border-[#111315]/12 bg-[#EEF2F0] sm:h-[560px]"
           >
             {shouldMountCanvas ? (
               <CampusPreviewCanvas
@@ -270,6 +302,7 @@ export function CampusShowcaseSection({ locale }: CampusShowcaseSectionProps) {
                 walkMode={walkMode}
                 handRaised={handRaised}
                 isSitting={isSitting}
+                mobileMoveRef={mobileMoveRef}
                 onNearPromptChange={setNearPrompt}
                 onSitToggle={handleSitToggle}
               />
@@ -316,17 +349,34 @@ export function CampusShowcaseSection({ locale }: CampusShowcaseSectionProps) {
               </div>
             )}
 
-            {/* Bottom-left control hint */}
-            <div className="pointer-events-none absolute bottom-4 left-4 inline-flex items-center gap-2 bg-[#F8F7F4]/90 px-3 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#111315]/80 backdrop-blur-sm">
-              <Move3d className="h-3.5 w-3.5 text-[#0F766E]" />
-              <span>
-                {walkMode
-                  ? isTouchDevice
-                    ? copy.walkHintMobile
-                    : copy.walkHintDesktop
-                  : copy.dragHint}
-              </span>
-            </div>
+            {/* Bottom-left: Orbit drag hint OR Desktop keyboard hint OR Phone Touch Joystick */}
+            {!walkMode ? (
+              <div className="pointer-events-none absolute bottom-4 left-4 inline-flex items-center gap-2 bg-[#F8F7F4]/90 px-3 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#111315]/80 backdrop-blur-sm">
+                <Move3d className="h-3.5 w-3.5 text-[#0F766E]" />
+                <span>{copy.dragHint}</span>
+              </div>
+            ) : isTouchDevice ? (
+              <div
+                onPointerDown={handleJoyStart}
+                onPointerMove={handleJoyMove}
+                onPointerUp={handleJoyEnd}
+                onPointerCancel={handleJoyEnd}
+                aria-label="Touch joystick"
+                className="absolute bottom-4 left-4 flex h-24 w-24 touch-none select-none items-center justify-center rounded-full border border-[#111315]/20 bg-[#F8F7F4]/65 shadow-lg backdrop-blur-md"
+              >
+                <div
+                  className="h-10 w-10 rounded-full bg-[#0F766E] shadow-md transition-transform duration-75"
+                  style={{
+                    transform: `translate(${joyKnob.x}px, ${joyKnob.y}px)`,
+                  }}
+                />
+              </div>
+            ) : (
+              <div className="pointer-events-none absolute bottom-4 left-4 inline-flex items-center gap-2 bg-[#F8F7F4]/90 px-3 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#111315]/80 backdrop-blur-sm">
+                <Move3d className="h-3.5 w-3.5 text-[#0F766E]" />
+                <span>{copy.walkHintDesktop}</span>
+              </div>
+            )}
 
             {/* Bottom-right tabs (orbit mode) OR live micro-actions (walk mode) */}
             {!walkMode ? (
@@ -351,17 +401,7 @@ export function CampusShowcaseSection({ locale }: CampusShowcaseSectionProps) {
                 })}
               </div>
             ) : (
-              <div className="absolute bottom-4 right-4 flex flex-wrap items-center gap-1.5">
-                {(nearPrompt === "bench" || isSitting) && (
-                  <button
-                    type="button"
-                    onClick={handleSitToggle}
-                    className="cursor-pointer bg-[#111315] px-3 py-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-[#F8F7F4] transition-colors hover:bg-[#0F766E]"
-                  >
-                    {isSitting ? copy.standLabel : copy.sitLabel}
-                  </button>
-                )}
-
+              <div className="absolute bottom-4 right-4 flex flex-col items-end gap-1.5 sm:flex-row sm:items-center">
                 {nearPrompt === "tv" && (
                   <Link
                     href="/rooms"
@@ -372,11 +412,21 @@ export function CampusShowcaseSection({ locale }: CampusShowcaseSectionProps) {
                   </Link>
                 )}
 
+                {(isTouchDevice || nearPrompt === "bench" || isSitting) && (
+                  <button
+                    type="button"
+                    onClick={handleSitToggle}
+                    className="cursor-pointer bg-[#111315] px-3.5 py-2 font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-[#F8F7F4] transition-colors hover:bg-[#0F766E]"
+                  >
+                    {isSitting ? copy.standLabel : copy.sitLabel}
+                  </button>
+                )}
+
                 <button
                   type="button"
                   onClick={() => setHandRaised((prev) => !prev)}
                   className={cn(
-                    "inline-flex cursor-pointer items-center gap-1.5 px-3 py-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.12em] transition-colors",
+                    "inline-flex cursor-pointer items-center gap-1.5 px-3.5 py-2 font-mono text-[10px] font-bold uppercase tracking-[0.12em] transition-colors",
                     handRaised
                       ? "bg-[#0F766E] text-[#F8F7F4]"
                       : "bg-[#F8F7F4]/90 text-[#111315] backdrop-blur-sm hover:bg-[#0F766E] hover:text-[#F8F7F4]",

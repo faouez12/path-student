@@ -1,11 +1,6 @@
 "use client";
 
-import {
-  ArrowRight,
-  ShieldCheck,
-  Sparkles,
-  UserPlus,
-} from "lucide-react";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 import Image from "next/image";
 import { useCallback, useState } from "react";
 import { Link, useRouter } from "@/i18n/navigation";
@@ -159,57 +154,6 @@ export function SkordHomeView({
     },
   ];
 
-  const steps = [
-    {
-      num: "01",
-      icon: UserPlus,
-      title:
-        locale === "fr"
-          ? "Inscription rapide"
-          : locale === "ar"
-            ? "تسجيل سريع"
-            : "Fast Signup",
-      desc:
-        locale === "fr"
-          ? "Google ou e-mail en 10 secondes — aucun long formulaire à l'entrée."
-          : locale === "ar"
-            ? "عبر Google أو البريد الإلكتروني في ثوانٍ بدون استمارة طويلة."
-            : "Sign up with Google or email in 10 seconds — zero long onboarding walls.",
-    },
-    {
-      num: "02",
-      icon: ShieldCheck,
-      title:
-        locale === "fr"
-          ? "Profil professionnel"
-          : locale === "ar"
-            ? "ملف مهني منظم"
-            : "Complete Your Profile",
-      desc:
-        locale === "fr"
-          ? "Ajoutez gouvernorat, diplôme, langues, SIVP et expériences à votre rythme."
-          : locale === "ar"
-            ? "أضف ولايتك، شهادتك، لغاتك، وخبراتك وقتما تشاء."
-            : "Add governorate, degree, languages, SIVP, and experience anytime.",
-    },
-    {
-      num: "03",
-      icon: Sparkles,
-      title:
-        locale === "fr"
-          ? "Matching IA en direct"
-          : locale === "ar"
-            ? "مطابقة ذكية مباشرة"
-            : "Live AI Matching",
-      desc:
-        locale === "fr"
-          ? "Recevez un score transparent sur les vraies offres et comblez vos lacunes via les roadmaps."
-          : locale === "ar"
-            ? "احصل على نسبة تطابق واضحة مع الفرص الحقيقية وطوّر مهاراتك عبر خرائط الطريق."
-            : "Get transparent match scores on real openings and close gaps with video roadmaps.",
-    },
-  ];
-
   return (
     <div className="min-h-screen bg-[#F8F7F4] text-[#111315]">
       <SkillBridgeSplash onComplete={handleSplashComplete} />
@@ -311,81 +255,118 @@ export function SkordHomeView({
         </div>
       </section>
 
-      {/* 05 · HOW IT WORKS (3 Simple Steps + Company Strip) */}
+      {/* 04 · FOR COMPANIES & TEACHERS (Clean Editorial Partner Band) */}
       <section
-        id="how-it-works"
-        className="mx-auto flex min-h-[100svh] max-w-[1440px] flex-col justify-center px-5 py-20 sm:px-10 lg:px-14"
+        id="partners-band"
+        className="relative w-full overflow-hidden bg-[#F8F7F4] py-24 text-[#111315] sm:py-32"
       >
-        <div className="text-center">
-          <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#0F766E]">
-            04 ·{" "}
-            {locale === "fr"
-              ? "COMMENT ÇA MARCHE"
-              : locale === "ar"
-                ? "كيف تعمل المنصة"
-                : "HOW IT WORKS"}
-          </p>
-          <h2 className="mt-2 font-[family-name:var(--font-display)] text-4xl font-bold uppercase leading-[0.95] tracking-[-0.025em] sm:text-5xl">
-            {locale === "fr"
-              ? "Simple. Transparent. Réel."
-              : locale === "ar"
-                ? "بسيط. شفاف. حقيقي."
-                : "Simple. Fair. Real."}
-          </h2>
-        </div>
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-cover bg-center"
+          style={{
+            backgroundImage: "url('/images/about-bg/03-studio.webp')",
+            filter: "blur(3px) saturate(0.85)",
+          }}
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(248,247,244,0.86)_0%,rgba(244,242,237,0.78)_50%,rgba(248,247,244,0.88)_100%)]"
+        />
 
-        <div className="mt-10 grid gap-6 md:grid-cols-3">
-          {steps.map((s) => {
-            const Icon = s.icon;
-            return (
-              <div
-                key={s.num}
-                className="border border-[#111315]/15 bg-[#FFFFFF] p-7"
-              >
-                <div className="flex items-center justify-between">
-                  <span className="flex h-10 w-10 items-center justify-center bg-[#111315] text-[#F8F7F4]">
-                    <Icon className="h-5 w-5" aria-hidden="true" />
+        <div className="relative z-10 mx-auto w-full max-w-[1440px] px-5 sm:px-10 lg:px-14">
+          <div className="grid gap-10 border-t border-[#111315]/15 pt-10 lg:grid-cols-12 lg:items-end lg:gap-12">
+            <div className="space-y-4 lg:col-span-7">
+              <p className="font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-[#0F766E]">
+                04 ·{" "}
+                {locale === "fr"
+                  ? "ENTREPRISES & ENSEIGNANTS"
+                  : locale === "ar"
+                    ? "الشركات والأساتذة"
+                    : "FOR COMPANIES & TEACHERS"}
+              </p>
+              <h2 className="font-[family-name:var(--font-display)] text-[clamp(2.6rem,5.6vw,4.8rem)] font-bold uppercase leading-[0.94] tracking-[-0.03em] text-[#111315]">
+                {locale === "fr" ? (
+                  <>
+                    Publiez vos opportunités.
+                    <span className="block text-[#0F766E]">
+                      Rencontrez les talents.
+                    </span>
+                  </>
+                ) : locale === "ar" ? (
+                  <>
+                    انشر فرصك الحقيقية.
+                    <span className="block text-[#0F766E]">
+                      التقِ بالمواهب مباشرة.
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    Publish real roles.
+                    <span className="block text-[#0F766E]">
+                      Meet ready talent.
+                    </span>
+                  </>
+                )}
+              </h2>
+            </div>
+
+            <div className="space-y-6 lg:col-span-5 lg:pb-1">
+              <p className="max-w-md text-sm leading-relaxed text-[#111315]/78 sm:text-base">
+                {locale === "fr"
+                  ? "Entreprises, universités et formateurs : déposez vos sujets de PFE, stages et offres juniors, et échangez en direct avec les étudiants dans nos salles 3D."
+                  : locale === "ar"
+                    ? "شركات، جامعات وأساتذة: انشروا مواضيع PFE والتربّصات والوظائف، والتقوا بالطلبة مباشرة داخل غرفنا ثلاثية الأبعاد."
+                    : "Companies, universities, and instructors: publish your PFE subjects, internships, and junior roles — and meet ready students face-to-face inside our 3D rooms."}
+              </p>
+
+              <div className="flex flex-wrap items-center gap-6">
+                <Link
+                  href="/partners"
+                  className="inline-flex min-h-11 items-center gap-2 bg-[#111315] px-6 text-xs font-bold uppercase tracking-[0.14em] text-[#F8F7F4] transition-colors hover:bg-[#0F766E]"
+                >
+                  <span>
+                    {locale === "fr"
+                      ? "Devenir partenaire"
+                      : locale === "ar"
+                        ? "كن شريكاً معنا"
+                        : "Partner with us"}
                   </span>
-                  <span className="font-mono text-xl font-bold text-[#0F766E]">
-                    {s.num}
+                  <ArrowUpRight className="h-4 w-4 rtl:rotate-180" />
+                </Link>
+
+                <Link
+                  href="/signup?role=company"
+                  className="group inline-flex items-center gap-1.5 border-b border-[#111315] pb-1 text-xs font-bold uppercase tracking-[0.14em] text-[#111315] transition-colors hover:border-[#0F766E] hover:text-[#0F766E]"
+                >
+                  <span>
+                    {locale === "fr"
+                      ? "Créer un compte"
+                      : locale === "ar"
+                        ? "إنشاء حساب"
+                        : "Create account"}
                   </span>
-                </div>
-                <h3 className="mt-5 font-[family-name:var(--font-display)] text-2xl font-bold uppercase text-[#111315]">
-                  {s.title}
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-[#111315]/70">
-                  {s.desc}
-                </p>
+                  <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 rtl:rotate-180" />
+                </Link>
               </div>
-            );
-          })}
-        </div>
-
-        {/* Company Reverse-Matching Callout Bar */}
-        <div className="mt-10 flex flex-wrap items-center justify-between gap-6 bg-[#0F766E] p-8 text-[#F8F7F4]">
-          <div>
-            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#F8F7F4]/85">
-              {locale === "fr"
-                ? "Entreprises & Startups en Tunisie"
-                : locale === "ar"
-                  ? "الشركات والمؤسسات في تونس"
-                  : "Hiring in Tunisia?"}
-            </p>
-            <h3 className="mt-1 font-[family-name:var(--font-display)] text-3xl font-bold uppercase">
-              {locale === "fr"
-                ? "Trouvez des candidats classés par compétences & SIVP."
-                : locale === "ar"
-                  ? "اعثر على أفضل المرشحين المرتّبين حسب المهارات."
-                  : "Get ranked, opted-in student matches for your PFE & junior roles."}
-            </h3>
+            </div>
           </div>
-          <Link
-            href="/signup?role=company"
-            className="inline-flex min-h-12 items-center gap-2 bg-[#111315] px-6 text-xs font-bold uppercase tracking-wider text-[#F8F7F4] transition-colors hover:bg-[#F8F7F4] hover:text-[#111315]"
-          >
-            <span>Post an Opportunity</span>
-            <ArrowRight className="h-4 w-4 rtl:rotate-180" />
-          </Link>
+
+          <div className="mt-14 flex flex-wrap items-center justify-between gap-2 border-b border-[#111315]/15 pb-4 font-mono text-[11px] uppercase tracking-[0.12em] text-[#111315]/55">
+            <span>
+              {locale === "fr"
+                ? "Entreprises · Universités · Formateurs"
+                : locale === "ar"
+                  ? "شركات · جامعات · أساتذة"
+                  : "Companies · Universities · Instructors"}
+            </span>
+            <span>
+              {locale === "fr"
+                ? "PFE · Stages · Recrutement direct"
+                : locale === "ar"
+                  ? "PFE · تربّصات · توظيف مباشر"
+                  : "PFE · Internships · Direct hiring"}
+            </span>
+          </div>
         </div>
       </section>
 

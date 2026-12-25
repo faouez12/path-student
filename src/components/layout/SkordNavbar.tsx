@@ -1,6 +1,6 @@
 "use client";
 
-import { useLocale, useTranslations } from "next-intl";
+import { useLocale } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { AccountMenuControl } from "@/components/layout/AccountMenuControl";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
@@ -134,119 +134,87 @@ export function SkordNavbar({ copy }: { copy: SkordNavbarCopy }) {
       {open && (
         <nav
           aria-label="Primary"
-          className="mt-2 border border-white/10 bg-[#111315]/90 p-6 text-[#F8F7F4] shadow-2xl backdrop-blur-2xl sm:p-7"
+          className="mt-2 border border-white/10 bg-[#111315]/92 p-6 text-[#F8F7F4] shadow-2xl backdrop-blur-2xl sm:p-7"
         >
-          <div className="grid grid-cols-2 gap-6">
-            {/* Primary Navigation */}
-            <div className="flex flex-col justify-between gap-6">
-              <ul className="space-y-1.5 font-[family-name:var(--font-display)] text-[26px] font-bold uppercase leading-[1.06] tracking-[-0.02em] sm:text-[30px]">
-                {session?.user && (
-                  <li>
-                    <Link
-                      href="/internships"
-                      onClick={() => setOpen(false)}
-                      className="block text-[#F8F7F4] underline decoration-[#0F766E] decoration-2 underline-offset-4 transition-opacity hover:opacity-80"
-                    >
-                      Jobs
-                    </Link>
-                  </li>
-                )}
-                <li>
-                  <Link
-                    href="/roadmaps"
-                    onClick={() => setOpen(false)}
-                    className="block text-[#0F766E] transition-opacity hover:opacity-80"
-                  >
-                    {copy.links.roadmaps}
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    href="/rooms"
-                    onClick={() => setOpen(false)}
-                    className="block text-[#5EEAD4] transition-opacity hover:opacity-80"
-                  >
-                    3D Rooms
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    href="/fields"
-                    onClick={() => setOpen(false)}
-                    className="block transition-opacity hover:opacity-65"
-                  >
-                    {copy.links.fields}
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    href="/partners"
-                    onClick={() => setOpen(false)}
-                    className="block transition-opacity hover:opacity-65"
-                  >
-                    {copy.links.partners}
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    href="/pricing"
-                    onClick={() => setOpen(false)}
-                    className="block transition-opacity hover:opacity-65"
-                  >
-                    {copy.links.pricing}
-                  </Link>
-                </li>
-              </ul>
-
-              <a
-                href={`mailto:${copy.contact}`}
-                className="text-xs font-medium text-white/75 transition-colors hover:text-white"
+          <ul className="space-y-2 font-[family-name:var(--font-display)] text-[28px] font-bold uppercase leading-[1.06] tracking-[-0.02em] sm:text-[30px]">
+            {session?.user && (
+              <li>
+                <Link
+                  href="/internships"
+                  onClick={() => setOpen(false)}
+                  className="block text-[#F8F7F4] underline decoration-[#0F766E] decoration-2 underline-offset-4 transition-opacity hover:opacity-80"
+                >
+                  Jobs
+                </Link>
+              </li>
+            )}
+            <li>
+              <Link
+                href="/roadmaps"
+                onClick={() => setOpen(false)}
+                className="block text-[#0F766E] transition-opacity hover:opacity-80"
               >
-                {copy.contact}
-              </a>
-            </div>
+                {copy.links.roadmaps}
+              </Link>
+            </li>
+            <li>
+              <Link
+                href="/rooms"
+                onClick={() => setOpen(false)}
+                className="block text-[#5EEAD4] transition-opacity hover:opacity-80"
+              >
+                3D Rooms
+              </Link>
+            </li>
+            <li>
+              <Link
+                href="/fields"
+                onClick={() => setOpen(false)}
+                className="block transition-opacity hover:opacity-65"
+              >
+                {copy.links.fields}
+              </Link>
+            </li>
+            <li>
+              <Link
+                href="/about"
+                onClick={() => setOpen(false)}
+                className="block transition-opacity hover:opacity-65"
+              >
+                About
+              </Link>
+            </li>
+            <li>
+              <Link
+                href="/partners"
+                onClick={() => setOpen(false)}
+                className="block transition-opacity hover:opacity-65"
+              >
+                {copy.links.partners}
+              </Link>
+            </li>
+            <li>
+              <Link
+                href="/pricing"
+                onClick={() => setOpen(false)}
+                className="block transition-opacity hover:opacity-65"
+              >
+                {copy.links.pricing}
+              </Link>
+            </li>
+          </ul>
 
-            {/* Dedicated Tracks Column */}
-            <div className="flex flex-col justify-between">
-              <div>
-                <p className="mb-2 text-xs font-medium text-white/60">
-                  {copy.groupTracks}
-                </p>
-                <ul className="space-y-1.5 font-[family-name:var(--font-display)] text-2xl font-bold uppercase leading-[1.08] tracking-[-0.02em]">
-                  <li>
-                    <Link
-                      href="/tracks/it"
-                      onClick={() => setOpen(false)}
-                      className="block transition-opacity hover:opacity-65"
-                    >
-                      {copy.tracks.it}
-                    </Link>
-                  </li>
-                  <li>
-                    <Link
-                      href="/tracks/management"
-                      onClick={() => setOpen(false)}
-                      className="block transition-opacity hover:opacity-65"
-                    >
-                      {copy.tracks.management}
-                    </Link>
-                  </li>
-                  <li>
-                    <Link
-                      href="/tracks/economics"
-                      onClick={() => setOpen(false)}
-                      className="block transition-opacity hover:opacity-65"
-                    >
-                      {copy.tracks.economics}
-                    </Link>
-                  </li>
-                </ul>
-              </div>
-            </div>
+          <div className="mt-6 border-t border-white/15 pt-4">
+            <a
+              href={`mailto:${copy.contact}`}
+              className="text-xs font-medium text-white/70 transition-colors hover:text-white"
+            >
+              {copy.contact}
+            </a>
           </div>
 
           {!session?.user && (
-            <div className="mt-6 grid grid-cols-2 gap-2.5 border-t border-white/15 pt-5 sm:hidden">
+            <div className="mt-5 grid grid-cols-2 gap-2.5 sm:hidden">
               <Link
                 href="/login"
                 onClick={() => setOpen(false)}
