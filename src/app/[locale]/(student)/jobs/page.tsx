@@ -7,6 +7,8 @@ import { getJobsCopy } from "@/features/jobs/copy";
 import { getPublicFieldsAndJobs } from "@/features/public-pages/data";
 import { parseLocale } from "@/server/i18n/locale";
 
+export const instant = false;
+
 type JobsPageProps = {
   params: Promise<{ locale: string }>;
 };

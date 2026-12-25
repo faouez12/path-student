@@ -66,6 +66,19 @@ You sit between human intent (directives) and deterministic execution (Python sc
 
 Be pragmatic. Be reliable. Self-anneal.
 
+## Permanent Lighthouse & Accessibility Rules
+
+For every UI, layout, media, animation, or Next.js config change, follow `.agent/skills/enforcing-lighthouse-quality/SKILL.md`:
+- Never disable zoom (`user-scalable=no` or `maximumScale < 5`).
+- Always use `next/image` with `sizes` and proper `alt` (`alt=""` for decorative); avoid raw `<img>`.
+- Add `aria-label` to icon-only buttons/links and `<label>`/`aria-label` to all form controls; keep `aria-*` valid and `id`s unique.
+- Ensure `<li>` is inside `<ul>`/`<ol>`/`<menu>`, SVGs with `role="img"` have titles/labels, and informational `<video>` has `<track kind="captions" />`.
+- Maintain WCAG AA contrast (`>= 4.5:1` for normal text); avoid low-opacity micro-text.
+- Animate only `transform` and `opacity`; batch DOM reads before writes to prevent forced reflows.
+- Lazy-load heavy 3D/WebGL/canvas bundles with `next/dynamic(..., { ssr: false })` and defer below-the-fold mounts.
+- Keep security headers (`CSP`, `COOP`, `XFO`, `X-Content-Type-Options`, `HSTS`, `Referrer-Policy`) in `next.config.ts`.
+- Always audit Lighthouse on production builds in Incognito (never `next dev` with extensions).
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know

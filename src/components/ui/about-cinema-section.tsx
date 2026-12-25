@@ -189,7 +189,6 @@ export function AboutCinemaSection({
               <button
                 type="button"
                 onClick={() => setIsOpen(true)}
-                aria-label={copy.playLabel}
                 className="group block w-full max-w-md cursor-pointer text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] focus-visible:ring-offset-4 focus-visible:ring-offset-[#F8F7F4]"
               >
                 <div className="relative aspect-video w-full overflow-hidden bg-[#111315]">
@@ -201,6 +200,7 @@ export function AboutCinemaSection({
                     loop
                     playsInline
                     preload="metadata"
+                    aria-hidden="true"
                     className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
                   />
                   <div className="pointer-events-none absolute inset-0 bg-[#111315]/20 transition-opacity duration-300 group-hover:bg-[#111315]/10" />
@@ -211,7 +211,7 @@ export function AboutCinemaSection({
                     <Play className="h-3 w-3 fill-current" />
                     <span>{copy.playLabel}</span>
                   </span>
-                  <span className="font-mono text-[10px] text-[#111315]/55">
+                  <span className="font-mono text-[10px] text-[#111315]/70">
                     HD · Sound
                   </span>
                 </div>
@@ -220,7 +220,7 @@ export function AboutCinemaSection({
           </div>
 
           {/* Bottom Hairline Caption */}
-          <div className="mt-14 flex flex-wrap items-center justify-between gap-2 border-b border-[#111315]/15 pb-4 font-mono text-[11px] uppercase tracking-[0.12em] text-[#111315]/55">
+          <div className="mt-14 flex flex-wrap items-center justify-between gap-2 border-b border-[#111315]/15 pb-4 font-mono text-[11px] uppercase tracking-[0.12em] text-[#111315]/70">
             <span>{copy.captionLeft}</span>
             <span>{copy.captionRight}</span>
           </div>

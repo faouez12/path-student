@@ -199,7 +199,7 @@ export function SkordHomeView({
         <div className="mx-auto w-full max-w-[1440px] px-5 sm:px-10 lg:px-14">
           <div className="flex flex-col items-center gap-4 pb-10 text-center">
             <div>
-              <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#0F766E]">
+              <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#5EEAD4]">
                 03 ·{" "}
                 {locale === "fr"
                   ? "3 DOMAINES · ROADMAPS GRATUITES"
@@ -407,7 +407,7 @@ export function SkordHomeView({
 
             {/* Platform Links */}
             <div className="lg:col-span-3">
-              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#0F766E]">
+              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#5EEAD4]">
                 Platform
               </p>
               <ul className="mt-4 space-y-2.5 text-sm text-[#F8F7F4]/75">
@@ -436,7 +436,7 @@ export function SkordHomeView({
 
             {/* Career Domains */}
             <div className="lg:col-span-3">
-              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#0F766E]">
+              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#5EEAD4]">
                 Domains
               </p>
               <ul className="mt-4 space-y-2.5 text-sm text-[#F8F7F4]/75">
@@ -465,7 +465,7 @@ export function SkordHomeView({
 
             {/* Company & Contact */}
             <div className="lg:col-span-2">
-              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#0F766E]">
+              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#5EEAD4]">
                 Company
               </p>
               <ul className="mt-4 space-y-2.5 text-sm text-[#F8F7F4]/75">

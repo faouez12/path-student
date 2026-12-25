@@ -307,7 +307,7 @@ export function CampusShowcaseSection({ locale }: CampusShowcaseSectionProps) {
                 onSitToggle={handleSitToggle}
               />
             ) : (
-              <div className="flex h-full w-full items-center justify-center font-mono text-xs uppercase tracking-[0.18em] text-[#111315]/45">
+              <div className="flex h-full w-full items-center justify-center font-mono text-xs uppercase tracking-[0.18em] text-[#111315]/70">
                 Loading 3D Campus
               </div>
             )}

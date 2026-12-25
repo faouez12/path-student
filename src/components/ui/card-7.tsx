@@ -150,7 +150,7 @@ const TravelCard = React.forwardRef<HTMLDivElement, TravelCardProps>(
           </div>
 
           {/* Bottom Section: Always visible on mobile touch; revealed on desktop hover */}
-          <div className="absolute left-0 w-full p-6 max-md:bottom-0 max-md:opacity-100 md:-bottom-24 md:opacity-0 md:transition-all md:duration-500 md:ease-in-out md:group-hover:bottom-0 md:group-hover:opacity-100">
+          <div className="absolute bottom-0 left-0 w-full p-6 max-md:translate-y-0 max-md:opacity-100 md:translate-y-full md:opacity-0 md:transition-[transform,opacity] md:duration-500 md:ease-in-out md:group-hover:translate-y-0 md:group-hover:opacity-100">
             <div className="flex items-end justify-between gap-3">
               <div className="min-w-0">
                 {price !== undefined && (

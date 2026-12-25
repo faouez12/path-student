@@ -73,6 +73,7 @@ export default async function LocaleLayout({
     <html
       lang={locale}
       dir={dir}
+      suppressHydrationWarning
       className={`${outfit.variable} ${barlowCondensed.variable} ${notoArabic.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col bg-[#F8F7F4] text-[#111315] selection:bg-[#0F766E]/25 selection:text-[#111315]">
